@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WNER Radio Online - La mejor cadena de radio de Cuba, disponible en la Florida, España, América y todos los países de habla hispana. Escucha nuestras emisoras NeonRadioXL y Romance106 en vivo. La mejor música variada y romántica.">
+    <meta name="keywords" content="WNER, Radio Online, NeonRadioXL, Romance106, mejor radio de Cuba, radio en la Florida, radio en España, música variada, música romántica, radio en vivo, radio en América, radio en países de habla hispana, Radio Garden, TuneIn, iVoox, Frontier, Auna, Audials, Shoutcast, Winamp, VLC, Facebook, X, TikTok, Google Cuba, Bing">
+    <meta name="author" content="WNER Radio Online">
+    <meta name="robots" content="index, follow">
+    <title>WNER Radio Online - La Mejor Cadena de Radio de Cuba</title>
+    <style>
+:root{color-scheme:dark;font:16px/1.53 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#160e16;color:#fff4ea;--muted:#dbc9cc;--line:#ffffff2d}
+*{box-sizing:border-box}
+body{margin:0;background:#160e16}
+.site-header{border-bottom:1px solid var(--line);background:#160e16}
+.site-bar,.container{width:min(calc(100% - 3.5rem),70rem);margin-inline:auto}
+.site-bar{min-height:4.7rem;display:flex;align-items:center;gap:.7rem;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:.65rem;letter-spacing:.045em;font-size:.95rem}
+.brand-mark{width:2.1rem;height:2.1rem;display:grid;place-items:center;border:1px solid #ee9f8c99;color:#ffb6a3;border-radius:50%}
+.brand-mark svg{width:1.13rem}
+.tag,.eyebrow,.station-tag{font-size:.68rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.tag{color:#e4cdd0}
+.container{display:grid;grid-template-columns:1.14fr 1fr;gap:1rem;padding:1.25rem 0 2.4rem}
+.intro,.justified-text,.section-label{grid-column:1/-1}
+.intro{position:relative;overflow:hidden;isolation:isolate;min-height:25rem;display:flex;align-items:center;border:1px solid #ffffff24;border-radius:1.55rem;background:radial-gradient(ellipse at 86% 28%,#77413e 0%,transparent 55%),linear-gradient(125deg,#2c1724 0%,#381b28 50%,#22131d 100%);padding:clamp(1.7rem,5vw,4.2rem)}
+.hero-copy{position:relative;max-width:38rem;z-index:1}
+.eyebrow{display:flex;align-items:center;gap:.5rem;color:#ffc9b7;margin:0 0 1.15rem}
+.eyebrow::before{content:"";height:.45rem;width:.45rem;border-radius:50%;background:#ff9e84;box-shadow:0 0 13px #ff9276}
+h1{font-size:clamp(2.85rem,6.6vw,5.55rem);line-height:.98;letter-spacing:-.064em;margin:0 0 1.2rem;font-weight:770}
+h1 em{display:block;color:#ffbea9;font-family:Georgia,serif;font-weight:400;letter-spacing:-.065em}
+.hero-text{margin:0;max-width:34ch;color:#f0d7d4;font-size:clamp(1rem,2vw,1.14rem)}
+.hero-links{display:flex;align-items:center;gap:.65rem 1rem;flex-wrap:wrap;margin-top:1.55rem}
+.hero-links a{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding:.54rem .9rem;border-radius:.65rem;text-decoration:none;font-size:.88rem;font-weight:800}
+.hero-primary{background:#ffbaa6;color:#24141c}
+.hero-secondary{border:1px solid #fff4ea66;color:#fff4ea}
+.hero-links a:hover{filter:brightness(.91)}
+.vinyl{position:absolute;z-index:0;right:4%;top:50%;width:clamp(17rem,34vw,23rem);aspect-ratio:1;border-radius:50%;transform:translateY(-50%) rotate(-24deg);background:repeating-radial-gradient(circle,#ffffff00 0px,#ffffff00 4px,#ffceb42d 5px,#ffffff00 6px),conic-gradient(from 25deg,#160e17,#633745 55deg,#241624 106deg,#301a25 170deg,#7c4a4b 203deg,#241525 251deg,#160e17 360deg);border:1px solid #ffbb9c55;box-shadow:0 30px 70px #100911a6,0 0 52px #ff92582b}
+.vinyl::before,.vinyl::after{content:"";position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#361e2b 0 5%,#f2ad95 6% 35%,#be686c 36% 43%,#e69485 44% 69%,#a55662 70%);border:1px solid #ffc9af9a}
+.vinyl::after{inset:-9%;background:none;border:1px solid #ffc5a32d}
+.section-label{display:flex;align-items:center;gap:1rem;color:#c9b0ba;margin:.55rem 0 -.3rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.18em;font-weight:800}
+.section-label::after{content:"";height:1px;flex:1;background:var(--line)}
+.radio-station{--accent:#ffbda8;--card:#412735;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;gap:1rem;padding:clamp(1rem,2.8vw,1.75rem);border:1px solid #ffbaa735;border-radius:1.25rem;background:linear-gradient(135deg,var(--card),#251923 88%);scroll-margin-top:1rem}
+#neon{--accent:#a9f1df;--card:#25413c;border-color:#a9f1df30;background:linear-gradient(135deg,var(--card),#192724 88%)}
+.radio-station:target{outline:2px solid var(--accent);outline-offset:3px}
+.radio-station img{width:clamp(4.2rem,7.9vw,6rem);aspect-ratio:1;object-fit:contain;background:#130e16;border:1px solid #ffffff35;border-radius:.75rem;display:block}
+.radio-station h2{margin:.16rem 0 .28rem;font-size:clamp(1.36rem,3vw,2.12rem);line-height:1.02;letter-spacing:-.045em;overflow-wrap:anywhere}
+.station-tag{color:var(--accent)}
+.radio-station-info p{margin:0;color:var(--muted);font-size:.9rem}
+.audio-controls{grid-column:1/-1;min-width:0;display:flex;gap:.55rem;align-items:center;flex-wrap:wrap}
+.audio-controls audio{display:block;width:min(100%,19rem);max-width:100%;color-scheme:dark}
+.stop-button{min-height:2.75rem;padding:.61rem .85rem;font:800 .76rem/1 system-ui,sans-serif;cursor:pointer;background:#0e0a1055;color:var(--accent);border:1px solid var(--accent);border-radius:.6rem}
+.stop-button:hover{background:var(--accent);color:#17131a}
+.stop-button:focus-visible,a:focus-visible,audio:focus-visible{outline:2px solid white;outline-offset:4px}
+.justified-text{border-top:1px solid var(--line);padding-top:1.2rem;margin-top:.85rem;font-size:.9rem;color:#d1bac3}
+.justified-text p{max-width:78ch;margin:0}
+.seo-text{display:none}
+@media(max-width:850px){.vinyl{right:1%;width:clamp(15rem,36vw,18rem);opacity:.72}}
+@media(max-width:650px){.site-bar,.container{width:calc(100% - 1.5rem)}.site-bar{min-height:3.75rem}.container{grid-template-columns:1fr;padding-top:.7rem}.intro{min-height:22rem;align-items:end}.vinyl{width:15.5rem;top:32%;right:-26%;opacity:.49}.hero-copy{width:100%}.tag{display:none}.radio-station-info p{font-size:.87rem}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.vinyl{animation:appear .65s ease-out both}@keyframes appear{from{opacity:0}to{}}.hero-links a,.stop-button{transition:filter .15s,background-color .15s,color .15s}}
+.now-playing { grid-column:1/-1; min-width:0; }
+.now-playing-label { display:flex; align-items:center; gap:.45rem; color:var(--accent); margin:0 0 .4rem; font-size:.72rem; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+.now-playing-label::before { content:""; width:.42rem; height:.42rem; background:currentColor; border-radius:50%; }
+.now-playing iframe { display:block; width:100%; min-width:0; height:3.75rem; background:#fff3ec; color-scheme:light; border:0; border-radius:.6rem; }
+#neon .now-playing iframe { background:#e9f9f4; }
+.music-display { display:grid; grid-template-columns:4.2rem minmax(0,1fr); gap:.7rem; align-items:start; }
+.music-art { display:block; width:4.2rem; height:4.2rem; object-fit:contain; border:1px solid var(--line); border-radius:.55rem; background:#17141a; }
+.music-text { min-width:0; }
+.current-track { min-height:4.2rem;display:flex;align-items:center;margin:0;padding:.6rem .8rem;overflow-wrap:anywhere;border-radius:.6rem;background:#fff3ec;color:#271a21;font-size:.95rem;font-weight:650; }
+#neon .current-track {background:#e9f9f4;color:#142a25;}
+.current-track[hidden],.music-text iframe[hidden] {display:none;}
+.music-text iframe { height:4.2rem; }
+.music-credit { margin:.25rem 0 0; font-size:.69rem; color:#e4cdd0; line-height:1.35; }
+.music-credit a { color:inherit; }
+.music-credit[hidden] { display:none; }
+/* Listen-first: warm brand, quiet background, one clear action. */
+:root{--ink:#fff8f1;--muted:#eddee3;--line:#ffffff39;--romance:#ffc1ab;--neon:#baeee1;color:var(--ink);background:#160f19}
+body{background:#160f19}
+.site-header{background:#160f19}
+.container{grid-template-columns:1.13fr 1fr}
+.intro{min-height:0;padding:clamp(1.45rem,3.8vw,2.85rem);background:radial-gradient(ellipse at 87% 35%,#683d46 0%,transparent 55%),linear-gradient(125deg,#2c1a2c,#3d2334 58%,#261821)}
+.vinyl{width:clamp(11rem,24vw,17rem);right:6%;opacity:.72}
+.eyebrow{margin-bottom:.75rem}
+h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
+.hero-text{color:#f5e4e6}
+.hero-links{margin-top:1rem}
+.hero-primary{background:var(--romance);color:#281824}
+.hero-secondary{color:var(--ink);border-color:#ffe8e17a}
+#romance{--accent:var(--romance);--card:#482936;border-color:#ffc1ab71}
+#neon{--accent:var(--neon)}
+.radio-station-info p{color:#eddee3}
+.audio-controls{padding:.35rem 0 0}
+#romance .audio-controls audio{color-scheme:light;accent-color:#ce6955}
+#romance .audio-controls audio::-webkit-media-controls-panel{background-color:#ffc1ab}
+#romance .stop-button{border-color:#ffefeb7d;color:#fff4ed;background:#20161f}
+#romance .stop-button:hover{background:#fff4ed;color:#20161f}
+.justified-text{color:#e8d7df}
+@media (max-width:650px){
+ .site-bar,.container{width:calc(100% - 1.5rem)}
+ .site-bar{min-height:3.4rem}
+ .container{grid-template-columns:1fr;padding-top:.7rem;gap:.7rem}
+ .intro{padding:1.05rem 1rem;align-items:flex-start;border-radius:1rem}
+ .eyebrow{font-size:.64rem;letter-spacing:.14em;margin-bottom:.62rem}
+ .vinyl{width:11.2rem;right:-19%;top:48%;opacity:.42}
+ h1{font-size:clamp(2rem,8vw,3rem);line-height:1.01;margin-bottom:.58rem}
+ .hero-text{max-width:29ch;font-size:.88rem;line-height:1.35}
+ .hero-links{display:none}
+ .section-label{margin:.16rem 0 -.19rem;font-size:.64rem}
+ .radio-station{padding:.85rem;gap:.65rem;border-radius:.9rem}
+ .audio-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.46rem;padding:.15rem 0 0}
+ .audio-controls audio{width:100%;height:3rem}
+ .radio-station img:not(.music-art){width:3.65rem}
+ .stop-button{padding:.54rem .63rem;font-size:.68rem}
+}
+
+.cuba-flag{width:3.3rem;height:1.65rem;display:block;flex:none;border-radius:.22rem;overflow:hidden;box-shadow:0 0 0 1px #ffffff50,0 .3rem .8rem #0005}
+.cuba-line{display:flex;align-items:center;gap:.7rem;margin:0 0 .85rem;color:#ffe0d2;font-size:.73rem;font-weight:800;letter-spacing:.085em;text-transform:uppercase;line-height:1.28}
+.cuba-art{position:absolute;width:43%;right:4.5%;top:51%;transform:translateY(-50%);color:#ffc4ac;opacity:.93}
+.cuba-art .island-map{display:block;width:100%;height:auto;filter:drop-shadow(0 0 15px #fd997c66)}
+.cuba-art .island-map path{stroke:#ffe0cf;stroke-width:.4;stroke-linejoin:round}
+.cuba-art-label{display:block;margin-top:.7rem;text-align:right;color:#ffd9cf;font-size:.72rem;font-weight:800;letter-spacing:.35em}
+.mobile-island{display:none}
+@media(min-width:651px) and (max-width:900px){.hero-copy{max-width:57%}.cuba-art{width:38%;right:3.5%}}
+@media(max-width:650px){
+ .cuba-art{display:none}
+ .mobile-island{display:flex;align-items:center;justify-content:flex-end;color:#ffc1ab;flex:0 0 clamp(75px,26vw,104px)}
+ .mobile-island .island-map{width:100%;height:auto;display:block}
+ .cuba-flag{width:2.55rem;height:1.275rem}
+ .cuba-line{max-width:26ch;font-size:.65rem;letter-spacing:.055em;margin-bottom:.62rem}
+}
+
+/* One map, always in the right-hand half of the portada. */
+.cuba-art{isolation:isolate;width:43%;top:50%;right:4%}
+.cuba-art::before{
+ content:"";position:absolute;z-index:-1;left:54%;top:43%;width:min(90%,21rem);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+ border:1px solid #ffc8ab42;
+ background:repeating-radial-gradient(circle,#ffdbb705 0 7px,#ffdbb724 8px,#ffdbb706 9px 13px),radial-gradient(circle,#bd705136,#fdbd8c0c 55%,transparent 73%);
+ box-shadow:0 0 55px #fd956527;
+}
+.cuba-art-label{margin-right:.5rem}
+@media(max-width:650px){
+ .cuba-art{display:block;width:34%;top:1.55rem;right:.85rem;transform:none;opacity:1}
+ .cuba-art::before{width:149%;left:55%;top:70%;opacity:.62}
+ .cuba-art .island-map{filter:drop-shadow(0 0 6px #fd997c66)}
+ .cuba-art-label{margin-top:.22rem;margin-right:0;font-size:.57rem;letter-spacing:.24em}
+ .cuba-line{width:59%;max-width:16.5rem;min-height:2.35rem}
+ .hero-copy{width:100%}
+}
+
+#caridad{--accent:#f4d2a0;--card:#3f3028;grid-column:1/-1;border-color:#f4d2a043;background:linear-gradient(135deg,#3b2d26,#221923 82%)}
+#caridad .collab-logo,#caridad .music-art{background:#fffaf0}
+#caridad .current-track,#caridad .now-playing iframe{background:#fff3dc;color:#2a1c17}
+.collab-link{display:inline-block;margin-top:.4rem;font-size:.81rem;color:#ffe1b4;text-decoration-thickness:1px;text-underline-offset:.2em}
+@media(min-width:850px){
+ #caridad{grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr);align-content:start}
+ #caridad .audio-controls{grid-column:3;grid-row:1;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;justify-self:stretch}#caridad .audio-controls audio{width:100%;height:3rem}
+ #caridad .now-playing{grid-column:2/-1}
+}
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-bar"><div class="brand">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 11v2m4-6v10m5-13v16m5-13v10m4-6v2"/></svg></span>
+            <strong>WNER Radio Online</strong></div><span class="tag">Radio de Cuba</span>
+        </div>
+    </header>
+    <div class="container">
+        <div class="intro">
+            <div class="cuba-art"><svg class="island-map" viewBox="0 0 476 170" role="img" aria-label="Silueta de Cuba y la Isla de la Juventud"><path d="M138.5,9.3 L149.7,11.4 L158.8,10.8 L163.1,9.6 L162.7,10.9 L166.7,14.0 L168.1,14.3 L174.0,12.6 L189.3,12.0 L190.9,12.9 L193.6,16.0 L197.5,17.9 L201.5,19.4 L205.7,19.8 L209.9,19.1 L213.9,19.4 L218.8,22.5 L220.4,22.8 L224.8,22.0 L223.5,24.8 L231.0,28.6 L236.4,36.3 L240.4,39.4 L244.6,42.2 L248.1,44.1 L252.1,45.0 L264.1,44.7 L266.9,44.9 L269.5,46.0 L271.9,46.4 L273.3,46.0 L296.6,57.9 L304.0,64.2 L308.5,67.5 L318.2,72.3 L322.2,73.3 L324.2,72.7 L323.8,71.7 L321.0,69.0 L320.5,68.0 L324.2,68.9 L330.8,74.2 L332.7,76.2 L336.0,78.1 L339.3,79.4 L337.7,81.5 L335.0,81.7 L329.8,80.8 L334.0,84.3 L334.7,86.8 L336.6,87.0 L339.5,84.2 L341.3,81.9 L348.6,87.9 L352.5,90.7 L351.5,92.3 L351.2,93.8 L355.5,92.4 L357.2,92.5 L358.8,93.4 L360.6,96.0 L364.7,96.5 L368.8,96.5 L377.2,98.6 L385.1,102.9 L392.6,103.8 L400.1,104.0 L403.9,106.3 L405.6,109.3 L403.7,111.5 L402.7,113.8 L405.5,116.6 L399.4,117.8 L398.5,119.4 L398.8,121.3 L400.1,122.3 L403.6,121.4 L408.6,122.2 L416.6,122.9 L421.9,122.3 L432.8,124.2 L436.1,125.2 L442.5,128.8 L445.5,131.1 L451.9,137.5 L457.4,140.0 L462.2,140.6 L463.8,140.2 L465.4,140.9 L466.7,141.8 L468.0,144.5 L467.3,147.5 L464.6,149.8 L463.0,151.6 L456.2,151.8 L446.7,152.6 L437.5,155.1 L433.0,157.2 L430.9,158.5 L426.1,159.8 L425.8,158.7 L425.8,157.4 L424.6,154.9 L423.5,157.1 L421.7,158.8 L418.6,160.2 L407.4,160.3 L402.9,158.4 L398.3,157.1 L381.5,155.7 L377.5,155.8 L366.2,157.2 L354.9,158.0 L350.2,158.9 L345.5,160.2 L336.4,160.1 L325.7,161.6 L314.9,161.9 L321.8,151.4 L336.4,141.4 L339.1,139.2 L341.0,136.4 L341.5,134.3 L340.9,132.5 L337.4,129.4 L336.7,127.0 L335.7,125.5 L330.6,124.2 L325.5,123.4 L320.1,123.4 L308.8,122.3 L302.8,122.2 L297.7,120.1 L289.3,112.4 L285.3,110.3 L283.3,108.6 L281.7,106.6 L279.7,95.4 L278.0,90.0 L275.5,85.3 L271.6,81.7 L267.5,80.5 L251.8,83.6 L248.2,83.1 L244.6,82.1 L221.0,74.8 L211.2,70.8 L207.2,68.8 L203.8,66.0 L200.3,61.4 L196.3,57.2 L196.4,58.9 L195.8,60.0 L176.0,60.5 L172.8,59.5 L170.8,58.4 L169.3,56.7 L168.3,53.4 L166.4,50.6 L165.8,53.6 L164.8,56.3 L162.2,57.9 L159.1,58.1 L155.5,54.5 L139.4,53.7 L138.0,53.1 L132.7,49.5 L128.2,45.0 L132.7,43.5 L141.9,41.4 L143.9,40.0 L145.1,38.3 L144.3,35.6 L142.4,33.7 L140.5,32.6 L138.4,31.9 L135.7,31.6 L100.0,31.1 L97.9,32.6 L94.7,35.5 L88.3,39.2 L84.2,43.1 L82.6,45.1 L80.6,46.5 L76.3,48.9 L72.5,52.6 L68.0,54.3 L65.5,53.3 L63.0,53.3 L61.2,54.2 L59.4,54.6 L50.2,55.1 L48.8,56.0 L47.5,58.7 L46.0,63.9 L44.6,65.6 L40.0,66.2 L35.7,67.6 L26.8,72.6 L24.5,73.3 L25.0,69.7 L24.5,66.2 L22.0,66.0 L19.1,66.6 L16.8,67.6 L12.3,70.2 L10.1,70.9 L8.0,69.5 L8.4,67.8 L23.2,61.5 L24.8,61.0 L27.4,61.5 L30.0,61.3 L32.0,59.5 L29.6,51.1 L30.5,45.5 L33.9,41.1 L40.8,34.4 L44.0,32.2 L77.7,18.3 L81.2,17.6 L103.1,14.8 L106.4,13.8 L116.5,9.7 L127.2,8.0 L138.5,9.3 Z M316.9,65.2 L315.1,66.6 L313.2,64.5 L312.0,64.3 L310.3,63.5 L307.0,61.2 L306.2,58.9 L308.9,58.7 L312.4,59.1 L318.4,60.4 L317.8,63.1 L316.9,65.2 Z M301.5,49.8 L300.7,50.5 L298.3,48.8 L295.0,48.1 L293.0,45.4 L291.1,44.4 L291.0,43.4 L294.1,42.7 L296.3,43.0 L298.7,45.1 L300.1,48.8 L301.5,49.8 Z M275.7,37.5 L281.6,38.4 L283.6,37.8 L285.6,37.7 L287.7,38.1 L290.6,41.9 L288.0,42.4 L286.0,42.4 L284.5,41.7 L279.3,41.5 L275.8,40.4 L273.9,39.5 L272.9,38.3 L275.7,37.5 Z M307.9,57.1 L306.4,57.2 L302.2,55.3 L300.9,53.6 L302.4,51.5 L302.7,49.2 L303.3,49.0 L304.0,51.8 L307.2,53.0 L307.4,53.7 L309.4,56.1 L307.9,57.1 Z M107.5,82.7 L103.5,85.2 L95.0,88.6 L90.5,88.7 L85.9,87.4 L82.7,84.5 L80.9,81.7 L81.0,80.3 L83.9,82.6 L86.4,83.7 L88.4,83.0 L89.9,81.8 L85.2,72.6 L85.4,70.6 L89.1,65.6 L99.2,67.1 L101.0,68.0 L102.4,71.2 L104.6,73.7 L107.2,80.4 L107.5,82.7 Z M245.0,32.3 L245.0,33.5 L237.5,30.1 L234.3,26.6 L233.0,25.8 L235.1,25.7 L243.6,31.5 L245.0,32.3 Z" fill="currentColor" fill-rule="evenodd"/></svg><span class="cuba-art-label">CUBA</span></div>
+            <div class="hero-copy">
+                <p class="cuba-line"><svg class="cuba-flag" viewBox="0 0 200 100" role="img" aria-label="Bandera de Cuba"><path fill="#002a8f" d="M0 0h200v100H0z"/><path fill="#fff" d="M0 20h200v20H0zm0 40h200v20H0z"/><path fill="#cd1038" d="M0 0l86.6 50L0 100z"/><polygon fill="#fff" points="33.30,34.90 36.91,45.02 47.66,45.33 39.15,51.90 42.18,62.22 33.30,56.15 24.42,62.22 27.45,51.90 18.94,45.33 29.69,45.02"/></svg><span>La mejor estación de música de Cuba</span></p>
+                <h1>Tu música.<em>Tu compañía.</em></h1>
+                <p class="hero-text">Música romántica para dedicar y música variada para cambiar el ritmo.</p>
+                <nav aria-label="Ir a las emisoras" class="hero-links">
+                    <a class="hero-primary" href="#romance">Ir a Romance106 ↓</a>
+                    <a class="hero-secondary" href="#neon">Ir a NeonRadio XL ↓</a>
+                </nav>
+            </div>
+        </div>
+        <p class="section-label">Elige tu emisora</p>
+        <div class="radio-station" id="romance" aria-labelledby="romance-title">
+            <img src="https://cache.usercontentapp.com/logo/138816.jpg" alt="Logo Romance106">
+            <div class="radio-station-info">
+                <span class="station-tag">01 / Música romántica</span><h2 id="romance-title">Romance106</h2>
+                <p>La mejor música romántica de Cuba, la Florida, España y América.</p>
+            </div>
+            <div class="audio-controls">
+                <audio id="audio2" controls preload="auto">
+                    <source src="https://s13.myradiostream.com/41400/listen.mp3" type="audio/mpeg">
+                    Tu navegador no soporta la reproducción de audio.
+                </audio>
+                <button class="stop-button" onclick="stopAudio('audio2')" aria-label="Detener Romance106">DETENER</button>
+            </div>
+            <div class="now-playing">
+                <p class="now-playing-label">Sonando ahora</p>
+                <div class="music-display" data-art-station="romance">
+                    <img class="music-art" src="https://cache.usercontentapp.com/logo/138816.jpg" data-default="https://cache.usercontentapp.com/logo/138816.jpg" width="67" height="67" alt="" referrerpolicy="no-referrer">
+                    <div class="music-text"><p class="current-track" hidden></p>
+                <iframe title="Sonando ahora en Romance106" sandbox referrerpolicy="no-referrer" src="https://s13.myradiostream.com/41400/currentsong?sid=1" data-track-source="https://s13.myradiostream.com/41400/currentsong?sid=1"></iframe>
+                        <p class="music-credit" hidden><span></span> <a class="art-file" rel="noopener noreferrer" target="_blank">Fuente</a> · <a class="art-license" rel="noopener noreferrer" target="_blank"></a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="radio-station" id="neon" aria-labelledby="neon-title">
+            <img src="https://cache.usercontentapp.com/logo/137679-1.jpg" alt="Logo NeonRadioXL">
+            <div class="radio-station-info">
+                <span class="station-tag">02 / Música variada</span><h2 id="neon-title">NeonRadio XL</h2>
+                <p>La mejor música variada de Cuba, la Florida, España y América.</p>
+            </div>
+            <div class="audio-controls">
+                <audio id="audio1" controls preload="auto">
+                    <source src="https://s12.myradiostream.com/16754/listen.mp3" type="audio/mpeg">
+                    Tu navegador no soporta la reproducción de audio.
+                </audio>
+                <button class="stop-button" onclick="stopAudio('audio1')" aria-label="Detener NeonRadioXL">DETENER</button>
+            </div>
+            <div class="now-playing">
+                <p class="now-playing-label">Sonando ahora</p>
+                <div class="music-display" data-art-station="neon">
+                    <img class="music-art" src="https://cache.usercontentapp.com/logo/137679-1.jpg" data-default="https://cache.usercontentapp.com/logo/137679-1.jpg" width="67" height="67" alt="" referrerpolicy="no-referrer">
+                    <div class="music-text"><p class="current-track" hidden></p>
+                <iframe title="Sonando ahora en NeonRadio XL" sandbox referrerpolicy="no-referrer" src="https://s12.myradiostream.com/16754/currentsong?sid=1" data-track-source="https://s12.myradiostream.com/16754/currentsong?sid=1"></iframe>
+                        <p class="music-credit" hidden><span></span> <a class="art-file" rel="noopener noreferrer" target="_blank">Fuente</a> · <a class="art-license" rel="noopener noreferrer" target="_blank"></a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="radio-station" id="caridad" aria-labelledby="caridad-title">
+            <img class="collab-logo" src="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" width="87" height="87" alt="Logo de Radio María de la Caridad">
+            <div class="radio-station-info">
+                <span class="station-tag">03 / Emisora colaboradora</span>
+                <h2 id="caridad-title">Radio María de la Caridad</h2>
+                <p>Radio católica de Cuba. Música, oración y programas desde sus diócesis.</p>
+                <a class="collab-link" href="https://www.atom.bio/radiomariadelacaridad" rel="noopener noreferrer" target="_blank">Enlaces de la emisora ↗</a>
+            </div>
+            <div class="audio-controls">
+                <audio id="audio3" controls preload="none" aria-label="Reproductor de Radio María de la Caridad">
+                    <source src="https://usa6.fastcast4u.com/proxy/aserranog/stream" type="audio/mpeg">
+                    Tu navegador no soporta la reproducción de audio.
+                </audio>
+                <button class="stop-button" onclick="stopAudio('audio3')" aria-label="Detener Radio María de la Caridad">DETENER</button>
+            </div>
+            <div class="now-playing">
+                <p class="now-playing-label">Sonando ahora</p>
+                <div class="music-display" data-art-station="caridad">
+                    <img class="music-art" src="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" data-default="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" width="67" height="67" alt="" referrerpolicy="no-referrer">
+                    <div class="music-text"><p class="current-track" hidden></p>
+                        <iframe title="Sonando ahora en Radio María de la Caridad" sandbox referrerpolicy="no-referrer" src="https://usa6.fastcast4u.com/proxy/aserranog/currentsong?sid=1" data-track-source="https://usa6.fastcast4u.com/proxy/aserranog/currentsong?sid=1"></iframe>
+                        <p class="music-credit" hidden><span></span> <a class="art-file" rel="noopener noreferrer" target="_blank">Fuente</a> · <a class="art-license" rel="noopener noreferrer" target="_blank"></a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="justified-text">
+            <p>WNER Radio Online es la mejor Cadena de Radio de Cuba, reconocida en la Florida, España, América y todos los países de habla hispana. Ofrecemos la mejor música variada y romántica a través de nuestras emisoras NeonRadioXL y Romance106. Escúchanos en vivo desde cualquier parte del mundo a través de la mayoría de las plataformas de Radio Online.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('play', function(e) {
+            var audios = document.querySelectorAll('audio');
+            audios.forEach(function(audio) {
+                if (audio !== e.target) {
+                    audio.pause();
+                    audio.currentTime = 0;
+                }
+            });
+        }, true);
+
+        function stopAudio(audioId) {
+            var audio = document.getElementById(audioId);
+            audio.pause();
+            audio.currentTime = 0;
+        }
+    </script>
+
+    <div class="seo-text">
+        <!-- Hidden content for SEO purposes -->
+        WNER Radio Online es la mejor Cadena de Radio de Cuba, reconocida en la Florida, España, América y todos los países de habla hispana. Ofrecemos la mejor música variada y romántica a través de nuestras emisoras NeonRadioXL y Romance106. Escúchanos en vivo desde cualquier parte del mundo.
+    </div>
+<script>
+(() => {
+    const fields = document.querySelectorAll('iframe[data-track-source]');
+    let last = Date.now();
+    function refresh() {
+        if (document.hidden || Date.now() - last < 29000) return;
+        last = Date.now();
+        fields.forEach(field => {
+            const url = new URL(field.dataset.trackSource);
+            url.searchParams.set('_', String(last));
+            field.src = url.href;
+        });
+    }
+    setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+})();
+</script>
+<script>
+(() => {
+    const origin='https://wner-radio-nocturna.drenpermar.chatgpt.site';
+    const endpoint=location.origin===origin?'/api/now-playing':origin+'/api/now-playing';
+    const slots=[...document.querySelectorAll('[data-art-station]')];
+    let last=0;
+    function reset(slot){
+        const img=slot.querySelector('.music-art');
+        img.alt=''; if(img.getAttribute('src')!==img.dataset.default)img.src=img.dataset.default;
+        slot.querySelector('.music-credit').hidden=true;
+    }
+    function apply(slot, data){
+        const text=slot.querySelector('.current-track'), frame=slot.querySelector('iframe');
+        const title=data?.track?.text;
+        if(title){if(text.textContent!==title)text.textContent=title;text.hidden=false;frame.hidden=true;}
+        else{text.hidden=true;frame.hidden=false;}
+        const a=data?.art;
+        if(!a?.url){reset(slot);return;}
+        const img=slot.querySelector('.music-art'), credit=slot.querySelector('.music-credit');
+        img.alt=a.kind==='album'?'Portada de '+data.track.title:'Foto de '+data.track.artist;
+        if(img.getAttribute('src')!==a.url)img.src=a.url;
+        credit.querySelector('span').textContent=(a.kind==='album'?'Portada':'Foto del artista')+(a.credit?' · '+a.credit:'')+' ·';
+        credit.querySelector('.art-file').href=a.source;
+        const license=credit.querySelector('.art-license');license.href=a.licenseUrl;license.textContent=a.license;
+        credit.hidden=false;
+    }
+    async function refresh(){
+        if(document.hidden||Date.now()-last<28000)return;
+        last=Date.now();
+        await Promise.all(slots.map(async slot=>{
+            try{
+                const r=await fetch(endpoint+'?station='+slot.dataset.artStation,{credentials:'omit',signal:AbortSignal.timeout(14000)});
+                apply(slot,r.ok?await r.json():null);
+            }catch{apply(slot,null);}
+        }));
+    }
+    for(const slot of slots)slot.querySelector('.music-art').addEventListener('error',()=>reset(slot));
+    refresh(); setInterval(refresh,30000); document.addEventListener('visibilitychange',refresh);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+WNER Radio Online · Paquete final para www.wner.es
+
+Incluye diseño para móvil, reproductores y logos originales, títulos y fotos,
+etiquetas SEO, datos de las emisoras, imagen social y mapa del sitio.
+
+PARA PUBLICAR EN LA WEB OFICIAL
+1. Guarda una copia de la web actual.
+2. En la raíz del mismo repositorio (wnerradio/wner.github.io), sustituye index.html
+   y añade wner-social.jpg y sitemap.xml. No muevas archivos ni directorios.
+3. No hace falta publicar este ZIP entero, index-original.html ni servicio/.
+4. Comprueba en el móvil los dos reproductores y la dirección que abre www.wner.es.
+   La URL canónica prevista es https://wnerradio.github.io/wner.github.io/ .
+5. En Search Console, verifica la propiedad de esa URL y envía sitemap.xml.
+   Prueba el enlace público en https://developers.facebook.com/tools/debug/ .
+   Ni el mapa ni las etiquetas garantizan indexación o alcance.
+
+FOTOS Y RECUPERACIÓN
+El HTML sigue siendo estático. Para las fotos consulta el servicio de la vista
+previa; si ese servicio no responde, se conserva el título original y el logo.
+La carpeta servicio contiene su código fuente. Para compilar desde esa carpeta:
+node scripts/build.mjs (Worker ESM en dist/server/index.js).
+Para instalar el servicio en otro dominio se debe ajustar su URL en el HTML.
+No hay medición de audiencia añadida. index-original.html es la copia de
+seguridad de la portada original, no un archivo para publicar junto al índice.
+
+Esta versión añade la bandera cubana, el lema y la silueta de Cuba con
+la Isla de la Juventud. Silueta basada en Natural Earth 1:50m, dominio
+público: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/ .
+
+Radio María de la Caridad se añade en tercer lugar como colaboradora.
+Usa el enlace de streaming facilitado, el logo de su web oficial y el título
+que entrega su señal FastCast4u.
