@@ -656,6 +656,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
   </span>
   <div class="cuba-window" id="cuba-window" role="group" aria-label="Titulares. Las noticias se abren en otra pestaña.">
    <div class="cuba-track"><div class="cuba-items">
+    <a target="_blank" rel="noopener noreferrer" href="https://www.periodicocubano.com/">Periódico Cubano</a>
     <a target="_blank" rel="noopener noreferrer" href="https://www.univistatv.com/category/mas-noticias/">UniVista TV</a>
     <a target="_blank" rel="noopener noreferrer" href="https://www.cibercuba.com/noticias/">CiberCuba</a>
     <a target="_blank" rel="noopener noreferrer" href="https://cubanosporelmundo.com/cuba/">Cubanos por el Mundo</a>
@@ -1520,8 +1521,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)
 (()=>{
 'use strict';
 const endpoint='https://romance106-android.drenpermar.chatgpt.site/noticias-cuba.json';
-// Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe seis.
+// Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe la selección de los cuatro medios.
+const limiteNoticias=10;
 const mediosCuba = {
+  'periodicocubano.com': 'Periódico Cubano',
   'univistatv.com': 'UniVista TV',
   'cibercuba.com': 'CiberCuba',
   'cubanosporelmundo.com': 'Cubanos por el Mundo'
@@ -1529,6 +1532,8 @@ const mediosCuba = {
 const apiUniVista = 'https://www.univistatv.com/wp-json/wp/v2/posts?categories=1182&search=cuba&per_page=36&_fields=date_gmt,link,title';
 
 const apiMundo = 'https://cubanosporelmundo.com/wp-json/wp/v2/posts?per_page=40&_fields=date_gmt,link,title';
+const rssPeriodico = 'https://www.periodicocubano.com/feed/';
+const rssPeriodicoCuba = 'https://www.periodicocubano.com/noticias-de-cuba/feed/';
 const rssCiber = 'https://www.cibercuba.com/rss.xml';
 
 function textoTitular(s) {
@@ -1557,24 +1562,26 @@ function elegirCuba(rows,now=Date.now()) {
       if(!island && !/\b(cuban[oa]s?|cubanoamerican[oa]s?|habaner[oa]s?)\b/.test(norm))continue;
       if(/\b(patrocinad[oa]|publirreportaje|horoscopo|publicidad)\b/.test(norm))continue;
       seen.add(url.href);
-      const urgent=/^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(norm) && now-published<6*3600000;
+      const urgent=(row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(norm)) && now-published<6*3600000;
       if(!urgent)title=title.replace(/^(?:[¡!]*)?(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,'');
       if(!title)continue;
       const topics=[
-        [/\b(huracan\w*|ciclon\w*|terremoto\w*|sismo\w*|alerta\w*|inundaci\w*|tormenta\w*|evacua\w*|derrumbe\w*|tiroteo\w*|incendio\w*|emergencia\w*)\b/,17],
+        [/\b(frente frio|penetraciones del mar|marejadas?|huracan\w*|ciclon\w*|terremoto\w*|sismo\w*|alerta\w*|inundaci\w*|tormenta\w*|evacua\w*|derrumbe\w*|tiroteo\w*|incendio\w*|emergencia\w*)\b/,17],
         [/\b(apagon\w*|electri\w*|termoelectrica\w*|energia|combustible\w*|gasolina|generacion|sin agua|suministro de agua|abasto|internet|etecsa)\b/,15],
         [/\b(salud|medicamento\w*|hospital\w*|epidemia\w*|dengue|fiebre|virus|chikungunya|vacuna\w*)\b/,14],
         [/\b(migra\w*|inmigra\w*|deportacion\w*|deportad\w*|deportan|parole|visas?|visados?|i 220\w*|frontera\w*|embajada|consulado|uscis|ice|asilo|residencia|vuelos?|viaj\w*|aeropuerto\w*|pasaporte\w*|reunificacion|aduana\w*|balseros?)\b/,13],
         [/\b(econom\w*|precios?|inflacion|dolar\w*|divisas?|peso cubano|remesas?|escasez|alimentos?|salarios?|pensiones?|transporte|canasta|mipymes?)\b/,12],
-        [/\b(aviso aereo|advertencia aerea|guerra|militar\w*|gobierno|ley|decreto\w*|sancion\w*|derechos|protesta\w*|presos? politicos?|onu|acuerdo\w*|justicia|seguridad|rescate\w*|detenid\w*|desaparec\w*)\b/,8]
+        [/\b(aviso aereo|advertencia aerea|espacio aereo|guerra|militar\w*|gobierno|ley|decreto\w*|sancion\w*|derechos|protesta\w*|presos? politicos?|onu|acuerdo\w*|justicia|seguridad|rescate\w*|detenid\w*|desaparec\w*)\b/,8]
       ];
       const topic=topics.findIndex(([test])=>test.test(norm));
-      const weight=(urgent?100:0)+(topic<0?0:topics[topic][1])+(island?5:1)+(/\b(miami|florida)\b/.test(norm)?3:0);
+      const weight=(topic<0?0:topics[topic][1])+(island?5:1)+(/\b(miami|florida)\b/.test(norm)?3:0);
       const words=new Set(norm.split(' ').filter(w=>!['cuba','cubano','cubana','cubanos','cubanas','para','ante','sobre','tras','entre','desde','contra','esta','este','nuevo','nueva','como','dice','video','fotos','unos','unas','ultimo','ultima','urgente','minuto','desarrollo','reportan','informan','hora'].includes(w) && (w.length>=4 || /^\d+$/.test(w))).map(w=>w.replace(/s$/,'')));
       candidates.push({title,link:url.href,date:new Date(published).toISOString(),source:mediosCuba[host],published,norm,words,weight,topic,urgent});
     }catch{}
   }
-  candidates.sort((a,b)=>b.published-a.published);
+  // Las alertas pasan primero, de más nueva a más antigua, también al eliminar duplicados.
+  const prioridad=(a,b)=>Number(b.urgent)-Number(a.urgent) || b.published-a.published;
+  candidates.sort(prioridad);
   const items=[], counts=new Map();
   for(const c of candidates){
     if(items.some(other=>{
@@ -1586,9 +1593,11 @@ function elegirCuba(rows,now=Date.now()) {
     items.push(c);
   }
   const picked=[];
-  while(items.length && picked.length<6){
+  while(items.length && picked.length<limiteNoticias){
     const score=x=>x.weight+(x.published-candidates[0].published)/3600000*0.52-(x.topic<0?0:(counts.get(x.topic)||0)*10);
-    items.sort((a,b)=>a.urgent && b.urgent ? b.published-a.published : score(b)-score(a) || b.published-a.published);
+    // Si no quedan alertas, garantiza la entrada de la novedad más reciente.
+    // Para el resto se combinan actualidad, interés y variedad temática.
+    if(picked.some(x=>!x.urgent))items.sort((a,b)=>score(b)-score(a) || b.published-a.published);
     const x=items.shift();
     counts.set(x.topic,(counts.get(x.topic)||0)+1);
     picked.push({title:x.title,link:x.link,date:x.date,source:x.source,urgent:x.urgent});
@@ -1600,14 +1609,16 @@ function leerRSS(xml) {
   return (xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/gi)||[]).slice(0,50).map(item=>({
     title:item.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1],
     link:textoTitular(item.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1]),
-    date:item.match(/<pubDate>([^<]+)<\/pubDate>/i)?.[1]
+    date:item.match(/<pubDate>([^<]+)<\/pubDate>/i)?.[1],
+    urgent:[...item.matchAll(/<category\b[^>]*>([\s\S]*?)<\/category>/gi)]
+      .some(m=>/^(?:[úu]ltima hora|urgente|[úu]ltimo minuto|en desarrollo)$/i.test(textoTitular(m[1])))
   }));
 }
 
 // Consulta únicamente las URL fijas de los medios, sin credenciales.
-async function pedirNoticias(url,esRSS=false){
+async function pedirNoticias(url,esRSS=false,timeout=6000){
   const controller=new AbortController();
-  const timer=setTimeout(()=>controller.abort(),6000);
+  const timer=setTimeout(()=>controller.abort(),timeout);
   try{
     const response=await fetch(url,{signal:controller.signal,credentials:'omit',
       headers:{Accept:esRSS?'application/rss+xml, application/xml, text/xml':'application/json'}});
@@ -1776,19 +1787,19 @@ async function refreshCuba(){
   try{
     let items=[];
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),8500);
+    const timeout=setTimeout(()=>controller.abort(),9000);
     try{
-      const response=await fetch(endpoint,{credentials:'omit',signal:controller.signal});
+      const response=await fetch(endpoint+'?edicion='+limiteNoticias,{credentials:'omit',signal:controller.signal});
       if(response.ok){
         const data=await response.json();
         items=elegirCuba(data.items,Number(data.checked)||now);
       }
     }catch{}finally{clearTimeout(timeout)}
-    if(items.length<6){
+    if(items.length<limiteNoticias){
       const feeds=await Promise.allSettled([pedirNoticias(apiUniVista),pedirNoticias(apiMundo)]);
       items=elegirCuba(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
     }
-    if(items.length===6)delay=300000;
+    if(items.length===limiteNoticias)delay=300000;
     else if(current)items=elegirCuba(items.concat(JSON.parse(current)));
     if(items.length)paint(items);
     else if(current){
