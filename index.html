@@ -657,6 +657,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
   <div class="cuba-window" id="cuba-window" role="group" aria-label="Titulares. Las noticias se abren en otra pestaña.">
    <div class="cuba-track"><div class="cuba-items">
     <a target="_blank" rel="noopener noreferrer" href="https://www.periodicocubano.com/">Periódico Cubano</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://www.americateve.com/cuba">América TeVé</a>
     <a target="_blank" rel="noopener noreferrer" href="https://www.univistatv.com/category/mas-noticias/">UniVista TV</a>
     <a target="_blank" rel="noopener noreferrer" href="https://www.cibercuba.com/noticias/">CiberCuba</a>
     <a target="_blank" rel="noopener noreferrer" href="https://cubanosporelmundo.com/cuba/">Cubanos por el Mundo</a>
@@ -1521,9 +1522,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)
 (()=>{
 'use strict';
 const endpoint='https://romance106-android.drenpermar.chatgpt.site/noticias-cuba.json';
-// Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe la selección de los cuatro medios.
+// Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe la selección de los cinco medios.
 const limiteNoticias=10;
 const mediosCuba = {
+  'americateve.com': 'América TeVé',
   'periodicocubano.com': 'Periódico Cubano',
   'univistatv.com': 'UniVista TV',
   'cibercuba.com': 'CiberCuba',
@@ -1532,6 +1534,7 @@ const mediosCuba = {
 const apiUniVista = 'https://www.univistatv.com/wp-json/wp/v2/posts?categories=1182&search=cuba&per_page=36&_fields=date_gmt,link,title';
 
 const apiMundo = 'https://cubanosporelmundo.com/wp-json/wp/v2/posts?per_page=40&_fields=date_gmt,link,title';
+const rssAmericaTeVe = 'https://www.americateve.com/rss/pages/cuba.xml';
 const rssPeriodico = 'https://www.periodicocubano.com/feed/';
 const rssPeriodicoCuba = 'https://www.periodicocubano.com/noticias-de-cuba/feed/';
 const rssCiber = 'https://www.cibercuba.com/rss.xml';
@@ -1553,6 +1556,7 @@ function elegirCuba(rows,now=Date.now()) {
       const url=new URL(row.link);
       const host=url.hostname.replace(/^www\./,'');
       if(!Object.prototype.hasOwnProperty.call(mediosCuba,host) || url.protocol!=='https:' || url.username || url.password || url.port || url.pathname==='/' || url.pathname.startsWith('/en/'))continue;
+      if(host==='americateve.com')url.pathname=url.pathname.replace(/^\/{2,}/,'/');
       url.search=''; url.hash='';
       let title=textoTitular(row.title?.rendered || row.title);
       const published=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
@@ -1621,7 +1625,9 @@ async function pedirNoticias(url,esRSS=false,timeout=6000){
   const timer=setTimeout(()=>controller.abort(),timeout);
   try{
     const response=await fetch(url,{signal:controller.signal,credentials:'omit',
-      headers:{Accept:esRSS?'application/rss+xml, application/xml, text/xml':'application/json'}});
+      headers:url===rssAmericaTeVe
+        ?{'User-Agent':'WNER Radio/1.0 RSS Reader (+https://www.wner.es/)',Accept:'application/rss+xml, application/xml, text/xml, */*;q=0.1'}
+        :{Accept:esRSS?'application/rss+xml, application/xml, text/xml':'application/json'}});
     if(!response.ok)throw Error('Medio no disponible');
     const data=esRSS?leerRSS(await response.text()):await response.json();
     if(!Array.isArray(data))return [];
