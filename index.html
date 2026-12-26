@@ -565,7 +565,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 </style>
 <style id="cuba-style">
 .cuba-bar{flex:none;color:#fbfbff;background:#080e20bc;box-shadow:inset 0 -1px #b4c6ff26,inset 0 1px #b4c6ff14;position:relative;z-index:1}
-.cuba-line,.cuba-brand,.cuba-track,.cuba-items,.cuba-items a,.cuba-pause{display:flex;align-items:center}
+.cuba-line,.cuba-brand,.cuba-track,.cuba-items,.cuba-items a{display:flex;align-items:center}
 .cuba-line{min-height:44px;font-size:1rem;line-height:1.35;white-space:nowrap;gap:.45rem}
 .cuba-brand{gap:.65rem;flex:none;padding-right:1rem;border-right:1px solid #bec8ee52;line-height:1.5}
 .cuba-brand b{font-size:.875rem;letter-spacing:.05em;text-transform:uppercase;font-weight:800}
@@ -580,11 +580,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 .cuba-items small{color:#90e3ff}
 .cuba-items time{color:#c6cce3}
 .cuba-items strong{color:#ff8498;text-transform:uppercase;font-size:.875rem;letter-spacing:.06em}
-.cuba-items a:focus-visible,.cuba-pause:focus-visible{outline:2px solid #8ce2ff;outline-offset:-3px}
-.cuba-pause{flex:none;justify-content:center;cursor:pointer;background:transparent;color:#e5e9ff;width:44px;height:44px;margin:0 -7px 0 0;padding:0;border:0;border-radius:50%}
-.cuba-pause[hidden]{display:none}
-.cuba-pause svg{display:block;box-sizing:border-box;width:30px;height:30px;padding:6px;fill:currentColor;stroke:none;border:1px solid #bacaf255;border-radius:50%}
-.cuba-pause:hover svg{color:white;background:#ffffff1a;border-color:#94dcf4}
+.cuba-items a:focus-visible{outline:2px solid #8ce2ff;outline-offset:-3px}
 @media(max-width:620px){
  .cuba-line{gap:0}
  .cuba-brand{gap:.4rem;padding-right:.6rem}
@@ -594,6 +590,14 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 }
 @media(max-width:350px){.cuba-brand b{display:none}}
 @media print{.cuba-bar{display:none}}
+/* Lectura automática por líneas si el dispositivo reduce el movimiento. */
+.cuba-window.cuba-steps{--row:max(44px,1.8rem);height:var(--row);overflow:hidden;mask-image:none;-webkit-mask-image:none}
+.cuba-steps .cuba-track,.cuba-steps .cuba-items{display:block;width:100%}
+.cuba-steps .cuba-items a{display:block;line-height:var(--row);white-space:normal;overflow-wrap:anywhere;padding-inline:.8rem 0;text-wrap:balance}
+.cuba-steps .cuba-items a:after{display:none}
+.cuba-steps small,.cuba-steps time,.cuba-steps strong{white-space:nowrap;line-height:inherit}
+.cuba-steps small,.cuba-steps time{margin-left:.6rem}
+.cuba-steps strong{margin-right:.5rem}
 
 
 .expanded .cuba-bar{display:none}
@@ -663,9 +667,6 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
     <a target="_blank" rel="noopener noreferrer" href="https://cubanosporelmundo.com/cuba/">Cubanos por el Mundo</a>
    </div></div>
   </div>
-  <button type="button" class="cuba-pause" aria-controls="cuba-window" aria-label="Pausar titulares" hidden>
-   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-  </button>
  </div>
 </aside>
 <main class="wrap">
@@ -1628,41 +1629,53 @@ async function pedirNoticias(url,esRSS=false){
 const bar=document.querySelector('.cuba-bar');
 const viewport=bar.querySelector('.cuba-window');
 const track=bar.querySelector('.cuba-track');
-const control=bar.querySelector('.cuba-pause');
 const original=track.firstElementChild.cloneNode(true);
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-const fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-let paused=motion.matches,hover=false,focus=false,animation=null,current='',lastCheck=0,loading=false;
-let visible=true,waiting=null;
+let fmt;
+try{fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
+catch{fmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'})}
+let animation=null,current='',visible=true,keyboard=false,stepTimer=0,touchTimer=0;
+let loading=false,nextCheck=0,refreshTimer=0;
 
 function stop(){
+  clearTimeout(stepTimer);
+  stepTimer=0;
   if(!animation)return;
   const offset=track.firstElementChild.getBoundingClientRect().width*(animation.effect.getComputedTiming().progress||0);
   animation.cancel();
   animation=null;
   viewport.scrollLeft=offset;
 }
+function advance(){
+  stepTimer=0;
+  const h=viewport.clientHeight;
+  const y=viewport.scrollTop+h;
+  viewport.scrollTop=y>=viewport.scrollHeight-1 ? 0 : y;
+  run();
+}
 function run(){
-  if(!current || paused || focus || hover || document.hidden || !visible){stop();return}
-  if(animation || !track.animate)return;
+  if(!current || keyboard || touchTimer || document.hidden || !visible){stop();return}
+  if(animation || stepTimer)return;
+  if(viewport.classList.contains('cuba-steps')){
+    if(viewport.scrollHeight>viewport.clientHeight)stepTimer=setTimeout(advance,viewport.clientWidth<600?4200:8000);
+    return;
+  }
   const width=track.firstElementChild.getBoundingClientRect().width;
   if(!width || width<=viewport.clientWidth)return;
   const offset=viewport.scrollLeft%width;
   viewport.scrollLeft=0;
-  animation=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],{duration:width*22,iterations:Infinity,easing:'linear'});
-  animation.currentTime=offset*22;
-}
-function updateControl(){
-  control.title=paused?'Reanudar titulares':'Pausar titulares';
-  control.setAttribute('aria-label',control.title);
-  control.querySelector('path').setAttribute('d',paused?'M6 3l14 9-14 9z':'M6 4h4v16H6zM14 4h4v16h-4z');
-  if(!paused && !focus && !hover && waiting)paint(waiting);
-  run();
+  try{
+    animation=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],{duration:width*22,iterations:Infinity,easing:'linear'});
+    animation.currentTime=offset*22;
+  }catch{
+    track.lastElementChild.remove();
+    viewport.classList.add('cuba-steps');
+    run();
+  }
 }
 function paint(items){
   const key=JSON.stringify(items);
-  if(current===key){waiting=null;return}
-  if(current && ((paused && !motion.matches) || focus || hover)){waiting=items;return}
+  if(current===key){run();return}
   const group=document.createElement('div');
   group.className='cuba-items';
   for(const item of items){
@@ -1689,7 +1702,7 @@ function paint(items){
   }
   stop();
   current=key;
-  waiting=null;
+  keyboard=false;
   track.replaceChildren(group);
   viewport.scrollLeft=0;
   resize();
@@ -1697,82 +1710,94 @@ function paint(items){
 function resize(){
   stop();
   const group=track.firstElementChild;
-  const needsLoop=current && group.getBoundingClientRect().width>viewport.clientWidth;
-  if(needsLoop && track.children.length===1){
+  const steps=!!current && (motion.matches || typeof track.animate!=='function');
+  viewport.classList.toggle('cuba-steps',steps);
+  viewport.scrollTop=0;
+  if(steps)viewport.scrollLeft=0;
+  const loop=!steps && current && group.getBoundingClientRect().width>viewport.clientWidth;
+  if(loop && track.children.length===1){
     const copy=group.cloneNode(true);
     copy.setAttribute('aria-hidden','true');
     for(const a of copy.children)a.tabIndex=-1;
     track.append(copy);
-  }else if(!needsLoop && track.children.length>1)track.lastElementChild.remove();
-  control.hidden=!needsLoop || !track.animate;
-  updateControl();
+  }else if(!loop && track.children.length>1)track.lastElementChild.remove();
+  run();
 }
-control.addEventListener('click',()=>{paused=!paused;updateControl()});
-viewport.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;run()}});
-viewport.addEventListener('pointerleave',()=>{hover=false;updateControl()});
-viewport.addEventListener('pointerdown',e=>{if(e.pointerType==='touch' && current){stop()}});
-viewport.addEventListener('pointerup',()=>run());
-viewport.addEventListener('pointercancel',()=>{
-  const at=viewport.scrollLeft;
-  setTimeout(()=>{
-    if(current && Math.abs(viewport.scrollLeft-at)>4)paused=true;
-    updateControl();
-  },160);
-});
+// Un gesto solo detiene la cinta momentáneamente para poder abrir la noticia.
+function hold(ms){
+  stop();
+  clearTimeout(touchTimer);
+  touchTimer=setTimeout(()=>{touchTimer=0;run()},ms);
+}
+viewport.addEventListener('pointerdown',()=>hold(4000));
+viewport.addEventListener('pointerup',()=>hold(500));
+viewport.addEventListener('pointercancel',()=>hold(2500));
 viewport.addEventListener('focusin',e=>{
-  if(!e.target.matches(':focus-visible'))return;
-  focus=true;
+  if(!e.target.matches(':focus-visible') || touchTimer)return;
+  keyboard=true;
   stop();
   const a=e.target.closest('a');
-  if(a)viewport.scrollLeft+=a.getBoundingClientRect().left-viewport.getBoundingClientRect().left;
+  if(!a)return;
+  if(viewport.classList.contains('cuba-steps'))viewport.scrollTop+=a.getBoundingClientRect().top-viewport.getBoundingClientRect().top;
+  else viewport.scrollLeft+=a.getBoundingClientRect().left-viewport.getBoundingClientRect().left;
 });
-viewport.addEventListener('focusout',()=>{focus=false;updateControl()});
+viewport.addEventListener('focusout',()=>{keyboard=false;run()});
 bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopPropagation()});
-if(motion.addEventListener)motion.addEventListener('change',()=>{paused=motion.matches;updateControl()});
+if(motion.addEventListener)motion.addEventListener('change',resize);
+else if(motion.addListener)motion.addListener(resize);
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(bar);
 else window.addEventListener('resize',resize);
 document.fonts?.ready.then(resize);
 if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(bar);
 
+// La consulta de datos es independiente del movimiento, del ratón y de los controles de radio.
 async function refreshCuba(){
-  if(loading || document.hidden || Date.now()-lastCheck<295000)return;
+  clearTimeout(refreshTimer);
+  if(loading || document.hidden)return;
+  const now=Date.now();
+  if(nextCheck>now){
+    refreshTimer=setTimeout(refreshCuba,nextCheck-now);
+    return;
+  }
   loading=true;
-  lastCheck=Date.now();
+  let delay=30000;
   try{
     let items=[];
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8500);
     try{
-      const response=await fetch(endpoint,{credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(8500)});
-      if(response.ok)items=elegirCuba((await response.json()).items);
-    }catch{}
-    // Las dos API de WordPress permiten CORS si el servicio común está inaccesible.
+      const response=await fetch(endpoint,{credentials:'omit',signal:controller.signal});
+      if(response.ok){
+        const data=await response.json();
+        items=elegirCuba(data.items,Number(data.checked)||now);
+      }
+    }catch{}finally{clearTimeout(timeout)}
     if(items.length<6){
       const feeds=await Promise.allSettled([pedirNoticias(apiUniVista),pedirNoticias(apiMundo)]);
       items=elegirCuba(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
     }
-    if(items.length<6 && current){
-      items=elegirCuba(items.concat(JSON.parse(current)));
-    }
+    if(items.length===6)delay=300000;
+    else if(current)items=elegirCuba(items.concat(JSON.parse(current)));
     if(items.length)paint(items);
     else if(current){
       stop();
       current='';
-      waiting=null;
+      keyboard=false;
+      viewport.classList.remove('cuba-steps');
       track.replaceChildren(original.cloneNode(true));
       viewport.scrollLeft=0;
-      control.hidden=true;
+      viewport.scrollTop=0;
     }
-  }finally{loading=false}
+  }finally{
+    loading=false;
+    nextCheck=now+delay;
+    if(!document.hidden)refreshTimer=setTimeout(refreshCuba,Math.max(1000,nextCheck-Date.now()));
+  }
 }
-function checkLater(){
-  clearTimeout(timer);
-  if(document.hidden)return;
-  refreshCuba();
-  timer=setTimeout(checkLater,Math.max(5000,300000-(Date.now()-lastCheck)));
-}
-let timer;
-document.addEventListener('visibilitychange',()=>{run();checkLater()});
-window.addEventListener('pageshow',checkLater);
-checkLater();
+document.addEventListener('visibilitychange',()=>{run();refreshCuba()});
+window.addEventListener('pageshow',()=>{run();refreshCuba()});
+window.addEventListener('online',()=>{nextCheck=0;refreshCuba()});
+refreshCuba();
 
 })();
 </script>
