@@ -21,7 +21,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 dialog:not([open]){display:none}
-html{scroll-behavior:smooth;scroll-padding-top:12px;background:var(--ink)}
+html{--news-height:44px;scroll-behavior:smooth;scroll-padding-top:calc(var(--news-height) + 12px);background:var(--ink)}
 body{margin:0;min-height:100vh;isolation:isolate;position:relative;font:16px/1.4 DM,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 29% 42%,#1d2241,transparent 58%),var(--ink)}
 a{color:inherit;text-underline-offset:.2em}
 a,button,input{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -349,7 +349,7 @@ footer.wrap{flex-shrink:0;min-height:84px;gap:12px;margin-top:0;padding:16px 0 m
 #backToList:hover{background:#ffffff20}
 #backToList svg{width:18px;height:18px}
 /* La misma instancia de audio y los mismos controles, con el dial al pie. */
-.expanded{--header:clamp(58px,8vh,72px);--height:calc(var(--viewport) - var(--header) - var(--rack) - 40px);--wide:1370px}
+.expanded{--header:clamp(58px,8vh,72px);--height:calc(var(--viewport) - var(--header) - var(--rack) - 40px - var(--news-height));--wide:1370px}
 .expanded .download,.expanded .top nav,.expanded footer{display:none}
 .expanded #backToList{display:flex}
 .expanded header{background:none;border-color:transparent}
@@ -432,7 +432,7 @@ h1,.expanded h1{font-size:clamp(42px,12.1vw,67px);margin:9px 0 5px;letter-spacin
 .requestStation,.requestText b{font-size:14px}
 .links{gap:4px 18px;font-size:14px}
 footer.wrap{padding-bottom:max(18px,env(safe-area-inset-bottom))}
-.expanded .artwork{width:clamp(166px,min(83vw,calc((var(--viewport) - 505px) * 1.22)),435px)}
+.expanded .artwork{width:clamp(166px,min(83vw,calc((var(--viewport) - 505px - var(--news-height)) * 1.22)),435px)}
 .expanded .hero{padding:10px 0 18px}
 .expanded #emisoras{margin:0 0 max(12px,env(safe-area-inset-bottom))}
 .expanded .station{padding:8px 0;gap:6px;flex-direction:column;justify-content:center;border-radius:13px;text-align:center}
@@ -479,10 +479,10 @@ h1,.expanded h1{font-size:clamp(38px,11vw,49px);margin:5px 0}
 #genre{font-size:15px}.actions{margin-top:12px}
 .listen,.expanded .listen{min-height:45px}#detailBtn,#feedback{margin-top:10px}
 .contact{margin-top:10px}
-.expanded .artwork{width:min(72vw,max(145px,calc((var(--viewport) - 410px) * 1.15)))}
+.expanded .artwork{width:min(72vw,max(145px,calc((var(--viewport) - 410px - var(--news-height)) * 1.15)))}
 }
 @media(max-height:590px) and (min-width:596px){
-:root,.expanded{--header:50px;--gap:10px;--height:calc(var(--viewport) - 130px)}
+:root,.expanded{--header:50px;--gap:10px;--height:calc(var(--viewport) - 130px - var(--news-height))}
 .stations{gap:8px}.station{padding:6px 9px;min-height:57px}
 .thumb{width:35px}.stationText b{font-size:14px}.stationText .caption{font-size:12px}
 .hero,.expanded .hero{min-height:0;padding:12px 0 16px}
@@ -564,9 +564,10 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 
 </style>
 <style id="cuba-style">
-.cuba-bar{flex:none;color:#fbfbff;background:#080e20bc;box-shadow:inset 0 -1px #b4c6ff26,inset 0 1px #b4c6ff14;position:relative;z-index:1}
+/* Una sola franja para la portada, las cuatro emisoras y la pantalla completa. */
+.cuba-bar{flex:none;color:#fbfbff;background:#0a1021;box-shadow:inset 0 -1px #b4c6ff26,inset 0 1px #b4c6ff14;position:sticky;top:0;z-index:3}
 .cuba-line,.cuba-brand,.cuba-track,.cuba-items,.cuba-items a{display:flex;align-items:center}
-.cuba-line{min-height:44px;font-size:1rem;line-height:1.35;white-space:nowrap;gap:.45rem}
+.cuba-line{min-height:var(--news-height);max-width:1248px;font-size:1rem;line-height:1.35;white-space:nowrap;gap:.45rem}
 .cuba-brand{gap:.65rem;flex:none;padding-right:1rem;border-right:1px solid #bec8ee52;line-height:1.5}
 .cuba-brand b{font-size:.875rem;letter-spacing:.05em;text-transform:uppercase;font-weight:800}
 .cuba-brand svg{width:32px;height:16px;stroke:none;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
@@ -575,7 +576,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 .cuba-track,.cuba-items{width:max-content;flex:none;flex-flow:row nowrap;white-space:nowrap}
 .cuba-track{will-change:transform;transition:none;direction:ltr}
 .cuba-items a,.cuba-items a>*{white-space:nowrap;flex-shrink:0}
-.cuba-items a{min-height:44px;gap:.8rem;color:inherit;text-decoration:none;padding:0 1rem;font-weight:550;letter-spacing:.005em;flex:none}
+.cuba-items a{min-height:var(--news-height);gap:.8rem;color:inherit;text-decoration:none;padding:0 1rem;font-weight:550;letter-spacing:.005em;flex:none}
 .cuba-items a:after{content:"";width:6px;height:6px;border-radius:100%;margin-left:1rem;background:#ff5775}
 .cuba-items a:hover,.cuba-items a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:.2em}
 .cuba-items small,.cuba-items time{font-size:.875rem;font-weight:500;letter-spacing:normal}
@@ -593,13 +594,11 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 @media(max-width:350px){.cuba-brand b{display:none}}
 @media print{.cuba-bar{display:none}}
 
-
-.expanded .cuba-bar{display:none}
 @media(min-width:751px),(min-width:596px) and (orientation:landscape){
- body:not(.expanded){--height:calc(var(--viewport) - var(--header) - var(--gap) - var(--rack) - 131px)}
+ body:not(.expanded){--height:calc(var(--viewport) - var(--header) - var(--gap) - var(--rack) - 87px - var(--news-height))}
 }
 @media(max-height:590px) and (min-width:596px){
- body:not(.expanded){--height:calc(var(--viewport) - 174px)}
+ body:not(.expanded){--height:calc(var(--viewport) - 130px - var(--news-height))}
 }
 @media(max-width:750px) and (orientation:portrait),(max-width:595px){
  body:not(.expanded) .artwork{width:clamp(163px,min(64vw,31vh),330px)}
