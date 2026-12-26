@@ -648,11 +648,11 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 </div>
 </div>
 </header>
-<aside class="cuba-bar" aria-label="Noticias de Cuba">
+<aside class="cuba-bar" aria-label="Noticias de Cuba y el mundo">
  <div class="cuba-line wrap">
   <span class="cuba-brand">
    <svg viewBox="0 0 40 20" aria-hidden="true" width="32" height="16"><path fill="#185ccc" d="M0 0h40v20H0z"/><path fill="#fff" d="M0 4h40v4H0zM0 12h40v4H0z"/><path fill="#ee233e" d="M0 0l17.32 10L0 20z"/><path fill="white" d="M5.8 6.5l.8 2.45h2.6l-2.1 1.53.8 2.47-2.1-1.53-2.1 1.53.8-2.47-2.1-1.53H5z"/></svg>
-   <b><span>Noticias de </span>Cuba</b>
+   <b>Noticias<span> de Cuba y el mundo</span></b>
   </span>
   <div class="cuba-window" id="cuba-window" role="group" aria-label="Titulares. Las noticias se abren en otra pestaña.">
    <div class="cuba-track"><div class="cuba-items">
@@ -661,6 +661,8 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
     <a target="_blank" rel="noopener noreferrer" href="https://www.univistatv.com/category/mas-noticias/">UniVista TV</a>
     <a target="_blank" rel="noopener noreferrer" href="https://www.cibercuba.com/noticias/">CiberCuba</a>
     <a target="_blank" rel="noopener noreferrer" href="https://cubanosporelmundo.com/cuba/">Cubanos por el Mundo</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://apnews.com/hub/noticias">AP</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://efe.com/">EFE</a>
    </div></div>
   </div>
  </div>
@@ -724,7 +726,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 <span class="overline">WNER Radio</span><h2 id="infoTitle">Privacidad y fuentes</h2>
 <p>El reproductor se conecta a la señal que eliges. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Para consultar el tiempo, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando las coordenadas del dispositivo. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). WNER no guarda tus coordenadas.</p>
-<p>La franja de noticias de Cuba consulta el servicio de WNER Radio. Si no responde, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
+<p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si no responde, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
 <p>Los proveedores externos reciben la IP al conectarte. Solo se guardan en este navegador tus preferencias de volumen y tiempo. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
 <button id="manage" class="primary" type="button">Hora y ubicación</button>
 <a class="external" href="mailto:Romance106@protonmail.com">Contactar con Romance106 <svg><use href="#arr"/></svg></a>
@@ -1636,6 +1638,115 @@ async function pedirNoticias(url,esRSS=false,timeout=6000){
   }finally{clearTimeout(timer)}
 }
 
+
+// Cada agencia tiene su propio cupo. Las diez plazas de las fuentes cubanas se conservan.
+const porAgencia=5;
+const limitePanel=limiteNoticias+2*porAgencia;
+const agenciaAP='https://apnews.com/hub/noticias';
+const agenciaEFE='https://efe.com/wp-json/wp/v2/posts?per_page=80&_fields=date_gmt,link,title';
+const nombresAgencias={'apnews.com':'AP','efe.com':'EFE'};
+
+function normalizarNoticia(title){
+  return title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+}
+
+function fichaAgencia(row,now){
+  try{
+    const url=new URL(row.link);
+    const host=url.hostname.replace(/^www\./,'');
+    if(!Object.prototype.hasOwnProperty.call(nombresAgencias,host) || url.protocol!=='https:' || url.username || url.password || url.port)return;
+    const source=nombresAgencias[host];
+    if(source==='AP' ? !/^\/article\/[^/]+\/?$/.test(url.pathname)
+       : !/^\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/[^/]+\/?$/i.test(url.pathname) || /^\/(en|pt|english|portugues)\//i.test(url.pathname))return;
+    url.search='';url.hash='';
+    const time=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
+    const hours=(now-time)/3600000;
+    let title=textoTitular(row.title?.rendered || row.title);
+    if(!Number.isFinite(hours) || hours<0 || hours>48 || !title || title.length>300)return;
+    const t=normalizarNoticia(title);
+    if(/\b(patrocinad[oa]|publirreportaje|horoscopo|publicidad|efemerides)\b/.test(t))return;
+    const cuba=/\b(cuba|cubanos?|cubanas?|cubanoamerican[oa]s?|la habana|santiago de cuba|pinar del rio|camaguey|guantanamo|matanzas|diaz canel|raul castro|holguin|villa clara|cienfuegos|etecsa)\b/.test(t);
+    const urgent=hours<6 && (row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(t));
+    if(!urgent)title=title.replace(/^[¡!]*(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,'');
+    if(!title)return;
+    const recuerdo=/\b(aniversario|homenajes?|simulacro|prevencion|riesgo de incendio|recuerda|a los? \d+ anos|un ano del|anos despues|anos del)\b/.test(t);
+    const disaster=!recuerdo && /\b(huracan\w*|ciclon\w*|terremoto\w*|sismo\w*|maremoto|tsunami|incendio\w*|explosion\w*|erupcion\w*|inundaci\w*|deslizamiento\w*|alud\w*|crecidas?|estampida\w*|derrumbe\w*|catastrofe\w*|desastre\w*|naufragio\w*|avalancha\w*|tornado\w*|tormenta\w*|evacuacion\w*|emergencia\w*|brotes?|epidemia\w*|alerta roja|bombardeo\w*|apag[o]n\w*|muertos|fallecidos|victimas mortales|mueren \d+|mata a \d+)\b/.test(t);
+    const positive=hours<24 && !recuerdo && !/\b(muertos?|falleci\w*|homicidio|asesinat\w*|fracasa\w*|sin exito|suspend\w*|cancel\w*|no logran|no consigue)\b/.test(t) &&
+      /\b(solidaridad|solidari[oa]s?|sanos? y salvos?|con vida|rescatad[oa]s?|rescatan a|rescate exitoso|salvan a|salva la vida|evacuar a \d+ civiles|recibe el alta|vuelven a casa|regresan a casa|reencuentro|reunificacion familiar|alta medica|restablecen|reabren|se recupera de|ayuda humanitaria|cura para|avance medico|avance cientifico|erradican|liberan a|paz duradera|reconstruyen|reabre|becas para|recuperan la vista)\b/.test(t);
+    const region=/\b(caribe|haiti|mexico|miami|florida|venezuela|puerto rico|america latina|colombia|republica dominicana|bahamas|latinoamerica|peru|ecuador|migrantes?|inmigraci\w*|deportacion\w*)\b/.test(t);
+    const world=/^\/(mundo|salud|economia|ciencia-y-tecnologia|medio-ambiente|america)\//.test(url.pathname) || /\b(eeuu|gobierno|onu|oms|guerra|paz|salud|medicamentos|vacunas?|sanciones|energia|presidente|inflacion|elecciones|economia|humanitaria|conflicto)\b/.test(t);
+    const lighter=/^\/(deportes|cultura)\//.test(url.pathname) || /\b(nba|nfl|playoffs?|liga|gol|partido|futbol|baloncesto|victoria ante|peliculas?|taquilla|cine|lakers|knicks|anota|touchdowns?|pelicula|oscar|goya)\b/.test(t);
+    const score=(cuba?125:0)+(disaster?55:0)+(positive?40:0)+(region?14:0)+(world?12:0)-(lighter&&!positive?32:0)-hours*1.7;
+    return {link:url.href,title,source,date:new Date(time).toISOString(),urgent,cuba,disaster,positive,time,score};
+  }catch{return null}
+}
+
+function huellaNoticia(titulo){
+  const texto=normalizarNoticia(titulo)
+    .replace(/\b(?:fallecidos?|muertos?|mueren|murieron|muertas?|fallecidas?)\b/g,'victimas')
+    .replace(/\b(?:estados unidos|ee uu)\b/g,'eeuu')
+    .replace(/\b(?:avistaron|avista|avistados|avistan)\b/g,'avistar');
+  const words=new Set(texto.split(' ').filter(x=>!['cuba','cubano','cubana','cubanos','cubanas','eeuu','ante','entre','desde','para','hacia','sobre','tras','contra','este','esta','ultimo','ultima','hora','urgente','anos','personas','menos','gobierno'].includes(x) && (x.length>3 || /^\d+$/.test(x))).map(x=>x.replace(/s$/,'')));
+  return {texto,words};
+}
+function coincideNoticia(a,b){
+  if(a.texto===b.texto)return true;
+  let common=0;
+  for(const w of a.words)if(b.words.has(w))common++;
+  const menores=Math.min(a.words.size,b.words.size);
+  const cifras=[...a.words].filter(w=>/^\d+$/.test(w) && b.words.has(w));
+  if(common>=3 && (cifras.length>=2 || (cifras.length && a.words.has('victima') && b.words.has('victima'))))return true;
+  return common>=3 && common>=0.50*menores;
+}
+
+function seleccionarPanel(rows,now=Date.now()){
+  const local=elegirCuba(rows,now);
+  const pool=rows.map(row=>fichaAgencia(row,now)).filter(Boolean);
+  if(!pool.length)return local;
+  const firmas=local.map(x=>huellaNoticia(x.title));
+  const links=new Set(local.map(x=>x.link));
+  const cupos={AP:[],EFE:[]};
+  const orden=(a,b)=>Number(b.urgent)-Number(a.urgent) || (a.urgent?b.time-a.time:b.score-a.score) || b.time-a.time;
+  // Si dos agencias cubren lo mismo, elige primero la alerta o el parte más nuevo.
+  pool.sort((a,b)=>Number(b.urgent)-Number(a.urgent) || b.time-a.time);
+  const distintas=[];
+  for(const noticia of pool){
+    const firma=huellaNoticia(noticia.title);
+    if(!distintas.some(x=>coincideNoticia(x,firma))){
+      distintas.push(firma);
+      noticia.unica=true;
+    }
+  }
+  pool.sort(orden);
+  // Favorece un relato de ayuda o recuperación del último día si hay uno disponible.
+  const buena=pool.find(x=>x.unica && x.positive && !x.disaster && !x.urgent);
+  if(buena)buena.score+=50;
+  pool.sort(orden);
+  for(const x of pool){
+    if(!x.unica)continue;
+    const cupo=cupos[x.source];
+    if(cupo.length>=porAgencia || links.has(x.link))continue;
+    const firma=huellaNoticia(x.title);
+    if(firmas.some(f=>coincideNoticia(f,firma)))continue;
+    links.add(x.link);
+    firmas.push(firma);
+    cupo.push(x);
+  }
+  const agencias=cupos.AP.concat(cupos.EFE).sort(orden);
+  const urgentes=local.concat(agencias).filter(x=>x.urgent).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  const cuba=local.filter(x=>!x.urgent);
+  const isla=agencias.filter(x=>x.cuba && !x.urgent);
+  const mundo=agencias.filter(x=>!x.cuba && !x.urgent);
+  const panel=[...urgentes];
+  // Abre con Cuba y distribuye las noticias de agencia a lo largo del ciclo.
+  const inicio=[cuba.shift(),...isla].filter(Boolean).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  panel.push(...inicio);
+  while(cuba.length || mundo.length){
+    if(mundo.length)panel.push(mundo.shift());
+    if(cuba.length)panel.push(cuba.shift());
+  }
+  return panel.map(({link,title,source,date,urgent})=>({link,title,source,date,urgent}));
+}
 // La animación solo mueve el texto. Jamás recarga la página ni toca el audio.
 const bar=document.querySelector('.cuba-bar');
 const viewport=bar.querySelector('.cuba-window');
@@ -1719,8 +1830,11 @@ function paint(items){
     a.append(name,source,when);
     group.append(a);
   }
+  // Las revisiones ordinarias no reinician un ciclo largo por la primera noticia.
+  // Una alerta recién llegada toma el primer puesto de inmediato.
+  const nuevaAlerta=items[0]?.urgent && (!current || items[0].link!==JSON.parse(current)[0]?.link);
   stop();
-  offset=0;
+  if(!current || nuevaAlerta)offset=0;
   current=key;
   keyboard=false;
   track.replaceChildren(group);
@@ -1793,20 +1907,21 @@ async function refreshCuba(){
   try{
     let items=[];
     const controller=new AbortController();
-    const timeout=setTimeout(()=>controller.abort(),9000);
+    const timeout=setTimeout(()=>controller.abort(),11000);
     try{
-      const response=await fetch(endpoint+'?edicion='+limiteNoticias,{credentials:'omit',signal:controller.signal});
+      const response=await fetch(endpoint+'?edicion='+limitePanel,{credentials:'omit',signal:controller.signal});
       if(response.ok){
         const data=await response.json();
-        items=elegirCuba(data.items,Number(data.checked)||now);
+        items=seleccionarPanel(data.items,Number(data.checked)||now);
       }
     }catch{}finally{clearTimeout(timeout)}
-    if(items.length<limiteNoticias){
+    if(!items.length || items.filter(x=>x.source!=='AP' && x.source!=='EFE').length<limiteNoticias){
       const feeds=await Promise.allSettled([pedirNoticias(apiUniVista),pedirNoticias(apiMundo)]);
-      items=elegirCuba(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
+      items=seleccionarPanel(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
     }
-    if(items.length===limiteNoticias)delay=300000;
-    else if(current)items=elegirCuba(items.concat(JSON.parse(current)));
+    if(items.length===limitePanel)delay=300000;
+    else if(items.length>=limiteNoticias)delay=120000;
+    if(items.length<limitePanel && current)items=seleccionarPanel(items.concat(JSON.parse(current)));
     if(items.length)paint(items);
     else if(current){
       stop();
