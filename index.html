@@ -570,9 +570,11 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 .cuba-brand{gap:.65rem;flex:none;padding-right:1rem;border-right:1px solid #bec8ee52;line-height:1.5}
 .cuba-brand b{font-size:.875rem;letter-spacing:.05em;text-transform:uppercase;font-weight:800}
 .cuba-brand svg{width:32px;height:16px;stroke:none;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
-.cuba-window{flex:1;min-width:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.cuba-window{flex:1;min-width:0;overflow:hidden;touch-action:pan-y pinch-zoom;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
 .cuba-window::-webkit-scrollbar{display:none}
-.cuba-track,.cuba-items{width:max-content;flex:none}
+.cuba-track,.cuba-items{width:max-content;flex:none;flex-flow:row nowrap;white-space:nowrap}
+.cuba-track{will-change:transform;transition:none;direction:ltr}
+.cuba-items a,.cuba-items a>*{white-space:nowrap;flex-shrink:0}
 .cuba-items a{min-height:44px;gap:.8rem;color:inherit;text-decoration:none;padding:0 1rem;font-weight:550;letter-spacing:.005em;flex:none}
 .cuba-items a:after{content:"";width:6px;height:6px;border-radius:100%;margin-left:1rem;background:#ff5775}
 .cuba-items a:hover,.cuba-items a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:.2em}
@@ -590,14 +592,6 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 }
 @media(max-width:350px){.cuba-brand b{display:none}}
 @media print{.cuba-bar{display:none}}
-/* Lectura automática por líneas si el dispositivo reduce el movimiento. */
-.cuba-window.cuba-steps{--row:max(44px,1.8rem);height:var(--row);overflow:hidden;mask-image:none;-webkit-mask-image:none}
-.cuba-steps .cuba-track,.cuba-steps .cuba-items{display:block;width:100%}
-.cuba-steps .cuba-items a{display:block;line-height:var(--row);white-space:normal;overflow-wrap:anywhere;padding-inline:.8rem 0;text-wrap:balance}
-.cuba-steps .cuba-items a:after{display:none}
-.cuba-steps small,.cuba-steps time,.cuba-steps strong{white-space:nowrap;line-height:inherit}
-.cuba-steps small,.cuba-steps time{margin-left:.6rem}
-.cuba-steps strong{margin-right:.5rem}
 
 
 .expanded .cuba-bar{display:none}
@@ -1630,48 +1624,56 @@ const bar=document.querySelector('.cuba-bar');
 const viewport=bar.querySelector('.cuba-window');
 const track=bar.querySelector('.cuba-track');
 const original=track.firstElementChild.cloneNode(true);
-const motion=matchMedia('(prefers-reduced-motion: reduce)');
 let fmt;
 try{fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
 catch{fmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'})}
-let animation=null,current='',visible=true,keyboard=false,stepTimer=0,touchTimer=0;
+// Se mide en píxeles CSS por segundo, independiente de los Hz de la pantalla.
+const pixelsPerSecond=65;
+let current='',visible=true,keyboard=false,touchTimer=0;
 let loading=false,nextCheck=0,refreshTimer=0;
+let slide=null,frameId=0,previous=null,offset=0,period=0;
 
-function stop(){
-  clearTimeout(stepTimer);
-  stepTimer=0;
-  if(!animation)return;
-  const offset=track.firstElementChild.getBoundingClientRect().width*(animation.effect.getComputedTiming().progress||0);
-  animation.cancel();
-  animation=null;
-  viewport.scrollLeft=offset;
+function position(){
+  track.style.transform='translate3d('+(-offset)+'px,0,0)';
 }
-function advance(){
-  stepTimer=0;
-  const h=viewport.clientHeight;
-  const y=viewport.scrollTop+h;
-  viewport.scrollTop=y>=viewport.scrollHeight-1 ? 0 : y;
-  run();
+function stop(){
+  if(slide){
+    if(slide.currentTime!=null && period)offset=(Number(slide.currentTime)*pixelsPerSecond/1000)%period;
+    slide.cancel();
+    slide=null;
+    position();
+  }
+  if(frameId)cancelAnimationFrame(frameId);
+  frameId=0;
+  previous=null;
+}
+function tick(time){
+  frameId=0;
+  if(!period || !current || document.hidden || !visible || keyboard || touchTimer){stop();return}
+  // Dos copias idénticas se relevan en el mismo píxel. Sin pausa al final.
+  if(previous!==null){
+    const elapsed=Math.max(0,time-previous);
+    offset=(offset+pixelsPerSecond*elapsed/1000)%period;
+    position();
+  }
+  previous=time;
+  frameId=requestAnimationFrame(tick);
 }
 function run(){
-  if(!current || keyboard || touchTimer || document.hidden || !visible){stop();return}
-  if(animation || stepTimer)return;
-  if(viewport.classList.contains('cuba-steps')){
-    if(viewport.scrollHeight>viewport.clientHeight)stepTimer=setTimeout(advance,viewport.clientWidth<600?4200:8000);
-    return;
+  if(!period || !current || document.hidden || !visible || keyboard || touchTimer){stop();return}
+  if(slide || frameId)return;
+  // El navegador puede desplazar la capa mientras el hilo principal actualiza la radio.
+  if(typeof track.animate==='function'){
+    try{
+      slide=track.animate(
+        [{transform:'translate3d(0,0,0)'},{transform:'translate3d(-'+period+'px,0,0)'}],
+        {duration:1000*period/pixelsPerSecond,iterations:Infinity,easing:'linear'}
+      );
+      slide.currentTime=1000*offset/pixelsPerSecond;
+      return;
+    }catch{stop()}
   }
-  const width=track.firstElementChild.getBoundingClientRect().width;
-  if(!width || width<=viewport.clientWidth)return;
-  const offset=viewport.scrollLeft%width;
-  viewport.scrollLeft=0;
-  try{
-    animation=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],{duration:width*22,iterations:Infinity,easing:'linear'});
-    animation.currentTime=offset*22;
-  }catch{
-    track.lastElementChild.remove();
-    viewport.classList.add('cuba-steps');
-    run();
-  }
+  frameId=requestAnimationFrame(tick);
 }
 function paint(items){
   const key=JSON.stringify(items);
@@ -1701,6 +1703,7 @@ function paint(items){
     group.append(a);
   }
   stop();
+  offset=0;
   current=key;
   keyboard=false;
   track.replaceChildren(group);
@@ -1708,43 +1711,52 @@ function paint(items){
   resize();
 }
 function resize(){
-  stop();
   const group=track.firstElementChild;
-  const steps=!!current && (motion.matches || typeof track.animate!=='function');
-  viewport.classList.toggle('cuba-steps',steps);
-  viewport.scrollTop=0;
-  if(steps)viewport.scrollLeft=0;
-  const loop=!steps && current && group.getBoundingClientRect().width>viewport.clientWidth;
-  if(loop && track.children.length===1){
+  const width=group.getBoundingClientRect().width;
+  if(!current || !width || !viewport.clientWidth){
+    stop();
+    return;
+  }
+  if(width!==period)stop();
+  period=width;
+  offset%=period;
+  const copies=1+Math.ceil(viewport.clientWidth/period);
+  while(track.children.length<copies){
     const copy=group.cloneNode(true);
     copy.setAttribute('aria-hidden','true');
     for(const a of copy.children)a.tabIndex=-1;
     track.append(copy);
-  }else if(!loop && track.children.length>1)track.lastElementChild.remove();
+  }
+  while(track.children.length>copies)track.lastElementChild.remove();
+  viewport.scrollLeft=0;
+  position();
   run();
 }
-// Un gesto solo detiene la cinta momentáneamente para poder abrir la noticia.
-function hold(ms){
+// El enlace permanece bajo el dedo al tocarlo. No hay pausas entre noticias.
+function resume(){
+  clearTimeout(touchTimer);
+  touchTimer=0;
+  run();
+}
+viewport.addEventListener('pointerdown',()=>{
   stop();
   clearTimeout(touchTimer);
-  touchTimer=setTimeout(()=>{touchTimer=0;run()},ms);
-}
-viewport.addEventListener('pointerdown',()=>hold(4000));
-viewport.addEventListener('pointerup',()=>hold(500));
-viewport.addEventListener('pointercancel',()=>hold(2500));
+  touchTimer=setTimeout(resume,2500);
+});
+viewport.addEventListener('pointerup',resume);
+viewport.addEventListener('pointercancel',resume);
 viewport.addEventListener('focusin',e=>{
-  if(!e.target.matches(':focus-visible') || touchTimer)return;
+  if(touchTimer || !e.target.matches(':focus-visible'))return;
+  const a=e.target.closest('a');
+  if(!a || !period)return;
   keyboard=true;
   stop();
-  const a=e.target.closest('a');
-  if(!a)return;
-  if(viewport.classList.contains('cuba-steps'))viewport.scrollTop+=a.getBoundingClientRect().top-viewport.getBoundingClientRect().top;
-  else viewport.scrollLeft+=a.getBoundingClientRect().left-viewport.getBoundingClientRect().left;
+  viewport.scrollLeft=0;
+  offset=(a.getBoundingClientRect().left-track.getBoundingClientRect().left+period)%period;
+  position();
 });
-viewport.addEventListener('focusout',()=>{keyboard=false;run()});
+viewport.addEventListener('focusout',()=>{keyboard=false;viewport.scrollLeft=0;run()});
 bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopPropagation()});
-if(motion.addEventListener)motion.addEventListener('change',resize);
-else if(motion.addListener)motion.addListener(resize);
 if('ResizeObserver' in window)new ResizeObserver(resize).observe(bar);
 else window.addEventListener('resize',resize);
 document.fonts?.ready.then(resize);
@@ -1783,10 +1795,10 @@ async function refreshCuba(){
       stop();
       current='';
       keyboard=false;
-      viewport.classList.remove('cuba-steps');
+      period=offset=0;
+      position();
       track.replaceChildren(original.cloneNode(true));
       viewport.scrollLeft=0;
-      viewport.scrollTop=0;
     }
   }finally{
     loading=false;
