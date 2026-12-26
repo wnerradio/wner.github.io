@@ -563,6 +563,51 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 }
 
 </style>
+<style id="cuba-style">
+.cuba-bar{flex:none;color:#fbfbff;background:#080e20bc;box-shadow:inset 0 -1px #b4c6ff26,inset 0 1px #b4c6ff14;position:relative;z-index:1}
+.cuba-line,.cuba-brand,.cuba-track,.cuba-items,.cuba-items a,.cuba-pause{display:flex;align-items:center}
+.cuba-line{min-height:44px;font-size:1rem;line-height:1.35;white-space:nowrap;gap:.45rem}
+.cuba-brand{gap:.65rem;flex:none;padding-right:1rem;border-right:1px solid #bec8ee52;line-height:1.5}
+.cuba-brand b{font-size:.875rem;letter-spacing:.05em;text-transform:uppercase;font-weight:800}
+.cuba-brand svg{width:32px;height:16px;stroke:none;overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px #ffffff30}
+.cuba-window{flex:1;min-width:0;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.cuba-window::-webkit-scrollbar{display:none}
+.cuba-track,.cuba-items{width:max-content;flex:none}
+.cuba-items a{min-height:44px;gap:.8rem;color:inherit;text-decoration:none;padding:0 1rem;font-weight:550;letter-spacing:.005em;flex:none}
+.cuba-items a:after{content:"";width:6px;height:6px;border-radius:100%;margin-left:1rem;background:#ff5775}
+.cuba-items a:hover,.cuba-items a:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:.2em}
+.cuba-items small,.cuba-items time{font-size:.875rem;font-weight:500;letter-spacing:normal}
+.cuba-items small{color:#90e3ff}
+.cuba-items time{color:#c6cce3}
+.cuba-items strong{color:#ff8498;text-transform:uppercase;font-size:.875rem;letter-spacing:.06em}
+.cuba-items a:focus-visible,.cuba-pause:focus-visible{outline:2px solid #8ce2ff;outline-offset:-3px}
+.cuba-pause{flex:none;justify-content:center;cursor:pointer;background:transparent;color:#e5e9ff;width:44px;height:44px;margin:0 -7px 0 0;padding:0;border:0;border-radius:50%}
+.cuba-pause[hidden]{display:none}
+.cuba-pause svg{display:block;box-sizing:border-box;width:30px;height:30px;padding:6px;fill:currentColor;stroke:none;border:1px solid #bacaf255;border-radius:50%}
+.cuba-pause:hover svg{color:white;background:#ffffff1a;border-color:#94dcf4}
+@media(max-width:620px){
+ .cuba-line{gap:0}
+ .cuba-brand{gap:.4rem;padding-right:.6rem}
+ .cuba-brand b span{display:none}
+ .cuba-brand svg{width:24px;height:12px}
+ .cuba-items a{padding:0 .8rem;gap:.6rem}
+}
+@media(max-width:350px){.cuba-brand b{display:none}}
+@media print{.cuba-bar{display:none}}
+
+
+.expanded .cuba-bar{display:none}
+@media(min-width:751px),(min-width:596px) and (orientation:landscape){
+ body:not(.expanded){--height:calc(var(--viewport) - var(--header) - var(--gap) - var(--rack) - 131px)}
+}
+@media(max-height:590px) and (min-width:596px){
+ body:not(.expanded){--height:calc(var(--viewport) - 174px)}
+}
+@media(max-width:750px) and (orientation:portrait),(max-width:595px){
+ body:not(.expanded) .artwork{width:clamp(163px,min(64vw,31vh),330px)}
+}
+@media(max-height:700px) and (orientation:portrait){body:not(.expanded) .artwork{width:min(54vw,26vh)}}
+</style>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -605,6 +650,24 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 </div>
 </div>
 </header>
+<aside class="cuba-bar" aria-label="Noticias de Cuba">
+ <div class="cuba-line wrap">
+  <span class="cuba-brand">
+   <svg viewBox="0 0 40 20" aria-hidden="true" width="32" height="16"><path fill="#185ccc" d="M0 0h40v20H0z"/><path fill="#fff" d="M0 4h40v4H0zM0 12h40v4H0z"/><path fill="#ee233e" d="M0 0l17.32 10L0 20z"/><path fill="white" d="M5.8 6.5l.8 2.45h2.6l-2.1 1.53.8 2.47-2.1-1.53-2.1 1.53.8-2.47-2.1-1.53H5z"/></svg>
+   <b><span>Noticias de </span>Cuba</b>
+  </span>
+  <div class="cuba-window" id="cuba-window" role="group" aria-label="Titulares. Las noticias se abren en otra pestaña.">
+   <div class="cuba-track"><div class="cuba-items">
+    <a target="_blank" rel="noopener noreferrer" href="https://www.univistatv.com/category/mas-noticias/">UniVista TV</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://www.cibercuba.com/noticias/">CiberCuba</a>
+    <a target="_blank" rel="noopener noreferrer" href="https://cubanosporelmundo.com/cuba/">Cubanos por el Mundo</a>
+   </div></div>
+  </div>
+  <button type="button" class="cuba-pause" aria-controls="cuba-window" aria-label="Pausar titulares" hidden>
+   <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+  </button>
+ </div>
+</aside>
 <main class="wrap">
 <section id="emisoras" aria-label="Nuestras emisoras">
 <div class="stations" id="cards"></div><noscript><style>.fallback{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fallback a{border:1px solid #ffffff36;border-radius:12px;color:#fff;text-decoration:none;padding:10px;font-weight:bold;font-size:14px}.actions,.contact,#weather,.expand{display:none}@media(min-width:751px){.fallback{grid-template-columns:repeat(4,1fr)}}</style><div class="fallback"><a href="https://s13.myradiostream.com/41400/listen.mp3">Romance106</a><a href="https://s12.myradiostream.com/16754/listen.mp3">NeonRadio XL</a><a href="https://usa6.fastcast4u.com/proxy/aserranog/stream">Radio María de la Caridad</a><a href="https://tunein-live-f.cdnstream1.com/4608_64.mp3">HITS 97.3 FM</a></div></noscript>
@@ -664,6 +727,7 @@ h1,.expanded h1{font-size:clamp(36px,min(6vw,11vh),60px);margin:7px 0 4px}
 <span class="overline">WNER Radio</span><h2 id="infoTitle">Privacidad y fuentes</h2>
 <p>El reproductor se conecta a la señal que eliges. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Para consultar el tiempo, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando las coordenadas del dispositivo. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). WNER no guarda tus coordenadas.</p>
+<p>La franja de noticias de Cuba consulta el servicio de WNER Radio. Si no responde, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
 <p>Los proveedores externos reciben la IP al conectarte. Solo se guardan en este navegador tus preferencias de volumen y tiempo. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
 <button id="manage" class="primary" type="button">Hora y ubicación</button>
 <a class="external" href="mailto:Romance106@protonmail.com">Contactar con Romance106 <svg><use href="#arr"/></svg></a>
@@ -1456,6 +1520,261 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll(true)
   else schedule();
 })();
 
+</script>
+<script id="cuba-script">
+(()=>{
+'use strict';
+const endpoint='https://romance106-android.drenpermar.chatgpt.site/noticias-cuba.json';
+// Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe seis.
+const mediosCuba = {
+  'univistatv.com': 'UniVista TV',
+  'cibercuba.com': 'CiberCuba',
+  'cubanosporelmundo.com': 'Cubanos por el Mundo'
+};
+const apiUniVista = 'https://www.univistatv.com/wp-json/wp/v2/posts?categories=1182&search=cuba&per_page=36&_fields=date_gmt,link,title';
+
+const apiMundo = 'https://cubanosporelmundo.com/wp-json/wp/v2/posts?per_page=40&_fields=date_gmt,link,title';
+const rssCiber = 'https://www.cibercuba.com/rss.xml';
+
+function textoTitular(s) {
+  const entities = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',hellip:'…',ndash:'–',mdash:'—',ldquo:'“',rdquo:'”',laquo:'«',raquo:'»',lsquo:'‘',rsquo:'’'};
+  return String(s || '').replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,'$1').replace(/<[^>]*>/g,' ')
+    .replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi,(m,k)=>{
+      if(k[0]!=='#')return Object.prototype.hasOwnProperty.call(entities,k)?entities[k]:m;
+      const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1));
+      return n>0 && n<=0x10ffff ? String.fromCodePoint(n):'';
+    }).replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069\s]+/g,' ').trim();
+}
+
+function elegirCuba(rows,now=Date.now()) {
+  const candidates=[], seen=new Set();
+  for(const row of rows){
+    try{
+      const url=new URL(row.link);
+      const host=url.hostname.replace(/^www\./,'');
+      if(!Object.prototype.hasOwnProperty.call(mediosCuba,host) || url.protocol!=='https:' || url.username || url.password || url.port || url.pathname==='/' || url.pathname.startsWith('/en/'))continue;
+      url.search=''; url.hash='';
+      let title=textoTitular(row.title?.rendered || row.title);
+      const published=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
+      if(!Number.isFinite(published) || published>now || now-published>7*86400000 || !title || title.length>300 || seen.has(url.href))continue;
+      const norm=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+      const island=/\b(cuba|la habana|santa clara|bayamo|sagua la grande|cienaga de zapata|habaner[oa]s?|holguin|matanzas|camaguey|guantanamo|cienfuegos|pinar del rio|villa clara|ciego de avila|santiago de cuba|las tunas|sancti spiritus|mayabeque|isla de la juventud|diaz canel|etecsa|granma|artemisa|cubaxcuba|minfar|regimen castrista|banco central de cuba|cubana de aviacion)\b/.test(norm);
+      if(!island && !/\b(cuban[oa]s?|cubanoamerican[oa]s?|habaner[oa]s?)\b/.test(norm))continue;
+      if(/\b(patrocinad[oa]|publirreportaje|horoscopo|publicidad)\b/.test(norm))continue;
+      seen.add(url.href);
+      const urgent=/^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(norm) && now-published<6*3600000;
+      if(!urgent)title=title.replace(/^(?:[¡!]*)?(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,'');
+      if(!title)continue;
+      const topics=[
+        [/\b(huracan\w*|ciclon\w*|terremoto\w*|sismo\w*|alerta\w*|inundaci\w*|tormenta\w*|evacua\w*|derrumbe\w*|tiroteo\w*|incendio\w*|emergencia\w*)\b/,17],
+        [/\b(apagon\w*|electri\w*|termoelectrica\w*|energia|combustible\w*|gasolina|generacion|sin agua|suministro de agua|abasto|internet|etecsa)\b/,15],
+        [/\b(salud|medicamento\w*|hospital\w*|epidemia\w*|dengue|fiebre|virus|chikungunya|vacuna\w*)\b/,14],
+        [/\b(migra\w*|inmigra\w*|deportacion\w*|deportad\w*|deportan|parole|visas?|visados?|i 220\w*|frontera\w*|embajada|consulado|uscis|ice|asilo|residencia|vuelos?|viaj\w*|aeropuerto\w*|pasaporte\w*|reunificacion|aduana\w*|balseros?)\b/,13],
+        [/\b(econom\w*|precios?|inflacion|dolar\w*|divisas?|peso cubano|remesas?|escasez|alimentos?|salarios?|pensiones?|transporte|canasta|mipymes?)\b/,12],
+        [/\b(aviso aereo|advertencia aerea|guerra|militar\w*|gobierno|ley|decreto\w*|sancion\w*|derechos|protesta\w*|presos? politicos?|onu|acuerdo\w*|justicia|seguridad|rescate\w*|detenid\w*|desaparec\w*)\b/,8]
+      ];
+      const topic=topics.findIndex(([test])=>test.test(norm));
+      const weight=(urgent?100:0)+(topic<0?0:topics[topic][1])+(island?5:1)+(/\b(miami|florida)\b/.test(norm)?3:0);
+      const words=new Set(norm.split(' ').filter(w=>!['cuba','cubano','cubana','cubanos','cubanas','para','ante','sobre','tras','entre','desde','contra','esta','este','nuevo','nueva','como','dice','video','fotos','unos','unas','ultimo','ultima','urgente','minuto','desarrollo','reportan','informan','hora'].includes(w) && (w.length>=4 || /^\d+$/.test(w))).map(w=>w.replace(/s$/,'')));
+      candidates.push({title,link:url.href,date:new Date(published).toISOString(),source:mediosCuba[host],published,norm,words,weight,topic,urgent});
+    }catch{}
+  }
+  candidates.sort((a,b)=>b.published-a.published);
+  const items=[], counts=new Map();
+  for(const c of candidates){
+    if(items.some(other=>{
+      if(other.norm===c.norm)return true;
+      if(Math.abs(other.published-c.published)>3*86400000)return false;
+      const overlap=[...c.words].filter(w=>other.words.has(w)).length;
+      return (overlap>=3 && overlap>=0.58*Math.min(c.words.size,other.words.size)) || (overlap>=2 && overlap===Math.max(c.words.size,other.words.size));
+    }))continue;
+    items.push(c);
+  }
+  const picked=[];
+  while(items.length && picked.length<6){
+    const score=x=>x.weight+(x.published-candidates[0].published)/3600000*0.52-(x.topic<0?0:(counts.get(x.topic)||0)*10);
+    items.sort((a,b)=>a.urgent && b.urgent ? b.published-a.published : score(b)-score(a) || b.published-a.published);
+    const x=items.shift();
+    counts.set(x.topic,(counts.get(x.topic)||0)+1);
+    picked.push({title:x.title,link:x.link,date:x.date,source:x.source,urgent:x.urgent});
+  }
+  return picked;
+}
+
+function leerRSS(xml) {
+  return (xml.match(/<item\b[^>]*>[\s\S]*?<\/item>/gi)||[]).slice(0,50).map(item=>({
+    title:item.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1],
+    link:textoTitular(item.match(/<link[^>]*>([\s\S]*?)<\/link>/i)?.[1]),
+    date:item.match(/<pubDate>([^<]+)<\/pubDate>/i)?.[1]
+  }));
+}
+
+// Consulta únicamente las URL fijas de los medios, sin credenciales.
+async function pedirNoticias(url,esRSS=false){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch(url,{signal:controller.signal,credentials:'omit',
+      headers:{Accept:esRSS?'application/rss+xml, application/xml, text/xml':'application/json'}});
+    if(!response.ok)throw Error('Medio no disponible');
+    const data=esRSS?leerRSS(await response.text()):await response.json();
+    if(!Array.isArray(data))return [];
+    const site=new URL(url).hostname.replace(/^www\./,'');
+    return data.filter(r=>{try{return new URL(r.link).hostname.replace(/^www\./,'')===site}catch{return false}});
+  }finally{clearTimeout(timer)}
+}
+
+// La animación solo mueve el texto. Jamás recarga la página ni toca el audio.
+const bar=document.querySelector('.cuba-bar');
+const viewport=bar.querySelector('.cuba-window');
+const track=bar.querySelector('.cuba-track');
+const control=bar.querySelector('.cuba-pause');
+const original=track.firstElementChild.cloneNode(true);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+let paused=motion.matches,hover=false,focus=false,animation=null,current='',lastCheck=0,loading=false;
+let visible=true,waiting=null;
+
+function stop(){
+  if(!animation)return;
+  const offset=track.firstElementChild.getBoundingClientRect().width*(animation.effect.getComputedTiming().progress||0);
+  animation.cancel();
+  animation=null;
+  viewport.scrollLeft=offset;
+}
+function run(){
+  if(!current || paused || focus || hover || document.hidden || !visible){stop();return}
+  if(animation || !track.animate)return;
+  const width=track.firstElementChild.getBoundingClientRect().width;
+  if(!width || width<=viewport.clientWidth)return;
+  const offset=viewport.scrollLeft%width;
+  viewport.scrollLeft=0;
+  animation=track.animate([{transform:'translateX(0)'},{transform:'translateX(-'+width+'px)'}],{duration:width*22,iterations:Infinity,easing:'linear'});
+  animation.currentTime=offset*22;
+}
+function updateControl(){
+  control.title=paused?'Reanudar titulares':'Pausar titulares';
+  control.setAttribute('aria-label',control.title);
+  control.querySelector('path').setAttribute('d',paused?'M6 3l14 9-14 9z':'M6 4h4v16H6zM14 4h4v16h-4z');
+  if(!paused && !focus && !hover && waiting)paint(waiting);
+  run();
+}
+function paint(items){
+  const key=JSON.stringify(items);
+  if(current===key){waiting=null;return}
+  if(current && ((paused && !motion.matches) || focus || hover)){waiting=items;return}
+  const group=document.createElement('div');
+  group.className='cuba-items';
+  for(const item of items){
+    const a=document.createElement('a');
+    a.href=item.link;
+    a.target='_blank';
+    a.rel='noopener noreferrer';
+    a.title=item.title+' · '+item.source;
+    if(item.urgent){
+      const label=document.createElement('strong');
+      label.textContent='Última hora';
+      a.append(label);
+    }
+    const name=document.createElement('span');
+    name.textContent=item.urgent?item.title.replace(/^(?:[¡!]*)?(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,''):item.title;
+    const source=document.createElement('small');
+    source.textContent=item.source;
+    const when=document.createElement('time');
+    when.dateTime=item.date;
+    when.textContent=fmt.format(new Date(item.date));
+    when.title='Hora de Cuba';
+    a.append(name,source,when);
+    group.append(a);
+  }
+  stop();
+  current=key;
+  waiting=null;
+  track.replaceChildren(group);
+  viewport.scrollLeft=0;
+  resize();
+}
+function resize(){
+  stop();
+  const group=track.firstElementChild;
+  const needsLoop=current && group.getBoundingClientRect().width>viewport.clientWidth;
+  if(needsLoop && track.children.length===1){
+    const copy=group.cloneNode(true);
+    copy.setAttribute('aria-hidden','true');
+    for(const a of copy.children)a.tabIndex=-1;
+    track.append(copy);
+  }else if(!needsLoop && track.children.length>1)track.lastElementChild.remove();
+  control.hidden=!needsLoop || !track.animate;
+  updateControl();
+}
+control.addEventListener('click',()=>{paused=!paused;updateControl()});
+viewport.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;run()}});
+viewport.addEventListener('pointerleave',()=>{hover=false;updateControl()});
+viewport.addEventListener('pointerdown',e=>{if(e.pointerType==='touch' && current){stop()}});
+viewport.addEventListener('pointerup',()=>run());
+viewport.addEventListener('pointercancel',()=>{
+  const at=viewport.scrollLeft;
+  setTimeout(()=>{
+    if(current && Math.abs(viewport.scrollLeft-at)>4)paused=true;
+    updateControl();
+  },160);
+});
+viewport.addEventListener('focusin',e=>{
+  if(!e.target.matches(':focus-visible'))return;
+  focus=true;
+  stop();
+  const a=e.target.closest('a');
+  if(a)viewport.scrollLeft+=a.getBoundingClientRect().left-viewport.getBoundingClientRect().left;
+});
+viewport.addEventListener('focusout',()=>{focus=false;updateControl()});
+bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopPropagation()});
+if(motion.addEventListener)motion.addEventListener('change',()=>{paused=motion.matches;updateControl()});
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(bar);
+else window.addEventListener('resize',resize);
+document.fonts?.ready.then(resize);
+if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(bar);
+
+async function refreshCuba(){
+  if(loading || document.hidden || Date.now()-lastCheck<295000)return;
+  loading=true;
+  lastCheck=Date.now();
+  try{
+    let items=[];
+    try{
+      const response=await fetch(endpoint,{credentials:'omit',signal:globalThis.AbortSignal?.timeout?.(8500)});
+      if(response.ok)items=elegirCuba((await response.json()).items);
+    }catch{}
+    // Las dos API de WordPress permiten CORS si el servicio común está inaccesible.
+    if(items.length<6){
+      const feeds=await Promise.allSettled([pedirNoticias(apiUniVista),pedirNoticias(apiMundo)]);
+      items=elegirCuba(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
+    }
+    if(items.length<6 && current){
+      items=elegirCuba(items.concat(JSON.parse(current)));
+    }
+    if(items.length)paint(items);
+    else if(current){
+      stop();
+      current='';
+      waiting=null;
+      track.replaceChildren(original.cloneNode(true));
+      viewport.scrollLeft=0;
+      control.hidden=true;
+    }
+  }finally{loading=false}
+}
+function checkLater(){
+  clearTimeout(timer);
+  if(document.hidden)return;
+  refreshCuba();
+  timer=setTimeout(checkLater,Math.max(5000,300000-(Date.now()-lastCheck)));
+}
+let timer;
+document.addEventListener('visibilitychange',()=>{run();checkLater()});
+window.addEventListener('pageshow',checkLater);
+checkLater();
+
+})();
 </script>
 </body>
 </html>
