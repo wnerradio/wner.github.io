@@ -1644,7 +1644,7 @@ const porAgencia=5;
 const limitePanel=limiteNoticias+2*porAgencia;
 const agenciaAP='https://apnews.com/hub/noticias';
 const agenciaEFE='https://efe.com/wp-json/wp/v2/posts?per_page=80&_fields=date_gmt,link,title';
-const nombresAgencias={'apnews.com':'AP','efe.com':'EFE'};
+const nombresAgencias={'apnews.com':'AP','elnuevodia.com':'AP','efe.com':'EFE'};
 
 function normalizarNoticia(title){
   return title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -1656,7 +1656,8 @@ function fichaAgencia(row,now){
     const host=url.hostname.replace(/^www\./,'');
     if(!Object.prototype.hasOwnProperty.call(nombresAgencias,host) || url.protocol!=='https:' || url.username || url.password || url.port)return;
     const source=nombresAgencias[host];
-    if(source==='AP' ? !/^\/article\/[^/]+\/?$/.test(url.pathname)
+    if(host==='elnuevodia.com' ? !/^\/(?:noticias|deportes|negocios|ciencia-ambiente|estilos-de-vida)\/[a-z0-9-]+\/notas\/[a-z0-9-]+\/?$/i.test(url.pathname)
+       : source==='AP' ? !/^\/article\/[^/]+\/?$/.test(url.pathname)
        : !/^\/[a-z0-9-]+\/\d{4}-\d{2}-\d{2}\/[^/]+\/?$/i.test(url.pathname) || /^\/(en|pt|english|portugues)\//i.test(url.pathname))return;
     url.search='';url.hash='';
     const time=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
@@ -1822,7 +1823,7 @@ function paint(items){
     const name=document.createElement('span');
     name.textContent=item.urgent?item.title.replace(/^(?:[¡!]*)?(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,''):item.title;
     const source=document.createElement('small');
-    source.textContent=item.source;
+    source.textContent=new URL(item.link).hostname==='www.elnuevodia.com'?'AP · El Nuevo Día':item.source;
     const when=document.createElement('time');
     when.dateTime=item.date;
     when.textContent=fmt.format(new Date(item.date));
