@@ -35,7 +35,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 .sleeve{perspective:1000px}
 .copy{position:relative}
 #headline.long-name{white-space:normal;line-height:1.03;font-size:clamp(40px,5.1vw,72px);max-width:10em;text-wrap:balance}
-.silent .levels,.silent #muteBtn,.silent .contact{display:none}
+.silent .levels,.silent #muteBtn{display:none}
 .silent #broadcast{color:#d7deee;background:#d7deee1a}
 .silent #broadcast i{background:#a7afc5;box-shadow:none}
 #signal{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:400;padding:6px 9px;border-radius:22px;color:#edf1ff}
@@ -210,7 +210,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 }
 @media(max-width:750px){
  #all span{font-size:0;max-width:none;overflow:visible}
- #all span:after{content:"17";font-size:13px;font-weight:700}
+ #all span:after{content:"18";font-size:13px;font-weight:700}
  #cards .stationText b,#cards .caption{white-space:normal;overflow-wrap:normal;line-height:1.15}
  #cards .stationText b{letter-spacing:-.04em}
  #cards .caption{letter-spacing:-.04em}
@@ -460,3 +460,68 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
  #player #panel{position:relative}
  #player #signal{min-height:34px;min-width:34px;justify-content:center}
 }
+
+.silent .contact{justify-content:center}
+#reserve .assistBox{margin-top:18px;border-top:1px solid #ffffff25;padding-top:16px}
+.assistBox label{display:flex;align-items:center;gap:12px;line-height:1.35;cursor:pointer}
+.assistBox input{flex:none;width:21px;height:21px;accent-color:#82e7d0}
+#confirmNetwork{margin-top:14px;font-size:14px}
+#reserve #protection{color:#a6e4ff;font-size:14px}
+#reserve #protection.caution{color:#ffe09e}
+.rankTabs{display:flex;gap:6px;margin-top:16px;padding:4px;background:#0e1020;border-radius:16px}
+#ranking .rankTabs button{flex:1 1 auto;border:1px solid transparent;color:#cdd2e9;font-size:14px;font-weight:650;min-height:44px;padding:6px 8px;line-height:1.3}
+#ranking .rankTabs button[aria-pressed=true]{color:white;background:#2c3451;border-color:#ffffff30}
+#ranking .rankTabs button:hover{border-color:#ffffff60}
+#rankingTitle{padding-right:14px}
+#newsMotion{display:grid;place-items:center;flex:none;width:36px;height:36px;color:#cbd6ef;border-radius:50%}
+#newsMotion:hover,#newsMotion:focus-visible{background:#ffffff14;color:white}
+#newsMotion svg{width:16px;height:16px}
+#privacyOptions input[type=checkbox],.assistBox input[type=checkbox]{-webkit-appearance:checkbox;appearance:auto}
+.onAir.has-song #detailBtn{flex:0 1 338px;overflow:hidden}
+#detailBtn>span{width:100%;grid-template-columns:minmax(0,1fr)}
+#detailBtn>span>*{display:block;position:relative;text-overflow:clip;min-width:0}
+#detailBtn .songBand{display:block;position:relative;width:max-content;will-change:transform}
+.songEcho{display:inline-block;position:absolute;top:0;white-space:nowrap;pointer-events:none}
+.songEcho:before{content:attr(data-copy)}
+
+/* Controles de pantalla completa, incluidos los márgenes de cámara y de inicio. */
+html{scroll-padding-top:calc(var(--news-height) + env(safe-area-inset-top,0px) + 12px)}
+.cuba-bar{top:env(safe-area-inset-top,0px)}
+.expanded #emisoras{margin-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+dialog{max-height:min(90dvh,calc(100dvh - 2 * max(env(safe-area-inset-top,0px),env(safe-area-inset-bottom,0px))))}
+dialog[open]>form[method=dialog]{position:sticky;top:0;z-index:6}
+@media(any-pointer:coarse),(max-width:925px){
+ #player #signal{min-width:44px;justify-content:center}
+ #player #goLive,#newsMotion{min-height:44px;min-width:44px;justify-content:center}
+}
+
+/* Acceso desde Safari y controles de TimeShift. */
+#appleInstall{min-height:44px;min-width:44px}
+#appleInstructions ol{padding-inline-start:22px;margin:14px 0;font-size:15px;line-height:1.5}
+#appleInstructions li+li{margin-top:9px}
+#appleInstructions li::marker{font-weight:700;color:#ff93a9}
+#transport .timeinfo{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#bufferInfo{max-width:100%;justify-content:center}
+#bufferInfo svg{flex:none}
+#delay{margin:0}
+#delay:empty{display:none}
+#reserve .overline{padding-inline:44px;text-align:center}
+#reserveTitle,#reception,#bufferStats{text-align:center}
+#reserveTitle,#updatesTitle{line-height:1.18;text-wrap:balance}
+@media(max-width:420px){
+ #appleInstall{gap:5px;padding-inline:9px}
+ #reserveTitle,#updatesTitle{padding-top:7px;font-size:22px}
+}
+body[data-radio=caridad] #headline.long-name{font-size:clamp(28px,4.4vw,56px);line-height:1.04;letter-spacing:-.05em}
+body[data-radio=caridad] #headline span{display:block;font-size:.73em;letter-spacing:-.03em}
+body[data-radio=caridad] .contact{justify-content:center}
+.station[data-station=caridad] .thumb img{object-fit:contain}
+@media(max-height:480px),(max-width:560px){
+ body[data-radio=caridad] #headline.long-name{font-size:clamp(19px,6.6vw,27px)}
+ body[data-radio=caridad] #headline span{display:inline}
+}
+
+#chooser .dial-group{grid-column:1/-1;margin:4px 0 0;font-size:16px;text-align:left;color:#e3eaf9}
+#chooser .dial-group:not(:first-child){padding-top:16px;border-top:1px solid #ffffff25}
+#cards .station[data-affiliation=partner] .caption{color:#b4dfff;font-size:12px;letter-spacing:-.025em;white-space:normal}
+body[data-affiliation=partner] #genre{font-weight:600;color:#b4dfff;font-size:clamp(14px,1.3vw,19px)}

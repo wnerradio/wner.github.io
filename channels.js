@@ -1,4 +1,4 @@
-// Extraído del proyecto Android WNER c99.
+// Dial compartido con WNER Android c100.
 const WNER = {
   "channels": [
     {
@@ -174,6 +174,18 @@ const WNER = {
       "ink": "#ff9562",
       "cover": "https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_17.webp",
       "badge": "https://wner-radio-web.drenpermar.chatgpt.site/img/wn_badge_17.png"
+    },
+    {
+      "number": 18,
+      "key": "caridad",
+      "full": "Radio María de la Caridad",
+      "genre": "Música y programas católicos",
+      "suffix": " de la Caridad",
+      "ink": "#9cd9ff",
+      "cover": "https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_18.webp",
+      "badge": "https://wner-radio-web.drenpermar.chatgpt.site/img/wn_badge_18.webp",
+      "url": "https://usa6.fastcast4u.com/proxy/aserranog/stream",
+      "external": true
     }
   ],
   "turnMs": 800,
@@ -181,7 +193,7 @@ const WNER = {
   "albumMs": 24000,
   "tuneMs": 950,
   "voteMs": 10000,
-  "limit": 1800,
+  "limit": 3600,
   "start": 20,
   "songs": 3,
   "minTrack": 8,
@@ -190,6 +202,13 @@ const WNER = {
   "NON_MUSIC": "\\b(?:anuncios?|jingles?|publicidad|publicitario|publicitaria|comercial(?:es)?|commercials?|ad break|advertisements?|advertising|spots?|cuna publicitaria|promocion(?:es)?|promos?|patrocinado|sweeper|radio id|station id|offline|stream|sin titulo|sin senal|sin emision|sin informacion|no disponible|no hay informacion|no hay datos|sin metadatos|no metadata|desconocid[oa]|no identificad[oa]|sin identificar|sin datos|unknown|untitled|not available|no title|no artist|whats ?app|wner|romance ?106|neon ?radio|clave ?98|cuba ?bpm|canal 4 cmza|la gran cadena ?106)\\b",
   "GENERIC": "null|n ?a|n ?d|undefined|none|s ?t|s ?n|sin nombre|sin artista|artista|artist|titulo|title|song|cancion|track|radio|emisora|musica|musica variada|baladas y pop(?: en espanol)?|canal ?\\d+|en vivo|en directo|en diferido|live|now playing|ahora suena|sonando ahora|conectando|cargando|proximamente|boletin|identificacion|indicativo|advert|ad|spot|(?:pista|track|audio|song|titulo|cancion|file|archivo) ?[0-9]+"
 };
+
+// La titularidad depende del número de dial. La señal y el DVR se configuran aparte.
+WNER.affiliation = number => {
+  if (!Number.isSafeInteger(number) || number < 1) throw RangeError('Número de canal incorrecto');
+  return number <= 17 ? 'wner' : 'partner';
+};
+for (const channel of WNER.channels) channel.partner = WNER.affiliation(channel.number) === 'partner';
 
 // La página sigue disponible aunque los servicios auxiliares no respondan.
 const WNER_API='https://wner-radio-web.drenpermar.chatgpt.site/api/';

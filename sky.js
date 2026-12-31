@@ -144,9 +144,17 @@
     const storm=[95,96,99].includes(code), fog=code===45 || code===48;
     const snow=(code>=71 && code<=77) || code===85 || code===86;
     const wet=storm || snow || (code>=51 && code<=67) || (code>=80 && code<=82);
-    const cover=Number.isFinite(cloud) ? clamp(cloud/100) :
-      code===0 ? 0 : code===1 ? .2 : code===2 ? .55 : code===3 || wet || fog ? 1 : 0;
-    const density=Math.max(cover,wet ? .66 : 0);
+    // La señal de cielo despejado y una medición de 0 % anulan las nubes.
+    const measured = Number.isFinite(cloud) && cloud >= 0 && cloud <= 100;
+    const cover = code === 0 || (measured && cloud === 0) ? 0 : measured ? cloud/100 :
+      code===1 ? .2 : code===2 ? .55 : code===3 || wet ? 1 : 0;
+    const density = cover === 0 ? 0 : Math.max(cover,wet ? .66 : 0);
+    // El desplazamiento recorre una tesela exacta. La segunda capa pasa más cerca.
+    const wind = Number.isFinite(data.wind) ? clamp(data.wind,0,60) : 10;
+    const speed = 7 + wind * .36;
+    style('drift',(338 / speed).toFixed(2)+'s');
+    style('float',(477 / (speed*1.72)).toFixed(2)+'s');
+    sky.dataset.west = data.direction > 0 && data.direction < 180 ? '1' : '0';
     sky.dataset.day = isDay?'1':'0';
     sky.dataset.snow = snow?'1':'0';
     place(x);
@@ -155,10 +163,10 @@
     style('halo',(isDay ? .5 : showMoon ? .4 : .18)*(1-.7*density));
     style('orb',fog ? .13 : 1-.84*density**3);
     style('haze',fog ? .46 : storm ? .3 : density*.12);
-    style('bank',.09+.37*density);
-    style('near',.28*density);
-    el('cloud').hidden = density<.04;
-    el('near').hidden = density<.38;
+    style('bank',density ? .18+.42*Math.sqrt(density) : 0);
+    style('near',.40*density);
+    el('cloud').hidden = density===0;
+    el('near').hidden = density<.46;
     orb.hidden = !isDay && !showMoon;
     if (showMoon) moonFace(stars.light,stars.tilt);
     else orb.getContext('2d')?.clearRect(0,0,100,100);
@@ -167,8 +175,17 @@
     el('flash').hidden=!storm;
     timer=setTimeout(paint,60000-utc%60000);
   }
-  window.wnSky = values => {data=values||{}; paint()};
+  window.wnSky = values => {
+    data=values||{};
+    // Limpiar incluso si la cabecera está fuera de la pantalla cuando se retira el permiso.
+    if (!values) {
+      for (const name of ['cloud','near','rain','flash']) el(name).hidden=true;
+      style('haze',0);
+    }
+    paint();
+  };
   document.addEventListener('visibilitychange',paint);
+  window.addEventListener('pageshow',paint);
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(paint);
     for(const node of header.querySelectorAll('.top, .brand, nav, .tools')) observer.observe(node);

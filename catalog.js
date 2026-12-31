@@ -3,7 +3,7 @@
 const Catalogo = (()=>{
  const iHeart='https://us.api.iheart.com/api/v3/';
  const missing=/^(?:artista desconocido|desconocido|unknown(?: artist)?|n\/a|sin artista|various artists|s\/d|null|undefined|offline|no title|stream offline|sin t[ií]tulo|\W+)$/i;
- const promo=/whats?\s*app|\b(?:romance\s*106|neon\s*radio\s*xl|wner|sweeper|ad break|commercial break|publicidad|tunein|jingle|anuncios?|comerciales?|station id)\b|https?:|www\.|@|\d(?:[\s()+.-]*\d){7}|\.com\b|\.es\b/i;
+ const promo=/whats?\s*app|\b(?:romance\s*106|neon\s*radio\s*xl|radio mar[ií]a de la caridad|wner|sweeper|ad break|commercial break|publicidad|tunein|jingle|anuncios?|comerciales?|station id)\b|https?:|www\.|@|\d(?:[\s()+.-]*\d){7}|\.com\b|\.es\b/i;
  function clean(x){
   if(typeof x!=='string')return '';
   return x.replace(/<[^>]*>/g,' ').replace(/&(?:amp|#38);/gi,'&').replace(/&(?:quot|#34);/gi,'"').replace(/&(?:apos|#39|#039|#x27);/gi,"'").replace(/&nbsp;/gi,' ').replace(/[\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,240);

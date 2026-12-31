@@ -13,16 +13,16 @@ class RadioStream {
  }
  constructor(channel,notify) {
   this.station=channel; this.notify=notify;this.closed=false;this.paused=false;
-  this.mode='direct';this.audio=null;this.attempt=0;this.cues=[];this.pending=false;
+  this.mode='direct';this.audio=null;this.attempt=0;this.cues=[];this.pending=false;this.startup=0;
  }
  clear(){
   clearTimeout(this.timer);clearTimeout(this.watchdog);
-  this.pending=false;this.needsGesture=false;
+  this.pending=false;this.needsGesture=false;this.startup=0;
   this.controller?.abort();this.controller=null;this.q?.close();this.q=null;
   const a=this.audio; this.audio=null;
   if(a){a.pause();a.removeAttribute('src');a.load()}
   if(this.objectURL)URL.revokeObjectURL(this.objectURL);
-  this.ms=null;this.objectURL=null;this.cues=[];this.lastData=0;this.started=0;this.played=false;
+  this.ms=null;this.objectURL=null;this.cues=[];this.lastData=0;this.frameAt=null;this.started=0;this.played=false;
  }
  stop(){this.closed=true;this.clear()}
  announce(state,msg=''){this.state=state;this.notify(state,msg)}
@@ -154,12 +154,13 @@ class RadioStream {
   if(this.q){right=this.q.end;left=Math.max(this.q.left,Math.min(at,right-WNER.limit))}
   const ahead=Math.max(0,right-at),elapsed=(Date.now()-this.began)/1000;
   const long=this.mode==='dvr'&&!this.edge;
-  const delay=long?Math.max(ahead,WNER.limit+12+elapsed-at):this.mode==='native'?0:ahead;
-  return {at,left,right,ahead,delay,length:Math.max(0,right-left),long}
+  const delay=long?Math.max(ahead,(this.startup||WNER.limit)+12+elapsed-at):this.mode==='native'?0:ahead;
+  return {at,left,right,ahead,delay,length:Math.max(0,right-left),long,startup:this.startup}
  }
  seek(target){
   if(!this.audio||this.mode==='native')return;
   const {left,right}=this.range(); if(right-left<.4)return;
+  this.jump=(this.jump||0)+1;
   this.stableAt=performance.now()+350;
   this.q?.seek(Math.max(left+.05,Math.min(target,right-.32)));
  }
@@ -173,14 +174,24 @@ class RadioStream {
   const reserve=this.mode==='dvr';
   this.edge=!reserve;
   const controller=this.controller=new AbortController(),signal=controller.signal;
-  const url=reserve?WNER_API+'reserva?channel='+this.station.number:this.station.url;
-  const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',referrerPolicy:reserve?'origin':'no-referrer'});
+  const n=this.station.number;
+  const station=n===1?'romance106':n===2?'neonradio':n===18?'caridad':null;
+  if(reserve&&!station)throw Error('Canal sin reserva');
+  const url=reserve?WNER_API+'reserva?channel='+n:this.station.url;
+  const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',redirect:reserve?'error':'follow',referrerPolicy:reserve?'origin':'no-referrer'});
   if(!reply.ok||!reply.body||signal.aborted||a!==this.audio)throw Error('Sin flujo');
   if(!reserve&&!/^audio\/mpeg/i.test(reply.headers.get('Content-Type')||''))throw Error('Formato');
   let icy;
   if(reserve){
-   if(reply.headers.get('X-WNER-Startup')!==String(WNER.limit))throw Error('Falta confirmación');
-   icy=new WnerIcy(reply.headers.get('icy-metaint'),reply.headers.get('icy-br'),cue=>{
+   const h=reply.headers,startup=h.get('X-WNER-Startup'),rate=h.get('icy-br');
+   // El inicio confirmado es independiente del límite de memoria local.
+   if(reply.status!==200||reply.redirected||h.get('X-WNER-Station')!==station||
+      (startup!=='3600'&&(n===18||startup!=='1800'))||
+      h.get('icy-metaint')!=='4096'||(n===18&&rate!=='64')){
+    controller.abort();throw Error('Reserva sin confirmar para este canal');
+   }
+   this.startup=Number(startup);
+   icy=new WnerIcy(h.get('icy-metaint'),rate,cue=>{
     if(this.cues[this.cues.length-1]?.label!==cue.label)this.cues.push(cue);
     if(this.cues.length>512)this.cues.shift();
    });
@@ -191,6 +202,7 @@ class RadioStream {
    q=this.q=this.clips?new WnerClips(a,this):new WnerQueue(a,ms,()=>{
     this.msFailed=true;this.fail(a);
    });
+   if(reserve)q.expectedRate=Number(reply.headers.get('icy-br'));
   }catch(e){this.msFailed=!!ms;throw e}
   let init=reserve,initial=[],bytes=0;
   while(!signal.aborted&&this.audio===a){
@@ -206,12 +218,14 @@ class RadioStream {
     data=new Uint8Array(bytes);let pos=0;for(const b of initial){data.set(b,pos);pos+=b.length}
     initial=[];init=false;
    }
+   const before=q.end;
    q.push(data);
-   if(reserve&&q.end>=WNER.limit+9+(this.lastData-this.began)/1000)this.edge=true;
+   if(q.end>before)this.frameAt=performance.now();
+   if(reserve&&q.end>=this.startup+9+(this.lastData-this.began)/1000)this.edge=true;
   }
  }
 }
-// LiveRamQueue para navegador. Tramas completas de MPEG-1 Layer III en memoria,
+// LiveRamQueue para navegador. Tramas completas de MPEG-1/2/2.5 Layer III en memoria,
 // con un tramo reducido en SourceBuffer para no expulsar audio aún no oído.
 class WnerFrames {
  constructor(){
@@ -219,7 +233,9 @@ class WnerFrames {
  }
  get left(){return this.packets[0]?.start||0}
  push(bytes){
-  const rates=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0],hz=[44100,48000,32000,0];
+  const rates=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0];
+  const lowRates=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0];
+  const hz=[44100,48000,32000,0];
   const b=new Uint8Array(this.tail.length+bytes.length);b.set(this.tail);b.set(bytes,this.tail.length);
   let p=0,base=0,start=this.end;
   const cut=()=>{
@@ -229,15 +245,19 @@ class WnerFrames {
    base=p;start=this.end;
   };
   while(p+4<=b.length){
-   const h=b[p+2],f=hz[(h>>2)&3],rate=rates[h>>4];
-   if(b[p]!==255||(b[p+1]&254)!==250||!rate||!f){
+   const version=(b[p+1]>>3)&3,low=version!==3,h=b[p+2];
+   const f=hz[(h>>2)&3]/(version===0?4:low?2:1),rate=(low?lowRates:rates)[h>>4];
+   if(b[p]!==255||(b[p+1]&0xe6)!==0xe2||version===1||!rate||!f||
+      (this.expectedRate&&rate!==this.expectedRate)||(this.frequency&&this.frequency!==f)){
     cut();p++;base=p;continue
    }
-   const length=Math.floor(144000*rate/f)+((h>>1)&1);
+   // MPEG-2 y 2.5 codifican 576 muestras por trama, frente a 1152 en MPEG-1.
+   const length=Math.floor((low?72000:144000)*rate/f)+((h>>1)&1);
    if(p+length>b.length)break;
-   if(!this.locked&&p+length+2>b.length)break;
-   if(!this.locked&&(b[p+length]!==255||(b[p+length+1]&254)!==250)){p++;base=p;continue}
-   this.locked=true;this.end+=1152/f;p+=length;
+   if(!this.frequency&&p+length+3>b.length)break;
+   if(!this.frequency&&(b[p+length]!==255||(b[p+length+1]&254)!==(b[p+1]&254)||
+      (b[p+length+2]&12)!==(h&12))){p++;base=p;continue}
+   this.frequency=f;this.end+=(low?576:1152)/f;p+=length;
    if(this.end-start>=.96)cut();
   }
   cut();this.tail=b.slice(p);
@@ -314,7 +334,7 @@ class WnerClips extends WnerFrames {
  }
  pump(){
   if(this.closed||this.url||this.batch||this.end<1)return;
-  // Agrupa la ráfaga inicial. No espera la descarga de los 30 minutos.
+  // Agrupa la ráfaga inicial sin esperar a descargar toda la reserva.
   this.batch=setTimeout(()=>{
    if(!this.closed&&!this.url)this.open(this.left);
   },650);
@@ -337,7 +357,11 @@ class WnerClips extends WnerFrames {
    const begin=Math.max(this.left,at-1);
    const from=this.packets.findIndex(p=>p.end>begin);
    if(from<0)throw Error('Tramo agotado');
-   const part=this.packets.slice(from);
+   // Safari crea una copia al construir un Blob. Cada salto reutiliza la cola
+   // y solo materializa los próximos cinco minutos, no una segunda hora entera.
+   let to=from+1;
+   while(to<this.packets.length&&this.packets[to].start<at+300)to++;
+   const part=this.packets.slice(from,to);
    const src=URL.createObjectURL(new Blob(part.map(p=>p.data),{type:'audio/mpeg'}));
    const previous=this.url;
    this.url=src;this.offset=part[0].start;this.until=part[part.length-1].end;

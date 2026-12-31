@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="WNER Radio">
 <meta property="og:locale" content="es_CU">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.wner.es/#wner-radio","name":"WNER Radio","alternateName":"WNER Cuba","logo":"https://www.wner.es/wner-512.png","url":"https://www.wner.es/","email":"Romance106@protonmail.com"},{"@type":"WebSite","url":"https://www.wner.es/","name":"WNER Radio","alternateName":"WNER Cuba","inLanguage":"es","publisher":{"@id":"https://www.wner.es/#wner-radio"}},{"@type":"RadioStation","@id":"https://www.wner.es/romance106.html#emisora","name":"Romance106","url":"https://www.wner.es/romance106.html","description":"Baladas, música romántica y pop en español en el canal 1 de WNER Radio, desde Cuba.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/station_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"RadioStation","@id":"https://www.wner.es/neonradio-xl.html#emisora","name":"NeonRadio XL","url":"https://www.wner.es/neonradio-xl.html","description":"Música variada desde Cuba en el canal 2 de WNER Radio.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.wner.es/#wner-radio","name":"WNER Radio","alternateName":"WNER Cuba","logo":"https://www.wner.es/wner-512.png","url":"https://www.wner.es/","email":"Romance106@protonmail.com"},{"@type":"WebSite","url":"https://www.wner.es/","name":"WNER Radio","alternateName":"WNER Cuba","inLanguage":"es","publisher":{"@id":"https://www.wner.es/#wner-radio"}},{"@type":"RadioStation","@id":"https://www.wner.es/romance106.html#emisora","name":"Romance106","url":"https://www.wner.es/romance106.html","description":"Baladas, música romántica y pop en español en el canal 1 de WNER Radio, desde Cuba.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/station_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"RadioStation","@id":"https://www.wner.es/neonradio-xl.html#emisora","name":"NeonRadio XL","url":"https://www.wner.es/neonradio-xl.html","description":"Música variada desde Cuba en el canal 2 de WNER Radio.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"RadioStation","@id":"https://www.wner.es/radio-maria-de-la-caridad.html#emisora","name":"Radio María de la Caridad","url":"https://www.wner.es/radio-maria-de-la-caridad.html","description":"Emisora colaboradora independiente en el canal 18 del dial de WNER. Música y programas católicos."}]}</script>
 <meta name="theme-color" content="#090c1b">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Escucha radio cubana en vivo desde Santa Clara. Sintoniza Romance106 y NeonRadio XL en Cuba, Miami o España y consulta las noticias y el Top 10 de cada emisora.">
@@ -24,12 +24,14 @@
 <link rel="icon" type="image/png" sizes="96x96" href="./wner-96.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=4">
-<link rel="stylesheet" href="./sky.css?v=4">
-<link rel="stylesheet" href="./radio.css?v=4">
-<link rel="stylesheet" href="./privacy.css?v=4">
+<link rel="stylesheet" href="./base.css?v=6">
+<link rel="stylesheet" href="./sky.css?v=6">
+<link rel="stylesheet" href="./radio.css?v=6">
+<link rel="stylesheet" href="./privacy.css?v=6">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -99,15 +101,16 @@
     <a target="_blank" rel="noopener noreferrer" href="https://efe.com/">EFE</a>
    </div></div>
   </div>
+  <button id="newsMotion" type="button" aria-label="Pausar titulares, título y artista"><svg aria-hidden="true"><use href="#pause"/></svg></button>
  </div>
 </aside>
 
 <aside id="update" hidden><div class="wrap"><span id="releaseText"></span><a id="releaseAction" target="_blank" rel="noopener" href="https://romance106-android.drenpermar.chatgpt.site/">Ver actualización</a><button type="button" id="hideRelease" title="Cerrar aviso" aria-label="Cerrar aviso"><svg aria-hidden="true"><use href="#close"/></svg></button></div></aside>
 <main class="wrap">
-<section id="emisoras" aria-label="Emisoras de WNER Radio">
+<section id="emisoras" aria-label="Emisoras de WNER y colaboradoras">
 <div class="rack"><div class="stations" id="cards"></div>
-<div class="dial-controls"><button type="button" id="rackPrev" title="Canales anteriores" aria-label="Canales anteriores"><svg aria-hidden="true"><use href="#prev"/></svg></button><button id="all" type="button" aria-label="Ver los 17 canales" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#tuner"/></svg><span>17 canales</span></button><button type="button" id="rackNext" title="Canales siguientes" aria-label="Canales siguientes"><svg aria-hidden="true"><use href="#next"/></svg></button></div></div>
-<noscript><a href="https://s13.myradiostream.com/41400/listen.mp3">Romance106</a> · <a href="https://s12.myradiostream.com/16754/listen.mp3">NeonRadio XL</a></noscript>
+<div class="dial-controls"><button type="button" id="rackPrev" title="Canales anteriores" aria-label="Canales anteriores"><svg aria-hidden="true"><use href="#prev"/></svg></button><button id="all" type="button" aria-label="Ver los 18 canales" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#tuner"/></svg><span>18 canales</span></button><button type="button" id="rackNext" title="Canales siguientes" aria-label="Canales siguientes"><svg aria-hidden="true"><use href="#next"/></svg></button></div></div>
+<noscript><a href="https://s13.myradiostream.com/41400/listen.mp3">Romance106</a> · <a href="https://s12.myradiostream.com/16754/listen.mp3">NeonRadio XL</a> · <a href="https://usa6.fastcast4u.com/proxy/aserranog/stream">Radio María de la Caridad · Colaboradora</a></noscript>
 </section>
 <section class="hero" id="player" aria-label="Reproductor de radio">
 <div class="copy" id="panel">
@@ -128,7 +131,7 @@
  <input id="seek" aria-label="Posición en la reserva de audio" type="range" min="0" max="0" step="0.1" value="0" disabled>
  <button id="forward" type="button" aria-label="Avanzar 15 segundos">+15</button><button type="button" id="goLive">En vivo</button>
  </div>
- <div class="timeinfo"><button id="bufferInfo" type="button"><svg aria-hidden="true"><use href="#history"/></svg><span id="length">Reserva</span></button><span id="delay"></span></div>
+ <div class="timeinfo"><button id="bufferInfo" type="button"><svg aria-hidden="true"><use href="#history"/></svg><span id="length">TimeShift</span></button><span id="delay"></span></div>
 </div>
 <div id="feedback" role="status" hidden><span id="feedbackText"></span> <a id="alternate" href="#" target="_blank" rel="noopener">Abrir señal</a></div>
 <div class="contact"><a id="requests" hidden target="_blank" rel="noopener noreferrer">
@@ -152,12 +155,12 @@
 <section id="guide" class="wrap" aria-labelledby="guideHeading">
  <div class="guideHead">
   <h2 id="guideHeading">Radio cubana en vivo desde Santa Clara</h2>
-  <div class="stationLinks"><a href="https://www.wner.es/romance106.html">Romance106</a><a href="https://www.wner.es/neonradio-xl.html">NeonRadio XL</a></div>
+  <div class="stationLinks"><a href="https://www.wner.es/romance106.html">Romance106</a><a href="https://www.wner.es/neonradio-xl.html">NeonRadio XL</a><a href="https://www.wner.es/radio-maria-de-la-caridad.html">Radio María de la Caridad · Colaboradora</a></div>
  </div>
  <details id="listenGuide"><summary>Escuchar desde Cuba, Miami y España</summary>
-  <p id="guideText">En el canal 1, Romance106 emite baladas y pop en español. En el canal 2, NeonRadio XL ofrece música variada desde Cuba. Elige la emisora y pulsa «Escuchar». Los titulares cubanos siguen a la vista cuando cambias de canal.</p>
+  <p id="guideText">En el canal 1, Romance106 emite baladas y pop en español. En el canal 2, NeonRadio XL ofrece música variada desde Cuba. Los canales 1 al 17 pertenecen a WNER. Desde el canal 18 encontrarás emisoras colaboradoras, empezando por Radio María de la Caridad. Elige la emisora y pulsa «Escuchar». Los titulares cubanos siguen a la vista cuando cambias de canal.</p>
   <div class="referenceClocks" aria-label="Hora local en cada ciudad"><span>Santa Clara, Cuba <time data-zone="America/Havana"></time></span><span>Miami <time data-zone="America/New_York"></time></span><span>Madrid <time data-zone="Europe/Madrid"></time></span><span>Canarias <time data-zone="Atlantic/Canary"></time></span></div>
-  <p id="listenTip">Si usas datos móviles, una hora a 192 kb/s consume unos 86 MB de audio. Puedes elegir «Reserva de 30 min» para escuchar en diferido. La carga inicial añade unos 43 MB y depende de la conexión y del navegador.</p>
+  <p id="listenTip">La reserva permite escuchar en diferido hasta una hora si el servidor y el dispositivo tienen espacio suficiente. Una hora de audio ocupa unos 86 MB a 192 kb/s o 29 MB a 64 kb/s. Sin cobertura solo podrás escuchar lo que ya tengas cargado.</p>
  </details>
 </section>
 <footer class="wrap">
@@ -185,7 +188,8 @@
 <dialog id="sharePanel" aria-labelledby="shareTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">Compartir emisora</span><h2 id="shareTitle">Romance106</h2><input id="link" aria-label="Enlace a la emisora" type="text" readonly><button type="button" id="copyLink" class="primary">Copiar enlace</button><a id="sendWhatsApp" class="external" target="_blank" rel="noopener">Enviar por WhatsApp <svg><use href="#arr"/></svg></a></div></dialog>
 <dialog id="infoPanel" aria-labelledby="infoTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form><div class="modal-core">
 <span class="overline">WNER Radio</span><h2 id="infoTitle">Privacidad y fuentes</h2>
-<p>El reproductor se conecta a la señal que eliges. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
+<p>Los canales 1 al 17 son de WNER. Radio María de la Caridad, en el 18, y las emisoras que se incorporen a partir de ese canal son colaboradoras independientes. Cada una conserva su identidad y su programación aunque use el DVR de WNER.</p>
+<p>El reproductor se conecta a la señal que eliges. El directo de Radio María de la Caridad llega a través de FastCast4u, que recibe tu dirección IP al escuchar el canal 18. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Si activas el tiempo local, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando coordenadas redondeadas a dos decimales. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Si hace falta, se consulta MET Norway con coordenadas redondeadas. WNER no guarda tus coordenadas.</p>
 <p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si lo autorizas y faltan noticias, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
 <p>Los proveedores externos reciben la IP al conectarte. Puedes decidir qué preferencias recordar en este navegador. Al votar, WNER recibe tu elección, el canal, el artista, el título y un identificador aleatorio distinto por canción y emisora. Puedes cambiar tu voto con «Valorar» o retirarlo desde el Top 10 mientras suena el tema. Si no guardas las preferencias, el identificador solo dura mientras esté abierta esta página. Solo los votos positivos cuentan para la clasificación. El audio se conserva en memoria durante la escucha del canal. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
@@ -193,23 +197,30 @@
 <button type="button" id="privacyMore" aria-haspopup="dialog">Cookies y privacidad</button>
 <a class="external" href="mailto:Romance106@protonmail.com">Contactar con Romance106 <svg><use href="#arr"/></svg></a>
 </div></dialog>
-<dialog id="dial" aria-labelledby="dialTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="dialTitle">Los 17 canales</h2><div id="chooser"></div></div></dialog><dialog id="reserve" aria-labelledby="reserveTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="reserveTitle">Recepción y reserva</h2><p id="reception"></p><div id="bufferStats"></div><p id="explain"></p><button class="primary" type="button" id="book">Usar reserva de 30 min</button><button type="button" id="directMode">Ir al directo</button><p class="fine" id="quota">La reserva de 30 minutos usa unos 44 MB a 192 kb/s y comienza en diferido. Al cambiar de emisora se vacía la memoria del canal anterior.</p></div></dialog><dialog id="ranking" aria-labelledby="rankingTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="rankingTitle">Top 10</h2><p id="rankMessage"></p><ol id="rankList"></ol><p id="myChoice"></p><button type="button" id="undoVote">Retirar mi voto</button></div></dialog><dialog id="updates" aria-labelledby="updatesTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="updatesTitle">Actualizaciones</h2><p id="webStatus"></p><p id="androidStatus"></p><a class="external" href="https://romance106-android.drenpermar.chatgpt.site/" target="_blank" rel="noopener">WNER para Android</a><button type="button" class="primary" id="refreshBuild">Volver a comprobar</button></div></dialog><noscript>Para usar todos los controles, abre este archivo en un navegador con JavaScript.</noscript>
+<dialog id="dial" aria-labelledby="dialTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="dialTitle">Los 18 canales</h2><div id="chooser"></div></div></dialog><dialog id="reserve" aria-labelledby="reserveTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="reserveTitle">Recepción y reserva</h2><p id="reception"></p><div id="bufferStats"></div><p id="protection" hidden></p><p id="explain"></p><button class="primary" type="button" id="book">Usar reserva de hasta 1 h</button><button type="button" id="directMode">Ir al directo</button><p class="fine" id="quota">La reserva de una hora usa unos 86 MB a 192 kb/s y comienza en diferido. Al cambiar de emisora se vacía la memoria del canal anterior.</p>
+<section class="assistBox" aria-label="Asistencia de WNER">
+<label><input type="checkbox" id="assistToggle"><strong>Asistencia compartida</strong></label>
+<p class="fine">Envía a WNER el canal, el modo, los segundos de reserva, el riesgo de corte y un código temporal. Si usas datos móviles, puede comparar la recepción con la de la app. Sin GPS ni audio.</p>
+<label id="confirmNetwork" hidden><input type="checkbox" id="mobileNow">Uso datos móviles en esta escucha</label>
+</section></div></dialog><dialog id="ranking" aria-labelledby="rankingTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="rankingTitle">Top 10</h2><div class="rankTabs" role="group" aria-label="Listas de esta emisora"><button id="best" type="button" aria-pressed="true">Top 10</button><button type="button" id="recent" aria-pressed="false">Últimas canciones</button></div><p id="rankMessage"></p><ol id="rankList"></ol><p id="myChoice"></p><button type="button" id="undoVote">Retirar mi voto</button></div></dialog><dialog id="updates" aria-labelledby="updatesTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg aria-hidden="true"><use href="#close"/></svg></button></form><div class="modal-core"><span class="overline">WNER Radio</span><h2 id="updatesTitle">Actualizaciones</h2><p id="webStatus"></p><p id="androidStatus"></p><a class="external" href="https://romance106-android.drenpermar.chatgpt.site/" target="_blank" rel="noopener">WNER para Android</a><button type="button" class="primary" id="refreshBuild">Volver a comprobar</button></div></dialog><noscript>Para usar todos los controles, abre este archivo en un navegador con JavaScript.</noscript>
 <dialog id="privacyPanel" aria-labelledby="privacyTitle" aria-modal="true">
  <div class="privacyBrand"><svg aria-hidden="true"><use href="#wave"/></svg> WNER Radio</div>
  <h2 tabindex="-1" id="privacyTitle">Cookies y privacidad</h2>
  <div id="privacySummary">
-  <p>WNER usa almacenamiento local para recordar tu decisión. Si aceptas, guardaremos tus preferencias y consultaremos a terceros para mostrar el tiempo por IP, las carátulas y los titulares que falten. Estos servicios reciben tu IP y pueden usar cookies.</p>
+  <p>WNER usa almacenamiento local para recordar tu decisión. Si aceptas, guardaremos tus preferencias y consultaremos a terceros para mostrar el tiempo por IP, las carátulas y los titulares que falten. Estos servicios reciben tu IP y pueden usar cookies. La asistencia compartida se activa por separado.</p>
   <p class="privacyFoot">Puedes escuchar la radio aunque rechaces lo opcional. Cambia tu elección en «Cookies» al pie de la página.</p>
  </div>
  <div id="privacyOptions" hidden>
   <label><input id="allow-weather" type="checkbox"><span><b>Tiempo local</b>BigDataCloud o GeoJS estiman tu zona por IP. Open-Meteo o MET Norway calculan el pronóstico. El dispositivo solo comparte su ubicación si se lo pides y das permiso.</span></label>
   <label><input id="allow-art" type="checkbox"><span><b>Carátulas y fotos</b>WNER, iHeart, Apple y Wikimedia pueden recibir tu IP y datos de la canción. Si lo desactivas, verás el logo de la emisora.</span></label>
   <label><input id="allow-news" type="checkbox"><span><b>Noticias de respaldo</b>Consultar directamente a UniVista TV y Cubanos por el Mundo si faltan titulares en WNER.</span></label>
+  <label><input id="allow-assistance" type="checkbox"><span><b>Asistencia compartida</b>Enviar a WNER la emisora, el modo, los segundos pendientes, el riesgo de corte, un contador y un código aleatorio de sesión. Con datos móviles confirmados, comparar la recepción con otras escuchas. Sin ubicación, canciones ni audio. Se activa al marcar esta casilla y guardar, o desde «Recepción y reserva».</span></label>
   <label><input id="allow-preferences" type="checkbox"><span><b>Recordar mis preferencias</b>Conservar el volumen, el modo del tiempo, los avisos cerrados y los identificadores de tus votos en este navegador.</span></label>
   <details><summary>Cómo se usan tus datos</summary>
    <p>WNER Radio guarda tu decisión en el almacenamiento local durante 180 días. Si el navegador bloquea el almacenamiento, solo se aplica a esta página. Las opciones adicionales están desactivadas hasta que las aceptes.</p>
-   <p>GitHub Pages y los servicios de WNER en ChatGPT Sites sirven la web, el dial, los metadatos y las noticias. Al reproducir, la señal llega de MyRadioStream o del DVR de WNER. Estos servicios reciben tu IP al conectarte. La reserva de audio solo se mantiene en memoria.</p>
+   <p>GitHub Pages y los servicios de WNER en ChatGPT Sites sirven la web, el dial, los metadatos y las noticias. Al reproducir, la señal llega de MyRadioStream, de FastCast4u para Radio María de la Caridad o del DVR de WNER. Estos servicios reciben tu IP al conectarte. La reserva de audio solo se mantiene en memoria.</p>
    <p>Si activas el tiempo, BigDataCloud puede consultar el nombre del lugar y los servicios meteorológicos reciben coordenadas redondeadas. WNER no las guarda. Puedes retirar el permiso de ubicación en los ajustes de tu navegador.</p>
+   <p>El servicio de asistencia recibe la dirección IP al conectar. Su cálculo en memoria descarta los avisos colectivos a los 3 minutos y las sesiones a los 4 minutos de inactividad. Al desactivarlo cesan las consultas y se borra el código del navegador. La reproducción continúa.</p>
    <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás cambiar o retirar el voto en esta sesión mientras suene el tema.</p>
    <p>Al desactivar las preferencias se borran los ajustes guardados por la web, incluidos los códigos de voto. Esto no retira votos ya enviados. Puedes borrar datos de sitios y cookies de terceros en tu navegador. No usamos cookies publicitarias ni de medición de audiencia.</p>
    <p>Puedes modificar o retirar el consentimiento en «Cookies» al pie de la página. Cada dirección web conserva su propia elección. <a href="mailto:Romance106@protonmail.com">Contactar con WNER</a></p>
@@ -222,14 +233,17 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=4"></script>
-<script src="./privacy.js?v=4"></script>
-<script src="./sky.js?v=4"></script>
-<script src="./weather.js?v=4"></script>
-<script src="./news.js?v=4"></script>
-<script src="./catalog.js?v=4"></script>
-<script src="./icy.js?v=4"></script>
-<script src="./stream.js?v=4"></script>
-<script src="./radio.js?v=4"></script>
-<script src="./updates.js?v=4"></script>
+<script src="./channels.js?v=6"></script>
+<script src="./privacy.js?v=6"></script>
+<script src="./sky.js?v=6"></script>
+<script src="./weather.js?v=6"></script>
+<script src="./movement.js?v=6"></script>
+<script src="./news.js?v=6"></script>
+<script src="./catalog.js?v=6"></script>
+<script src="./icy.js?v=6"></script>
+<script src="./stream.js?v=6"></script>
+<script src="./reception.js?v=6"></script>
+<script src="./continuity.js?v=6"></script>
+<script src="./radio.js?v=6"></script>
+<script src="./updates.js?v=6"></script>
 </body></html>

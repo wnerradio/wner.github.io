@@ -44,13 +44,14 @@ header#directo {position:relative; isolation:isolate}
 .wn-sky .wn-cloud {
   background:url("https://wner-radio-web.drenpermar.chatgpt.site/img/cloud_bank.webp") repeat-x 0 50% / 338px auto;
   inset:-5% 0 -12% -338px; opacity:var(--sky-bank,.15);
-  animation:wn-bank 63s linear infinite;
+  animation:wn-bank var(--sky-drift,32s) linear infinite;
 }
 .wn-sky .wn-near {
   background-position:105px 18%; background-size:477px auto;
   inset:0 0 0 -477px; opacity:var(--sky-near,.13);
-  animation:wn-float 47s linear infinite;
+  animation:wn-float var(--sky-float,26s) linear infinite;
 }
+.wn-sky[data-west="1"] .wn-cloud {animation-direction:reverse}
 .wn-sky .wn-mist {background:#717d99; opacity:var(--sky-haze)}
 .wn-sky .wn-rain {
   width:100%; height:calc(100% + 96px); inset:-96px 0 0;

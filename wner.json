@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "protocol": "WNER1",
+  "androidCode": 100,
+  "webBuild": 6,
+  "firstPartner": 18,
+  "startupSeconds": 20,
+  "bufferSeconds": 3600,
+  "fallbackSeconds": 1800,
+  "marginSeconds": 12,
+  "networks": ["wifi", "cellular"],
+  "dvr": {"1": "romance106", "2": "neonradio", "18": "caridad"}
+}

@@ -3,12 +3,13 @@
 window.WnerPrivacy=(()=>{
  const $=id=>document.getElementById(id);
  const key='wner.consent.v1',duration=180*864e5;
- const types=['weather','art','news','preferences'],session=new Map();
+ const types=['weather','art','news','preferences','assistance'],session=new Map();
  const panel=$('privacyPanel'),options=$('privacyOptions'),summary=$('privacySummary');
- const defaults=()=>({weather:false,art:false,news:false,preferences:false,until:0});
+ const defaults=()=>({weather:false,art:false,news:false,preferences:false,assistance:false,until:0});
  function load(){
   try{
    const p=JSON.parse(localStorage.getItem(key));
+   if(p&&typeof p==="object"&&!Object.prototype.hasOwnProperty.call(p,"assistance"))p.assistance=false;
    if(p&&Number.isSafeInteger(p.until)&&p.until>Date.now()&&p.until<=Date.now()+duration+60000&&types.every(n=>typeof p[n]==='boolean'))return p;
   }catch{}
   return defaults();
@@ -55,6 +56,12 @@ window.WnerPrivacy=(()=>{
   $('privacyTitle').focus({preventScroll:true});panel.scrollTop=0;
  }
  function configure(requested){show(true,requested)}
+ function assistance(value){
+  if(selection.until<=Date.now()){configure('assistance');return}
+  selection.assistance=value===true;
+  try{localStorage.setItem(key,JSON.stringify(selection))}catch{try{localStorage.removeItem(key)}catch{}}
+  announce();
+ }
  function close(){
   if(panel.close)panel.close();else panel.removeAttribute('open');
   if(lastFocus?.isConnected)lastFocus.focus({preventScroll:true});
@@ -73,6 +80,7 @@ window.WnerPrivacy=(()=>{
  function decide(all){
   const p=defaults();p.until=Date.now()+duration;
   for(const n of types)p[n]=all==null?$('allow-'+n).checked:all;
+  if(all===true)p.assistance=allows('assistance');
   selection=p;cleanup();
   try{localStorage.setItem(key,JSON.stringify(p))}catch{try{localStorage.removeItem(key)}catch{}}
   close();checkExpiry();announce();
@@ -110,5 +118,5 @@ window.WnerPrivacy=(()=>{
  });
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry()});
  if(selection.until){cleanup();checkExpiry()}else show(false);
- return Object.freeze({allows,configure,get,set,remove});
+ return Object.freeze({allows,configure,get,set,remove,assistance});
 })();

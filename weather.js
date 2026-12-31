@@ -29,8 +29,16 @@
     el('weatherIcon').querySelector('use').setAttribute('href', '#' + icon);
   }
 
+  function skyCode(current) {
+    const code = current.weather_code, cover = current.cloud_cover;
+    if (code === 0 || (cover === 0 && (code == null || [1,2,3].includes(code)))) return 0;
+    if (code == null && Number.isFinite(cover) && cover > 0 && cover <= 100)
+      return cover <= 25 ? 1 : cover < 80 ? 2 : 3;
+    return code;
+  }
+
   function conditions(code, day) {
-    if (code === 0 || code === 1) return [day ? 'sun' : 'moon', code ? 'Casi despejado' : 'Despejado'];
+    if (code === 0 || code === 1) return [day ? 'sun' : 'moon', code ? 'Casi despejado' : 'Cielo despejado'];
     if (code === 2 || code === 3) return ['cloud', code === 2 ? 'Parcialmente nublado' : 'Nublado'];
     if (code === 45 || code === 48) return ['cloud', 'Niebla'];
     if (code >= 51 && code <= 57) return ['rain', 'Llovizna'];
@@ -124,6 +132,7 @@
     active = null;
     el('forecast').replaceChildren();
     if (navigator.onLine === false) {
+      window.wnSky?.();
       due = 0;
       return show('', 'Sin conexión. El tiempo se actualizará cuando vuelva Internet.');
     }
@@ -146,15 +155,16 @@
         if(signal.aborted)return null;
         const f=await json('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+lat.toFixed(1)+'&lon='+lon.toFixed(1),signal);
         const rows=f.properties.timeseries, m=rows[0].data.instant.details, symbol=rows[0].data.next_1_hours?.summary.symbol_code||'';
-        return {met:true,current:{temperature_2m:m.air_temperature,relative_humidity_2m:m.relative_humidity,wind_speed_10m:m.wind_speed*3.6,cloud_cover:m.cloud_area_fraction,is_day:symbol.includes('night')?0:1,weather_code:/thunder/.test(symbol)?95:/snow|sleet/.test(symbol)?71:/rain/.test(symbol)?61:/fog/.test(symbol)?45:/partly/.test(symbol)?2:/cloudy/.test(symbol)?3:/fair/.test(symbol)?1:0},hourly:{time:rows.map(r=>Date.parse(r.time)/1000),temperature_2m:rows.map(r=>r.data.instant.details.air_temperature)}}
+        return {met:true,current:{temperature_2m:m.air_temperature,relative_humidity_2m:m.relative_humidity,wind_speed_10m:m.wind_speed*3.6,wind_direction_10m:m.wind_from_direction,cloud_cover:m.cloud_area_fraction,is_day:symbol.includes('night')?0:1,weather_code:/thunder/.test(symbol)?95:/snow|sleet/.test(symbol)?71:/rain/.test(symbol)?61:/fog/.test(symbol)?45:/partly/.test(symbol)?2:/cloudy/.test(symbol)?3:/fair/.test(symbol)?1:/clearsky/.test(symbol)?0:null},hourly:{time:rows.map(r=>Date.parse(r.time)/1000),temperature_2m:rows.map(r=>r.data.instant.details.air_temperature)}}
       })]);
       if (signal.aborted || !allowed()) return;
       city = place;
       const c = data && data.current;
       if (!c || !Number.isFinite(c.temperature_2m)) throw new Error();
       const degrees = Math.round(c.temperature_2m) + '°C';
-      const [icon, description] = conditions(c.weather_code, c.is_day);
-      window.wnSky?.({lat,lon,cloud:c.cloud_cover,offsetSeconds:data.utc_offset_seconds,day:c.is_day,code:c.weather_code,sunrise:data.daily?.sunrise?.[0],sunset:data.daily?.sunset?.[0]});
+      const code=skyCode(c);
+      const [icon, description] = conditions(code, c.is_day);
+      window.wnSky?.({lat,lon,cloud:c.cloud_cover,wind:c.wind_speed_10m,direction:c.wind_direction_10m,offsetSeconds:data.utc_offset_seconds,day:c.is_day,code,sunrise:data.daily?.sunrise?.[0],sunset:data.daily?.sunset?.[0]});
       show(city, [degrees,description,Number.isFinite(c.wind_speed_10m)?'Viento de '+Math.round(c.wind_speed_10m)+' km/h':'',Number.isFinite(c.relative_humidity_2m)?'Humedad del '+c.relative_humidity_2m+' %':'',data.met?'MET Norway':'Open-Meteo'].filter(Boolean).join(' · '), ip, degrees, icon);
       const box=el('forecast');
       for(const i of [1,2,3,4,5]){
@@ -165,11 +175,12 @@
         b.textContent=Math.round(temp)+'°';p.append(b);box.append(p);
       }
     } catch (_) {
+      if (!signal.aborted) window.wnSky?.();
       if (!signal.aborted) show(city, city ? 'No se pudo consultar el tiempo. Inténtalo más tarde.' : 'No se pudo estimar tu ubicación. Vuelve a intentarlo.', ip && !!city);
     } finally {
       if (!signal.aborted) {
         active = null;
-        due = Date.now() + 20 * 60000;
+        due = Date.now() + (!el('degrees').textContent ? 2 : mode === 'gps' ? 5 : 15) * 60000;
         schedule();
       }
     }
@@ -179,7 +190,8 @@
     clearTimeout(weatherTimer);
     if (!allowed() || document.hidden || active || mode === 'off') return;
     const wait = due - Date.now();
-    if (wait <= 0) refresh();
+    if (wait <= 0 && window.WnerAudioPriority?.()) weatherTimer = setTimeout(schedule, 15000);
+    else if (wait <= 0) refresh();
     else weatherTimer = setTimeout(schedule, wait);
   }
 
@@ -189,6 +201,7 @@
       if (value !== 'off') window.WnerPrivacy?.configure('weather');
       return;
     }
+    window.wnSky?.();
     mode = value;
     reason = '';
     window.WnerPrivacy.set(key, mode);
