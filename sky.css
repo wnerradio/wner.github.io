@@ -1,0 +1,81 @@
+/* Cielo de la cabecera. La capa de fondo no interviene en la navegación. */
+header#directo {position:relative; isolation:isolate}
+#directo .top {text-shadow:0 1px 5px #050921b0}
+#directo .wn-sky {
+  position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; contain:strict;
+  --sky-x:55%; --sky-y:42%; --sky-d:24px;
+  --sky-light:#728ceb; --sky-tint:0; --sky-haze:.0; --sky-halo:.15;
+  background:linear-gradient(180deg,#070d20f0,#162951d4 80%,#343164ab);
+}
+#directo .wn-sky[data-day="1"] {
+  --sky-light:#9dd6ff;
+  background:linear-gradient(180deg,#0e2448f5,#245485d9 73%,#5378a3c4);
+}
+.wn-sky > * {position:absolute; inset:0}
+.wn-sky .wn-dusk {
+  background:radial-gradient(ellipse 75% 150% at var(--sky-x) 135%,#ffb272 0%,#d15772 29%,#623e83 55%,#161a45 90%);
+  opacity:var(--sky-tint);
+}
+.wn-sky .wn-stars {
+  opacity:var(--sky-stars,.7); background-repeat:repeat;
+  background-image:
+    radial-gradient(circle at 22px 14px,#f9f8ff 0 .7px, transparent 1.15px),
+    radial-gradient(circle at 62px 38px,#96cfff 0 .55px,transparent 1px),
+    radial-gradient(circle at 118px 25px,#b6c8ff 0 .6px,transparent 1.1px),
+    radial-gradient(circle at 171px 55px,#fffc 0 .8px,transparent 1.15px),
+    radial-gradient(circle at 80px 11px,#ebdeff 0 .5px,transparent 1px),
+    radial-gradient(circle at 47px 50px,#e6dcff 0 .4px,transparent .95px);
+  background-size:173px 71px,137px 88px,211px 56px,263px 97px,239px 63px,113px 79px;
+}
+.wn-sky .wn-glow {
+  background:radial-gradient(ellipse 24% 168% at var(--sky-x) var(--sky-y),var(--sky-light),transparent);
+  opacity:var(--sky-halo);
+}
+.wn-sky .wn-orb {
+  inset:var(--sky-y) auto auto var(--sky-x); transform:translate(-50%,-50%);
+  width:var(--sky-d); height:var(--sky-d); border-radius:50%;
+  box-shadow:0 0 12px #9fbaff65, 0 0 25px #7985ff3d;
+  opacity:var(--sky-orb,1)
+}
+.wn-sky[data-day="1"] .wn-orb {
+  background:radial-gradient(circle at 50% 34%,#fffdf1 22%,#fff3b8 72%,#ffb94b);
+  box-shadow:0 0 5px #fff3ae,0 0 15px #ffd263da,0 0 34px #ffae46cf,0 0 70px #ffae4675;
+}
+.wn-sky .wn-cloud {
+  background:url("https://wner-radio-web.drenpermar.chatgpt.site/img/cloud_bank.webp") repeat-x 0 50% / 338px auto;
+  inset:-5% 0 -12% -338px; opacity:var(--sky-bank,.15);
+  animation:wn-bank 63s linear infinite;
+}
+.wn-sky .wn-near {
+  background-position:105px 18%; background-size:477px auto;
+  inset:0 0 0 -477px; opacity:var(--sky-near,.13);
+  animation:wn-float 47s linear infinite;
+}
+.wn-sky .wn-mist {background:#717d99; opacity:var(--sky-haze)}
+.wn-sky .wn-rain {
+  width:100%; height:calc(100% + 96px); inset:-96px 0 0;
+  animation:wn-fall .6s linear infinite;
+}
+.wn-sky[data-snow="1"] .wn-rain {animation-duration:3.6s}
+.wn-sky .wn-flash {
+  opacity:0;
+  background:radial-gradient(ellipse 18% 120% at 62% 0,#e5edff,#98bafa80 42%,transparent);
+  animation:wn-storm 12s ease-out infinite;
+}
+.wn-sky::after {
+  content:""; position:absolute; inset:0;
+  background:
+    linear-gradient(90deg,#090d23a3,transparent 27%,transparent 73%,#080d2396),
+    linear-gradient(180deg,#0609231c,#070b2063 32%,#0b0f2763 64%,#090c2066);
+  mask-image:radial-gradient(ellipse var(--sky-gap,60px) 60% at var(--sky-x) var(--sky-y),transparent 18%,#000);
+  -webkit-mask-image:radial-gradient(ellipse var(--sky-gap,60px) 60% at var(--sky-x) var(--sky-y),transparent 18%,#000);
+}
+@keyframes wn-bank {to{transform:translateX(338px)}}
+@keyframes wn-float {to{transform:translateX(477px)}}
+@keyframes wn-fall {to{transform:translateY(96px)}}
+@keyframes wn-storm {0%,30%,39%,91%,100%{opacity:0}32%,92%{opacity:.42}}
+@media(prefers-reduced-motion:reduce) {
+  #directo .wn-sky > * {animation:none}
+}
+#directo .wn-sky[data-paused="1"] > * {animation-play-state:paused}
+@media print {#directo .wn-sky {display:none}}

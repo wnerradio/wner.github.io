@@ -1,0 +1,345 @@
+'use strict';
+// Un receptor por sesión. La barra se alimenta de intervalos de audio reales.
+class RadioStream {
+ static supported(){
+  try{return !!(window.MediaSource?.isTypeSupported?.('audio/mpeg') && RadioStream.canRead())}catch{return false}
+ }
+ static canRead(){
+  return !!(window.ReadableStream && window.Response && 'body' in Response.prototype &&
+   window.AbortController && window.URL?.createObjectURL && window.fetch);
+ }
+ static canUseClips(){
+  try{return !!(RadioStream.canRead() && window.Blob && new Audio().canPlayType('audio/mpeg'))}catch{return false}
+ }
+ constructor(channel,notify) {
+  this.station=channel; this.notify=notify;this.closed=false;this.paused=false;
+  this.mode='direct';this.audio=null;this.attempt=0;this.cues=[];this.pending=false;
+ }
+ clear(){
+  clearTimeout(this.timer);clearTimeout(this.watchdog);
+  this.controller?.abort();this.controller=null;this.q?.close();this.q=null;
+  const a=this.audio; this.audio=null;
+  if(a){a.pause();a.removeAttribute('src');a.load()}
+  if(this.objectURL)URL.revokeObjectURL(this.objectURL);
+  this.ms=null;this.objectURL=null;this.cues=[];this.lastData=0;this.started=0;this.played=false;
+ }
+ stop(){this.closed=true;this.clear()}
+ announce(state,msg=''){this.state=state;this.notify(state,msg)}
+ start(reserve=false,native=false,message='',clips=false){
+  if(this.closed)return;
+  this.clear();
+  const mse=!native&&!clips&&RadioStream.supported();
+  this.clips=!!(reserve&&!mse&&!native&&RadioStream.canUseClips());
+  this.mode=this.clips?'dvr':!mse?'native':reserve?'dvr':'direct';
+  this.msFailed=false;this.edge=this.mode!=='dvr';
+  this.paused=false; this.pending=false;
+  const a=this.audio=new Audio();
+  a.preload='none'; this.began=Date.now();
+  const owned=()=>a===this.audio&&!this.closed;
+  a.onplaying=()=>{
+   if(!owned()||a.paused)return;
+   this.played=true;this.attempt=0;clearTimeout(this.timer);
+   this.announce('live');
+  };
+  a.onpause=()=>{
+   if(!owned()||a.error||a.ended||!a.paused||this.q?.changing)return;
+   this.paused=true;clearTimeout(this.timer);this.announce('paused');
+  };
+  a.onerror=()=>{if(owned())this.fail(a)};
+  a.onended=()=>{
+   if(!owned())return;
+   if(this.clips&&this.q){
+    if(this.q.advance())return;
+    if(!this.paused)this.start();
+   }else this.fail(a);
+  };
+  a.onwaiting=()=>{
+   if(!owned()||this.paused||!this.played)return;
+   this.announce('buffering');
+   this.timeout(a,15500);
+  };
+  this.announce('loading',message);
+  this.timeout(a,this.mode==='dvr'?24500:14000);
+  if(this.mode==='native'){
+   a.src=this.attempt%2?this.station.url.replace(/\.com\/(\d+)\//,'.com:$1/'):this.station.url;
+  }else if(this.clips){
+   this.receive(null,a).catch(()=>this.fail(a));
+   return;
+  }else try{
+   const ms=this.ms=new MediaSource();
+   ms.addEventListener('sourceopen',()=>{if(owned())this.receive(ms,a).catch(()=>this.fail(a))},{once:true});
+   this.objectURL=URL.createObjectURL(ms);
+   a.src=this.objectURL;
+  }catch{this.msFailed=true;this.fail(a);return}
+  this.play(a);
+ }
+ timeout(a,ms){
+  clearTimeout(this.timer);
+  this.timer=setTimeout(()=>{if(this.audio===a&&!this.paused)this.fail(a)},ms);
+ }
+ play(a=this.audio){
+  if(!a||this.closed)return;
+  this.paused=false;
+  a.play()?.catch(e=>{
+   if(this.audio!==a||this.paused||e.name==='AbortError')return;
+   if(e.name==='NotAllowedError'){
+    clearTimeout(this.timer);
+    if(this.clips){
+     this.paused=true;this.announce('paused','Reserva lista. Pulsa Reanudar para escucharla.');
+    }else{this.clear();this.announce('error','Pulsa Reintentar para iniciar la radio.')}
+    return;
+   }
+   this.fail(a);
+  });
+ }
+ toggle(){
+  if(!this.audio||this.closed)return;
+  if(this.paused){
+   if(this.mode==='native'||this.pending&&!this.range().ahead){this.start();return}
+   this.announce('loading');this.timeout(this.audio,16000);this.play();
+  }else{
+   this.paused=true;clearTimeout(this.timer);this.audio.pause();this.announce('paused');
+  }
+ }
+ fail(a){
+  if(this.closed||a!==this.audio||this.pending)return;
+  clearTimeout(this.timer);clearTimeout(this.watchdog);
+  this.controller?.abort();
+  const remain=this.range().ahead;
+  if(this.played && remain>1 && !a.error&&!a.ended && this.mode!=='native' && this.state!=='buffering'){
+   this.pending=true;
+   const check=()=>{
+    if(a!==this.audio||this.closed)return;
+    if(this.paused||this.range().ahead>0.5&&!a.ended&&this.state!=='buffering'){
+     this.watchdog=setTimeout(check,450);return
+    }
+    this.pending=false;this.rejoin();
+   };
+   check();return;
+  }
+  if(this.mode==='dvr'&&!this.played){
+   if(!this.clips&&this.msFailed&&RadioStream.canUseClips()){
+    this.msFailed=false;this.start(true,false,'Preparando reserva…',true);return;
+   }
+   this.start(false,false,'Reserva no disponible. Conectando al directo…');return}
+  if(this.mode==='direct'&&!this.played && navigator.onLine!==false){this.start(false,true);return}
+  this.rejoin();
+ }
+ rejoin(){
+  this.clear();this.pending=false;
+  this.announce('retry',navigator.onLine===false?'Sin Internet. Esperando conexión…':'Recuperando la señal…');
+  if(navigator.onLine===false)return;
+  const ms=[1200,3000,6000,12000,24000,30000][Math.min(5,this.attempt++)];
+  this.timer=setTimeout(()=>this.start(false,this.attempt%2===1),ms);
+ }
+ range(){
+  const a=this.audio,at=this.q?.position??a?.currentTime??0;
+  let left=0,right=0;
+  try{
+   const r=a?.buffered;
+   if(r?.length){right=r.end(r.length-1);left=Math.max(r.start(r.length-1),right-WNER.limit)}
+  }catch{}
+  if(this.q){right=this.q.end;left=Math.max(this.q.left,Math.min(at,right-WNER.limit))}
+  const ahead=Math.max(0,right-at),elapsed=(Date.now()-this.began)/1000;
+  const long=this.mode==='dvr'&&!this.edge;
+  const delay=long?Math.max(ahead,WNER.limit+12+elapsed-at):this.mode==='native'?0:ahead;
+  return {at,left,right,ahead,delay,length:Math.max(0,right-left),long}
+ }
+ seek(target){
+  if(!this.audio||this.mode==='native')return;
+  const {left,right}=this.range(); if(right-left<.4)return;
+  this.stableAt=performance.now()+350;
+  this.q?.seek(Math.max(left+.05,Math.min(target,right-.32)));
+ }
+ live(){
+  const r=this.range();
+  if(this.mode==='native'&&this.audio&&!this.paused&&this.state==='live')return;
+  if(this.clips||this.pending||r.long||!this.audio||this.mode==='native'||Date.now()-this.lastData>9500){this.start();return}
+  this.seek(r.right-1.6);if(this.paused)this.toggle();
+ }
+ async receive(ms,a){
+  const reserve=this.mode==='dvr';
+  this.edge=!reserve;
+  const controller=this.controller=new AbortController(),signal=controller.signal;
+  const url=reserve?WNER_API+'reserva?channel='+this.station.number:this.station.url;
+  const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',referrerPolicy:reserve?'origin':'no-referrer'});
+  if(!reply.ok||!reply.body||signal.aborted||a!==this.audio)throw Error('Sin flujo');
+  if(!reserve&&!/^audio\/mpeg/i.test(reply.headers.get('Content-Type')||''))throw Error('Formato');
+  let icy;
+  if(reserve){
+   if(reply.headers.get('X-WNER-Startup')!==String(WNER.limit))throw Error('Falta confirmación');
+   icy=new WnerIcy(reply.headers.get('icy-metaint'),reply.headers.get('icy-br'),cue=>{
+    if(this.cues[this.cues.length-1]?.label!==cue.label)this.cues.push(cue);
+    if(this.cues.length>512)this.cues.shift();
+   });
+  }
+  const reader=reply.body.getReader();
+  let q;
+  try{
+   q=this.q=this.clips?new WnerClips(a,this):new WnerQueue(a,ms,()=>{
+    this.msFailed=true;this.fail(a);
+   });
+  }catch(e){this.msFailed=!!ms;throw e}
+  let init=reserve,initial=[],bytes=0;
+  while(!signal.aborted&&this.audio===a){
+   clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.fail(a),16500);
+   const {value,done}=await reader.read();
+   if(done||signal.aborted)throw Error('Fin del flujo');
+   this.lastData=Date.now();
+   let data=icy?icy.push(value):value;
+   if(!data.length)continue;
+   if(init){
+    initial.push(data);bytes+=data.length;
+    if(bytes<Number(reply.headers.get('icy-br'))*125*WNER.start)continue;
+    data=new Uint8Array(bytes);let pos=0;for(const b of initial){data.set(b,pos);pos+=b.length}
+    initial=[];init=false;
+   }
+   q.push(data);
+   if(reserve&&q.end>=WNER.limit+9+(this.lastData-this.began)/1000)this.edge=true;
+  }
+ }
+}
+// LiveRamQueue para navegador. Tramas completas de MPEG-1 Layer III en memoria,
+// con un tramo reducido en SourceBuffer para no expulsar audio aún no oído.
+class WnerFrames {
+ constructor(){
+  this.packets=[];this.tail=new Uint8Array(0);this.end=0;this.next=0;this.counter=0;
+ }
+ get left(){return this.packets[0]?.start||0}
+ push(bytes){
+  const rates=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0],hz=[44100,48000,32000,0];
+  const b=new Uint8Array(this.tail.length+bytes.length);b.set(this.tail);b.set(bytes,this.tail.length);
+  let p=0,base=0,start=this.end;
+  const cut=()=>{
+   if(p>base&&this.end>start){
+    this.packets.push({start,end:this.end,data:b.slice(base,p),id:this.counter++});
+   }
+   base=p;start=this.end;
+  };
+  while(p+4<=b.length){
+   const h=b[p+2],f=hz[(h>>2)&3],rate=rates[h>>4];
+   if(b[p]!==255||(b[p+1]&254)!==250||!rate||!f){
+    cut();p++;base=p;continue
+   }
+   const length=Math.floor(144000*rate/f)+((h>>1)&1);
+   if(p+length>b.length)break;
+   if(!this.locked&&p+length+2>b.length)break;
+   if(!this.locked&&(b[p+length]!==255||(b[p+length+1]&254)!==250)){p++;base=p;continue}
+   this.locked=true;this.end+=1152/f;p+=length;
+   if(this.end-start>=.96)cut();
+  }
+  cut();this.tail=b.slice(p);
+  const boundary=this.end-WNER.limit-24;
+  while(this.packets[0]?.end<boundary)this.packets.shift();
+  if(this.position<this.left)this.seek(this.left+1);
+  this.pump();
+ }
+}
+class WnerQueue extends WnerFrames {
+ constructor(audio,ms,stop){
+  super();this.a=audio;this.ms=ms;this.stop=stop;
+  this.sb=ms.addSourceBuffer('audio/mpeg');
+  if(this.sb.mode!=='sequence')this.sb.mode='sequence';
+  ms.duration=Infinity;
+  this.sb.onupdateend=()=>this.pump();
+  this.sb.onerror=()=>{if(!this.closed)this.stop()};
+  this.a.ontimeupdate=()=>this.pump();
+ }
+ get position(){return this.target??this.a.currentTime}
+ close(){
+  this.closed=true;this.a.ontimeupdate=null;this.sb.onupdateend=this.sb.onerror=null;
+  this.packets=[];this.tail=new Uint8Array(0);
+ }
+ seek(t){
+  const r=this.sb.buffered;
+  if(this.target==null&&r.length&&t>r.start(0)+.08&&t<r.end(r.length-1)-.02){
+   this.a.currentTime=t;this.pump();return
+  }
+  this.target=t;this.reset=true;this.pump();
+ }
+ pump(){
+  const sb=this.sb,a=this.a;
+  if(this.closed||sb.updating||!this.packets.length||this.ms.readyState!=='open')return;
+  try{
+   if(this.reset){
+    this.reset=false;
+    const at=Math.max(this.left,this.target-1);
+    const packet=this.packets.find(x=>x.end>at)||this.packets[this.packets.length-1];
+    this.next=packet.id;sb.abort();sb.timestampOffset=packet.start;
+    if(sb.buffered.length){sb.remove(0,Infinity);return}
+   }
+   const r=sb.buffered;
+   if(this.target!=null&&r.length&&r.end(r.length-1)>this.target){
+    a.currentTime=this.target;this.target=null;
+   }
+   if(this.ms.setLiveSeekableRange)this.ms.setLiveSeekableRange(this.left,this.end);
+   const position=this.position;
+   if(r.length&&r.start(0)<position-55){sb.remove(0,position-35);return}
+   const idx=this.next-this.packets[0].id;
+   if(idx<0){this.seek(Math.max(position,this.left+.15));return}
+   if(idx>=this.packets.length||this.packets[idx].start>position+48)return;
+   let high=idx,total=0;
+   while(high<this.packets.length&&total<120000){total+=this.packets[high++].data.length}
+   const chunk=new Uint8Array(total);let offset=0;
+   for(let i=idx;i<high;i++){const b=this.packets[i].data;chunk.set(b,offset);offset+=b.length}
+   sb.appendBuffer(chunk);this.next+=high-idx;
+  }catch{if(!this.closed)this.stop()}
+ }
+}
+
+// Alternativa para motores que leen MP3 nativo pero no lo admiten en MediaSource.
+// Conserva tramas completas y cambia de objeto solo al saltar fuera del tramo o al agotarlo.
+class WnerClips extends WnerFrames {
+ constructor(audio,owner){
+  super();this.a=audio;this.owner=owner;this.offset=0;this.until=0;
+ }
+ get position(){return this.target??(this.offset+this.a.currentTime)}
+ close(){
+  this.closed=true;clearTimeout(this.batch);
+  this.a.onloadedmetadata=null;
+  if(this.url)URL.revokeObjectURL(this.url);
+  this.packets=[];this.tail=null;
+ }
+ pump(){
+  if(this.closed||this.url||this.batch||this.end<1)return;
+  // Agrupa la ráfaga inicial. No espera la descarga de los 30 minutos.
+  this.batch=setTimeout(()=>{
+   if(!this.closed&&!this.url)this.open(this.left);
+  },650);
+ }
+ seek(t){
+  if(this.closed||!this.packets.length)return;
+  if(!this.changing&&this.url&&t>=this.offset&&t<this.until-.05){
+   try{this.a.currentTime=t-this.offset;return}catch{}
+  }
+  this.open(t);
+ }
+ advance(){
+  if(this.closed||this.end-this.until<.3)return false;
+  this.open(Math.max(this.left,this.until));return true;
+ }
+ open(at){
+  const a=this.a,owner=this.owner;
+  if(this.closed||a!==owner.audio)return;
+  try{
+   const begin=Math.max(this.left,at-1);
+   const from=this.packets.findIndex(p=>p.end>begin);
+   if(from<0)throw Error('Tramo agotado');
+   const part=this.packets.slice(from);
+   const src=URL.createObjectURL(new Blob(part.map(p=>p.data),{type:'audio/mpeg'}));
+   const previous=this.url;
+   this.url=src;this.offset=part[0].start;this.until=part[part.length-1].end;
+   this.target=at;this.changing=true;
+   a.onloadedmetadata=()=>{
+    if(this.closed||this.url!==src)return;
+    try{
+     if(at>this.offset)a.currentTime=at-this.offset;
+     this.target=null;this.changing=false;
+    }catch{owner.fail(a)}
+   };
+   a.preload='auto';a.src=src;
+   if(previous)URL.revokeObjectURL(previous);
+   if(!owner.paused){owner.timeout(a,16000);owner.play(a)}
+  }catch{owner.fail(a)}
+ }
+}
