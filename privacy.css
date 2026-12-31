@@ -1,0 +1,36 @@
+dialog{max-width:calc(100% - 2 * max(14px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)))}
+#privacyPanel{width:min(544px,calc(100% - 26px));max-height:88vh;max-height:calc(100dvh - 2 * max(16px,env(safe-area-inset-bottom,0px),env(safe-area-inset-top,0px)));overflow:auto;background:linear-gradient(145deg,#1b2036,#111427 70%);border:1px solid #ffffff30;color:#f8f9ff;text-align:left;border-radius:24px;padding:clamp(18px,4vw,28px);box-shadow:0 12px 64px #0106139c}
+#privacyPanel::backdrop{background:#050618ad;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#privacyPanel.privacyFallback[open]{z-index:90;position:fixed;inset:5vh 0 auto;margin:auto;box-shadow:0 0 0 100vmax #050618db}
+.privacyBrand{display:flex;align-items:center;gap:8px;color:#ff93a9;font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;margin-bottom:12px}
+.privacyBrand svg{width:24px;height:24px}
+#privacyTitle{font-size:clamp(21px,5.4vw,27px);line-height:1.2;letter-spacing:-.03em;outline:none}
+#privacyPanel p,#privacyOptions label span{font-size:15px;line-height:1.49;color:#d1d6e9}
+#privacyPanel p{margin-top:11px}
+#privacyPanel .privacyFoot{font-size:13px;color:#b8c2de}
+#privacyOptions{margin-top:14px}
+#privacyOptions label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;border-top:1px solid #ffffff21;padding:12px 0}
+#privacyOptions label span{display:block;font-size:14px}
+#privacyOptions b{display:block;color:white;font-size:15px;margin-bottom:3px}
+#privacyOptions input{flex:none;width:21px;height:21px;margin:2px 0 0;accent-color:#ff7796;cursor:pointer}
+#privacyOptions label.requested b{color:#ff9caf}
+#privacyOptions summary,#privacyOptions a{color:#9edfff;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+#privacyOptions summary{padding:9px 0}
+#privacyOptions details p{font-size:13px}
+#privacyOptions details p:last-child{padding-bottom:8px}
+.privacyActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.privacyActions button{min-height:46px;padding:10px 6px;border-radius:24px;font-size:15px;font-weight:750;background:#ff92aa;color:#221128}
+.privacyActions button:hover{color:#150b20;background:#ffb5c5}
+.privacyActions button:nth-child(n+3){grid-column:1/-1;color:white;background:#ffffff09;border:1px solid #ffffff48}
+.privacyActions button:nth-child(n+3):hover{background:#ffffff1a}
+#privacyMore{margin-top:12px;width:100%}
+.cuba-window.manual{overflow-x:auto;touch-action:pan-x pan-y;scrollbar-width:thin}
+.cuba-window.manual .cuba-track{transform:none!important;will-change:auto}
+@media(max-height:520px) and (min-width:500px){
+ #privacyPanel{padding:15px 20px}
+ #privacyPanel .privacyBrand{display:none}
+ #privacyPanel p{margin-top:7px;font-size:14px}
+ .privacyActions{grid-template-columns:repeat(3,1fr);margin-top:12px}
+ .privacyActions button:nth-child(n+3){grid-column:auto}
+}
+@media(max-width:350px){.privacyActions button{font-size:14px}#privacyPanel p{font-size:14px}}

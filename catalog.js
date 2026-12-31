@@ -42,8 +42,20 @@ const Catalogo = (()=>{
   return null;
  }
  const id=v=>Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):null;
+ const mediaJobs=new Set();
+ let leaving=false;
+ function cancelMedia(){
+  for(const abort of mediaJobs)abort();
+  mediaJobs.clear();cache.clear();covers.clear();
+ }
+ window.addEventListener('wnerprivacy',()=>{if(!WnerPrivacy.allows('art'))cancelMedia()});
+ window.addEventListener('pagehide',()=>{leaving=true;cancelMedia()});
+ window.addEventListener('pageshow',()=>{leaving=false});
  async function json(url,ms=9000){
+  const media=!url.startsWith(catalogUrl)&&!url.includes('.myradiostream.com/');
+  if(leaving||media&&!WnerPrivacy.allows('art'))throw Error('Carátulas desactivadas');
   const ac=typeof AbortController==='function'?new AbortController():null;
+  const abort=()=>ac?.abort();if(media)mediaJobs.add(abort);
   let timer;
   const deadline=new Promise((_,reject)=>{timer=setTimeout(()=>{if(ac)ac.abort();reject(Error('Tiempo agotado'))},ms)});
   try{
@@ -51,7 +63,7 @@ const Catalogo = (()=>{
     if(!r.ok)throw Error('Respuesta '+r.status);
     return r.json();
    })]);
-  }finally{clearTimeout(timer)}
+  }finally{clearTimeout(timer);mediaJobs.delete(abort)}
  }
  // Conservar la atribución de Commons incluso si la pista llega por la fuente de respaldo.
  function creditedImage(a){
@@ -141,10 +153,12 @@ const Catalogo = (()=>{
   return {src:url.href,kind:'album',source:item.link,album:clean(item.albumName)};
  }
  async function valid(p){
-  if(!p||typeof Image==='undefined')return null;
+  if(leaving||!p||typeof Image==='undefined'||!WnerPrivacy.allows('art'))return null;
   return new Promise(resolve=>{
    const img=new Image();
-   const finish=ok=>{clearTimeout(timer);img.onload=img.onerror=null;resolve(ok?p:null)};
+   const abort=()=>{finish(false);img.removeAttribute('src')};
+   const finish=ok=>{clearTimeout(timer);mediaJobs.delete(abort);img.onload=img.onerror=null;resolve(ok&&WnerPrivacy.allows('art')?p:null)};
+   mediaJobs.add(abort);
    const timer=setTimeout(()=>{finish(false);img.removeAttribute?.('src')},6800);
    img.onload=()=>finish(Math.min(img.naturalWidth,img.naturalHeight)>=350);
    img.onerror=()=>finish(false);
@@ -198,6 +212,7 @@ const Catalogo = (()=>{
  }
  const covers=new Map();
  async function cover(t){
+  if(leaving||!WnerPrivacy.allows('art'))return null;
   if(t?.kind!=='music'||!t.artist||!t.title||promo.test(t.artist+' '+t.title))return null;
   const key=[norm(t.artist),norm(t.title),norm(t.album),t.albumId,t.trackId,t.artistId].join('|');
   const old=covers.get(key);

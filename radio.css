@@ -438,3 +438,25 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 @media(min-width:568px) and (max-width:700px) and (orientation:landscape) and (min-height:541px){
  body #player .showcase #turntable{width:clamp(170px,37vh,225px)}
 }
+
+#guide{padding:18px 0;border-top:1px solid #ffffff1a;line-height:1.55;color:#bbc4e0;font-size:14px}
+.expanded #guide{display:none}
+.guideHead,.stationLinks,.referenceClocks{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap}
+.guideHead{justify-content:space-between}
+#guideHeading{font-size:16px;line-height:1.4;color:#eef2ff;letter-spacing:-.02em}
+#guide a{color:#bbdaff;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#bbdaff66}
+#guide a:hover{color:white}
+#guide summary{cursor:pointer;padding:7px 0 2px;color:#d4dcf6}
+#guide p{max-width:84ch;line-height:1.6;margin:10px 0}
+.referenceClocks{margin:14px 0;gap:8px 22px}
+.referenceClocks time{font-weight:750;color:#fff;padding-inline-start:5px;font-variant-numeric:tabular-nums}
+@media(max-width:750px){
+ .guideHead{align-items:flex-start;flex-direction:column}
+ #guide summary,#guide a{min-height:40px;padding-block:9px}
+}
+@media(min-width:568px) and (max-height:350px){
+ #player .kicker{display:flex;position:absolute;right:4px;top:2px;z-index:2}
+ #player .kicker #country,#player .kicker #broadcast{display:none}
+ #player #panel{position:relative}
+ #player #signal{min-height:34px;min-width:34px;justify-content:center}
+}

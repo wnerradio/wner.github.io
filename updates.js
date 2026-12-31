@@ -1,13 +1,13 @@
 (()=>{
  const $=id=>document.getElementById(id);
- const code=99,build=3;let busy=false;
+ const code=99,build=4;let busy=false;
  function alertFor(kind,v){
   const key='wner.release.'+kind+v;
-  try{if(localStorage.getItem(key))return}catch{}
+  try{if(WnerPrivacy.get(key))return}catch{}
   $('releaseText').textContent=kind==='web'?'Hay una nueva versión de la web.':'WNER para Android · Compilación '+v+' disponible';
   const link=$('releaseAction');
   if(kind==='web'){link.textContent='Recargar';link.href=location.href;link.target='_self';link.onclick=e=>{e.preventDefault();location.reload()}}
-  $('hideRelease').onclick=()=>{try{localStorage.setItem(key,'1')}catch{}$('update').hidden=true};
+  $('hideRelease').onclick=()=>{try{WnerPrivacy.set(key,'1')}catch{}$('update').hidden=true};
   $('update').hidden=false;
  }
  async function check(){

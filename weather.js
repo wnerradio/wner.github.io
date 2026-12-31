@@ -5,11 +5,9 @@
   const key = 'wner.weather';
   const geocode = 'https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=es';
   const colors = {pin:'#a6c8ff', sun:'#ffcc5e', moon:'#f6e5ad', cloud:'#dce7ff', rain:'#a7c9f8', storm:'#c5bbff', snow:'#edf9ff'};
-  let mode = 'auto', reason = '', active, due = 0, weatherTimer, clockTimer;
-  try {
-    const saved = localStorage.getItem(key);
-    if (['off', 'ip', 'gps'].includes(saved)) mode = saved;
-  } catch (_) {}
+  const allowed = () => window.WnerPrivacy?.allows('weather') === true;
+  const consentMessage = 'Para ver el pronóstico, activa el tiempo en las preferencias de privacidad. Mientras tanto se muestra solo la hora.';
+  let enabled = false, mode = 'off', reason = '', active, due = 0, weatherTimer, clockTimer;
 
   function clock() {
     clearTimeout(clockTimer);
@@ -61,7 +59,7 @@
 
   function json(url, signal) {
     return limited(signal, 6500, async guard => {
-      if (navigator.onLine === false) throw new Error();
+      if (!allowed() || navigator.onLine === false) throw new Error();
       const r = await fetch(url, {signal:guard, credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer'});
       if (!r.ok) throw new Error();
       return r.json();
@@ -72,7 +70,8 @@
     const parse = n => typeof n === 'string' && n.trim() ? Number(n) : n;
     const lat = parse(data.latitude), lon = parse(data.longitude);
     if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon) || Math.abs(lon) > 180) throw new Error();
-    return {lat, lon};
+    // Ni el geocodificador ni el cielo reciben la precisión original del dispositivo.
+    return {lat:Number(lat.toFixed(2)), lon:Number(lon.toFixed(2))};
   }
   function cityOf(data) {
     return [data.city, data.locality, data.principalSubdivision, data.region].find(v => typeof v === 'string' && v.trim()) || 'Tu zona';
@@ -88,10 +87,11 @@
   }
 
   async function locate(signal, requested) {
-    if (mode === 'ip') return null;
+    if (!allowed() || mode !== 'gps') return null;
     if (!requested) {
+      // Solo un toque en «Usar ubicación del dispositivo» puede iniciar una solicitud de permiso.
       const status = await limited(signal, 1800, () => navigator.permissions.query({name:'geolocation'})).catch(() => null);
-      if (signal.aborted || !status) return null;
+      if (signal.aborted || !allowed() || !status) return null;
       if (status.state === 'denied' && mode === 'gps') reason = 'No se concedió permiso de ubicación.';
       if (status.state !== 'granted') return null;
     }
@@ -106,13 +106,23 @@
     }
   }
 
-  async function refresh(requested = false) {
+  function reset() {
     clearTimeout(weatherTimer);
-    if (active) active.abort();
+    active?.abort();
+    active = null;
+    due = 0;
+    reason = '';
+    el('forecast').replaceChildren();
+    window.wnSky?.();
+    show('', allowed() ? 'El tiempo y las consultas de ubicación están desactivados.' : consentMessage);
+  }
+
+  async function refresh(requested = false) {
+    if (!allowed() || mode === 'off') return reset();
+    clearTimeout(weatherTimer);
+    active?.abort();
     active = null;
     el('forecast').replaceChildren();
-    if(mode==='off') window.wnSky?.();
-    if (mode === 'off') return show('', 'El tiempo y las consultas de ubicación están desactivados.');
     if (navigator.onLine === false) {
       due = 0;
       return show('', 'Sin conexión. El tiempo se actualizará cuando vuelva Internet.');
@@ -122,11 +132,11 @@
     if (requested || !el('degrees').textContent) show('', 'Consultando el tiempo…');
     try {
       const gps = await locate(signal, requested);
-      if (signal.aborted) return;
+      if (signal.aborted || !allowed()) return;
       ip = !gps;
       if (gps) reason = '';
       const point = gps || await byIP(signal);
-      if (signal.aborted) return;
+      if (signal.aborted || !allowed()) return;
       const {lat, lon} = point;
       city = point.city || 'Tu zona';
       const name = gps ? json(geocode + '&latitude=' + lat + '&longitude=' + lon, signal).then(cityOf).catch(() => city) : city;
@@ -138,7 +148,7 @@
         const rows=f.properties.timeseries, m=rows[0].data.instant.details, symbol=rows[0].data.next_1_hours?.summary.symbol_code||'';
         return {met:true,current:{temperature_2m:m.air_temperature,relative_humidity_2m:m.relative_humidity,wind_speed_10m:m.wind_speed*3.6,cloud_cover:m.cloud_area_fraction,is_day:symbol.includes('night')?0:1,weather_code:/thunder/.test(symbol)?95:/snow|sleet/.test(symbol)?71:/rain/.test(symbol)?61:/fog/.test(symbol)?45:/partly/.test(symbol)?2:/cloudy/.test(symbol)?3:/fair/.test(symbol)?1:0},hourly:{time:rows.map(r=>Date.parse(r.time)/1000),temperature_2m:rows.map(r=>r.data.instant.details.air_temperature)}}
       })]);
-      if (signal.aborted) return;
+      if (signal.aborted || !allowed()) return;
       city = place;
       const c = data && data.current;
       if (!c || !Number.isFinite(c.temperature_2m)) throw new Error();
@@ -167,17 +177,42 @@
 
   function schedule() {
     clearTimeout(weatherTimer);
-    if (document.hidden || active || mode === 'off') return;
+    if (!allowed() || document.hidden || active || mode === 'off') return;
     const wait = due - Date.now();
     if (wait <= 0) refresh();
     else weatherTimer = setTimeout(schedule, wait);
   }
 
   function choose(value) {
+    if (!allowed()) {
+      reset();
+      if (value !== 'off') window.WnerPrivacy?.configure('weather');
+      return;
+    }
     mode = value;
     reason = '';
-    try { localStorage.setItem(key, mode); } catch (_) {}
+    window.WnerPrivacy.set(key, mode);
     refresh(mode === 'gps');
+  }
+
+  function syncPrivacy(initial = false) {
+    if (!allowed()) {
+      mode = 'off';
+      reset();
+      if (enabled) {
+        enabled = false;
+        window.WnerPrivacy?.remove(key);
+      }
+      return;
+    }
+    if (!enabled) {
+      enabled = true;
+      const saved = initial ? window.WnerPrivacy.get(key) : null;
+      mode = ['off', 'gps'].includes(saved) ? saved : 'ip';
+      if (!initial) window.WnerPrivacy.set(key, mode);
+      if (mode === 'off') return reset();
+    }
+    schedule();
   }
   el('weather').addEventListener('click', () => {
     if (panel.showModal) panel.showModal();
@@ -192,11 +227,11 @@
   el('noWeather').addEventListener('click', () => choose('off'));
   window.addEventListener('offline', () => refresh());
   window.addEventListener('online', schedule);
-  function resume() { clock(); schedule(); }
+  window.addEventListener('wnerprivacy', () => syncPrivacy());
+  function resume() { clock(); syncPrivacy(); }
   document.addEventListener('visibilitychange', resume);
   window.addEventListener('pageshow', resume);
   clock();
-  if (mode === 'off') refresh();
-  else schedule();
+  syncPrivacy(true);
 })();
 

@@ -17,6 +17,7 @@ class RadioStream {
  }
  clear(){
   clearTimeout(this.timer);clearTimeout(this.watchdog);
+  this.pending=false;this.needsGesture=false;
   this.controller?.abort();this.controller=null;this.q?.close();this.q=null;
   const a=this.audio; this.audio=null;
   if(a){a.pause();a.removeAttribute('src');a.load()}
@@ -42,16 +43,16 @@ class RadioStream {
    this.announce('live');
   };
   a.onpause=()=>{
-   if(!owned()||a.error||a.ended||!a.paused||this.q?.changing)return;
+   if(!owned()||a.error||a.ended||!a.paused||this.q?.changing||this.needsGesture)return;
    this.paused=true;clearTimeout(this.timer);this.announce('paused');
   };
-  a.onerror=()=>{if(owned())this.fail(a)};
+  a.onerror=()=>{if(owned())this.fail(a,true)};
   a.onended=()=>{
    if(!owned())return;
    if(this.clips&&this.q){
     if(this.q.advance())return;
-    if(!this.paused)this.start();
-   }else this.fail(a);
+    if(!this.paused){if(this.pending)this.rejoin();else this.start()}
+   }else this.fail(a,true);
   };
   a.onwaiting=()=>{
    if(!owned()||this.paused||!this.played)return;
@@ -75,47 +76,58 @@ class RadioStream {
  }
  timeout(a,ms){
   clearTimeout(this.timer);
-  this.timer=setTimeout(()=>{if(this.audio===a&&!this.paused)this.fail(a)},ms);
+  this.timer=setTimeout(()=>{if(this.audio===a&&!this.paused)this.fail(a,true)},ms);
  }
  play(a=this.audio){
-  if(!a||this.closed)return;
+  if(!a||this.closed||this.needsGesture)return;
   this.paused=false;
-  a.play()?.catch(e=>{
-   if(this.audio!==a||this.paused||e.name==='AbortError')return;
+  const src=a.src;
+  const rejected=e=>{
+   if(this.audio!==a||a.src!==src||this.paused||e.name==='AbortError')return;
    if(e.name==='NotAllowedError'){
     clearTimeout(this.timer);
-    if(this.clips){
-     this.paused=true;this.announce('paused','Reserva lista. Pulsa Reanudar para escucharla.');
-    }else{this.clear();this.announce('error','Pulsa Reintentar para iniciar la radio.')}
+    // Conserva el mismo elemento y la reserva hasta el siguiente gesto del oyente.
+    this.needsGesture=true;this.paused=true;
+    this.announce('paused',this.clips?'Reserva lista. Pulsa Reanudar para escucharla.':'Pulsa Reanudar para escuchar la radio.');
     return;
    }
-   this.fail(a);
-  });
+   this.fail(a,true);
+  };
+  try{a.play()?.catch(rejected)}catch(e){rejected(e)}
  }
  toggle(){
   if(!this.audio||this.closed)return;
   if(this.paused){
-   if(this.mode==='native'||this.pending&&!this.range().ahead){this.start();return}
+   if(!this.needsGesture&&(this.mode==='native'||this.pending&&!this.range().ahead)){this.start();return}
+   this.needsGesture=false;
    this.announce('loading');this.timeout(this.audio,16000);this.play();
   }else{
    this.paused=true;clearTimeout(this.timer);this.audio.pause();this.announce('paused');
   }
  }
- fail(a){
-  if(this.closed||a!==this.audio||this.pending)return;
+ fail(a,mediaFailure=false){
+  if(this.closed||a!==this.audio)return;
+  const broken=mediaFailure||a.error||a.ended||this.msFailed;
+  if(this.pending&&!broken)return;
   clearTimeout(this.timer);clearTimeout(this.watchdog);
   this.controller?.abort();
-  const remain=this.range().ahead;
-  if(this.played && remain>1 && !a.error&&!a.ended && this.mode!=='native' && this.state!=='buffering'){
+  // Un corte de red no invalida las tramas ya recibidas. El decodificador
+  // puede estar saltando de posición o esperando el primer toque de Reanudar.
+  if(!broken&&this.q&&this.range().ahead>1){
    this.pending=true;
+   if(!this.paused&&(!this.played||this.state==='buffering'))this.timeout(a,16000);
    const check=()=>{
-    if(a!==this.audio||this.closed)return;
-    if(this.paused||this.range().ahead>0.5&&!a.ended&&this.state!=='buffering'){
+    if(a!==this.audio||this.closed||!this.pending)return;
+    if(a.error||this.msFailed){this.fail(a,true);return}
+    if(this.paused||this.range().ahead>0.5){
      this.watchdog=setTimeout(check,450);return
     }
     this.pending=false;this.rejoin();
    };
    check();return;
+  }
+  if(this.paused){
+   this.clear();this.announce('error','Pulsa Reintentar para recuperar la señal.');return;
   }
   if(this.mode==='dvr'&&!this.played){
    if(!this.clips&&this.msFailed&&RadioStream.canUseClips()){
@@ -335,11 +347,11 @@ class WnerClips extends WnerFrames {
     try{
      if(at>this.offset)a.currentTime=at-this.offset;
      this.target=null;this.changing=false;
-    }catch{owner.fail(a)}
+    }catch{owner.fail(a,true)}
    };
    a.preload='auto';a.src=src;
    if(previous)URL.revokeObjectURL(previous);
    if(!owner.paused){owner.timeout(a,16000);owner.play(a)}
-  }catch{owner.fail(a)}
+  }catch{owner.fail(a,true)}
  }
 }
