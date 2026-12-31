@@ -29,6 +29,9 @@ class RadioStream {
  start(reserve=false,native=false,message='',clips=false){
   if(this.closed)return;
   this.clear();
+  if(this.station.dynamic&&!this.station.url){
+   this.announce('error','Este canal aún no ha recuperado la señal.');return;
+  }
   const mse=!native&&!clips&&RadioStream.supported();
   this.clips=!!(reserve&&!mse&&!native&&RadioStream.canUseClips());
   this.mode=this.clips?'dvr':!mse?'native':reserve?'dvr':'direct';
@@ -195,6 +198,7 @@ class RadioStream {
   const station=n===1?'romance106':n===2?'neonradio':n===18?'caridad':null;
   if(reserve&&!station)throw Error('Canal sin reserva');
   const url=reserve?WNER_API+'reserva?channel='+n:this.station.url;
+  if(!url)throw Error('Canal sin señal');
   if(existing){
    const stop=setTimeout(()=>controller.abort(),8500);
    signal.addEventListener('abort',()=>clearTimeout(stop),{once:true});

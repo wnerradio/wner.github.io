@@ -48,8 +48,8 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 .onAir{display:flex;align-items:center;gap:12px;max-width:min(100%,520px)}
 #detailBtn{margin:0;min-width:0;line-height:1.32}
 .onAir.has-song{margin-top:16px;min-height:40px}
-#rate,#topBtn{font-size:14px;font-weight:700;white-space:nowrap;border-radius:40px;padding:8px 13px;background:#ffffff0d;border:1px solid #ffffff29}
-#rate:hover{background:#ffffff28}
+#topBtn{font-size:14px;font-weight:700;white-space:nowrap;border-radius:40px;padding:8px 13px;background:#ffffff0d;border:1px solid #ffffff29}
+#turntable,#sleeve,#sleeve img{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .actions{margin-top:clamp(16px,2.4vh,24px)}
 #transport{max-width:466px;margin:12px 0 0 -7px}
 .seekline,.timeinfo,#bufferInfo,#prevSong,#topBtn{display:flex;align-items:center}
@@ -242,7 +242,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 .locationChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
 .onAir.has-song #detailBtn{flex:0 1 auto}
 #cards .stationText b{overflow-wrap:anywhere}
-#rate,#signal,#bufferInfo,#topBtn,#requests,#goLive{min-height:40px}
+#signal,#bufferInfo,#topBtn,#requests,#goLive{min-height:40px}
 #seek,#gain{-webkit-appearance:none;touch-action:pan-y}
 #seek{flex:1 1 0}
 #transport{min-width:0}
@@ -258,7 +258,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
 @media(any-pointer:coarse),(max-width:925px){
  #player .circle,#player #muteBtn,#prevSong,.seekline button,#voteBox button,.dismiss{min-width:44px;min-height:44px}
  #voteBox #dismissVote{width:44px}
- #gain,#seek,#player #signal,#rate,#topBtn,#requests,#bufferInfo,#detailBtn,#weather,.dial-controls button,#backToList{min-height:44px}
+ #gain,#seek,#player #signal,#topBtn,#requests,#bufferInfo,#detailBtn,#weather,.dial-controls button,#backToList{min-height:44px}
  #seek::-webkit-slider-thumb{height:18px;width:18px;margin-top:-6.5px}
  #seek::-moz-range-thumb{height:18px;width:18px}
  .links>*{min-height:44px}
@@ -359,7 +359,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
    los controles principales en su sitio al entrar y salir el aviso. */
 @media(max-width:750px) and (orientation:portrait),(max-width:567px){
  #player .showcase{--disc:min(68vw,32vh,340px);--ballot-space:0px;margin-bottom:8px}
- #player .showcase.with-ballot{--ballot-space:73px}
+ #player .showcase.with-ballot{--ballot-space:56px}
  body #player .showcase #turntable{width:max(145px,calc(var(--disc) - 1.37 * var(--ballot-space)))}
  #voteBox,#voteResult{min-height:65px;margin-top:8px}
  #voteBox strong{font-size:14px}
@@ -370,7 +370,7 @@ main.wrap,.hero,#emisoras,.rack,.stations,.station,.showcase{min-width:0}
  #player.hero{grid-template-columns:100%;justify-content:center;text-align:center;align-content:center;gap:14px;padding-block:22px}
  #player .showcase{order:-1;justify-items:center;justify-content:center;display:flex;flex-direction:column}
  #player .showcase #turntable{width:min(54vw,37vh);margin:0 auto}
- #player .showcase.with-ballot #turntable{width:calc(min(54vw,37vh) - 106px)}
+ #player .showcase.with-ballot #turntable{width:calc(min(54vw,37vh) - 77px)}
  #player #transport,#player .onAir{margin-inline:auto}
  #player .kicker,#player .contact,#player .onAir,#player .actions{justify-content:center}
  #player #headline{margin:6px auto}
@@ -516,3 +516,27 @@ body[data-affiliation=partner] #genre{font-weight:600;color:#b4dfff;font-size:cl
 .cuba-window.manual .cuba-items a:after{display:none}
 @media(max-width:860px){.cuba-window.manual .cuba-items time{display:none}}
 @media(max-width:640px){.cuba-window.manual .cuba-items small,.cuba-window.manual .cuba-items strong{display:none}}
+
+
+/* Una sola fila, incluso en teléfonos pequeños. Los círculos son más
+   ligeros que la superficie táctil de 44 px que los contiene. */
+#player .showcase #voteBox{
+ width:min(100%,356px);max-width:100%;margin:6px auto 0;min-height:50px;
+ padding:2px 4px 2px 13px;gap:3px;flex-wrap:nowrap;text-align:left;
+ border-radius:17px;background:#111729f5;border:1px solid #ffffff26;
+ box-shadow:0 4px 14px #0003
+}
+#player #voteBox>div{flex:1 1 0;min-width:0}
+#player #voteBox strong{font-size:14px;line-height:1.2}
+#player #voteBox #voteTitle{display:block;font-size:13px;line-height:1.35;color:#ced5eb}
+#player #voteBox button{flex:0 0 44px;min-width:44px;width:44px;height:44px;padding:0}
+#player #voteBox #love{background:radial-gradient(circle,#41d1ad29 56%,transparent 59%)}
+#player #voteBox #dislike{background:radial-gradient(circle,#ff587328 56%,transparent 59%)}
+#player #voteBox button svg{width:21px;height:21px}
+#player #voteBox #dismissVote svg{width:17px;height:17px}
+#player #voteBox i{height:2px}
+#player .showcase #voteResult{width:min(100%,356px);min-height:44px;padding:7px 12px;font-size:14px;margin-top:6px}
+@media(max-height:460px) and (orientation:landscape){
+ #player .showcase #voteBox{margin-top:2px;gap:0;padding-inline:5px 0}
+ #player #voteBox strong{font-size:13px}
+}

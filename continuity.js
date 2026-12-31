@@ -8,7 +8,7 @@ class WnerContinuity {
  reset(){
   this.request?.abort();this.request=null;
   this.sid=null;this.sequence=0;this.next=0;this.earliest=0;this.lastRisk=0;this.plan=null;
-  this.audio=null;this.local=0;this.monitor=new WnerReception();
+  this.audio=null;this.local=0;this.monitor=new WnerReception();this.forecast=null;this.predicted=false;
   this.mobile=false;this.confirmed=false;this.network='';this.previous=null;
   this.failed=false;this.usable=false;this.priority=false;
  }
@@ -42,6 +42,9 @@ class WnerContinuity {
   const channel=engine.station.number;
   this.local=this.monitor.sample({now,at:r.at,right:r.right,ahead:r.ahead,dvr,
    lastFrameAge:age,waiting:state==='buffering',pending:engine.pending,online});
+  if(limited||!online||engine.pending||!enabled)this.forecast=null;
+  else if(!this.forecast)this.forecast=new WnerBufferForecast();
+  this.predicted=!!this.forecast?.sample(now,r.at,r.ahead,age,state==='buffering',dvr);
   this.usable=!!(enabled&&!limited&&window.crypto?.getRandomValues&&window.AbortController&&[1,2].includes(channel));
   if(!this.usable||!online||engine.pending||this.plan&&now>=this.plan.until)this.plan=null;
   if((!online||engine.pending)&&this.request){this.request.abort();this.request=null}
@@ -49,7 +52,7 @@ class WnerContinuity {
   const margin=p?.maintenance?Math.min(p.available,dvr?1800:240,p.maintenance.duration+30):0;
   this.goal=p?Math.max(margin,p.target):0;
   const recovering=this.refill.sample(now,r.at,r.right,!!(engine.pending||this.local===2||state==='buffering'));
-  this.priority=!!(recovering||this.local||engine.pending||state==='buffering'||
+  this.priority=!!(recovering||this.predicted||this.local||engine.pending||state==='buffering'||
    (p&&(p.level===2||((p.level||margin)&&r.ahead<this.goal))));
   const recent=age>=0&&age<8500;
   this.mobile=(network==='cellular'||this.confirmed)&&recent;

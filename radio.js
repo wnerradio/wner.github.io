@@ -85,7 +85,7 @@ $('all').onclick=$('stationsLink').onclick=e=>{e.preventDefault();show($('dial')
 function indicators(){
  for(const s of Object.values(stations)){
   const chosen=s===current(),active=chosen&&state==='live',loading=chosen&&['loading','buffering','retry'].includes(state);
-  const caption=!s.url?'Sin señal':loading?'Conectando':active?'En escucha':s.online===true?'En directo':s.online===false?'Sin señal':s.external?'Católica':s.number===1?'Baladas':'Variada';
+  const caption=loading?'Conectando':active?'En escucha':!s.url?'Sin señal':s.online===true?'En directo':s.online===false?'Sin señal':s.external?'Católica':s.number===1?'Baladas':'Variada';
   s.caption.textContent='C'+String(s.number).padStart(2,'0')+' · '+(s.partner?'Colaboradora':caption);
   s.sub.textContent='Canal '+s.number+' · '+caption;
   if(s.partner){s.play.title=stationTitle(s)+' · '+caption;s.tile.setAttribute('aria-label',stationTitle(s)+' · '+caption)}
@@ -94,15 +94,24 @@ function indicators(){
   s.play.setAttribute('aria-current',String(chosen));s.play.setAttribute('aria-pressed',String(!!(active||loading)));
   const verb=active?'Pausar':loading?'Cancelar':s.url?'Escuchar':'Ver';
   s.play.setAttribute('aria-label',verb+' canal '+s.number+', '+s.full+(s.partner?', '+partnerLabel:'')+(!s.url?', sin señal':''));
-  icon(s.play,!s.url?'muted-signal':active?'pause':loading?'close':'play');
+  icon(s.play,active?'pause':loading?'close':!s.url?'muted-signal':'play');
  }
 }
+let mediaKey='';
 function syncMetadata(){
  if(!navigator.mediaSession)return;
  const s=current(),t=s.song;
  try{
   navigator.mediaSession.playbackState=state==='live'?'playing':state==='paused'?'paused':'none';
-  navigator.mediaSession.metadata=new MediaMetadata({title:t?.title||s.full,artist:t?.artist||s.full,album:s.art?.album||(s.partner?partnerLabel:'WNER Radio'),artwork:[{src:new URL(imageFor(s),location.href).href}]})
+  const hd=new URL(s.cover,location.href).href;
+  const artwork=[{src:hd,sizes:'1280x1280',type:'image/webp'}];
+  // El álbum audible va primero. La portada HD de la emisora es la reserva.
+  if(s.art?.src)artwork.unshift({src:new URL(s.art.src,location.href).href});
+  const data={title:t?.title||s.full,artist:t?.artist||s.full,
+    album:[s.art?.album,t?s.full:s.partner?partnerLabel:'WNER Radio'].filter(Boolean).join(' · '),artwork};
+  const key=JSON.stringify(data);
+  if(mediaKey===key&&navigator.mediaSession.metadata)return;
+  navigator.mediaSession.metadata=new MediaMetadata(data);mediaKey=key;
  }catch{}
 }
 document.documentElement.style.setProperty('--wn-fade',WNER.fadeMs+'ms');
@@ -180,10 +189,10 @@ async function changeVote(k,dir){
  closeVote();
  let token;
  try{token=ballotId(k,!!dir)}catch{notice('No se pudo identificar tu voto en este navegador.');return}
- voting.add(k);$('rate').disabled=true;
+ voting.add(k);
  notice(dir?'Enviando tu voto…':'Retirando tu voto…');
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),17500);
- let result='No se pudo confirmar. Pulsa Valorar para reintentar.';
+ let result='No se pudo confirmar. Mantén pulsada la canción para reintentar.';
  try{
   const response=await fetch(WNER_API+'vote',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
    signal:ac.signal,referrerPolicy:'origin',headers:{'Content-Type':'text/plain;charset=UTF-8'},
@@ -205,10 +214,8 @@ let deferredVote=false;
 function offerVote(manual=false){
  const s=current(),k=voteKey(s),el=$('voteBox'),valid=k&&state==='live'&&!document.hidden;
  deferredVote=false;
- $('rate').hidden=!valid;$('rate').disabled=voting.has(k);
  if(!valid){closeVote();return}
  const vote=voteFor(k);
- $('rate').textContent=vote? (vote==='up'?'Me gusta':'No me gusta'):'Valorar';
  if(voting.has(k)||!manual&&(asked===k||vote))return;
  if(document.querySelector('dialog[open]'))return;
  // El cambio de posición puede adelantar el título al inicio real del nuevo audio.
@@ -224,9 +231,9 @@ function offerVote(manual=false){
  $('love').onclick=()=>save('up');$('dislike').onclick=()=>save('down');
  expiry=setTimeout(closeVote,WNER.voteMs);
 }
-$('dismissVote').onclick=closeVote;$('rate').onclick=()=>offerVote(true);
+$('dismissVote').onclick=closeVote;
 let held,press=false;
-$('detailBtn').onpointerdown=()=>{press=false;held=setTimeout(()=>{if(!$('rate').hidden){press=true;offerVote(true)}},550)};
+$('detailBtn').onpointerdown=()=>{press=false;held=setTimeout(()=>{if(state==='live'&&voteKey(current())){press=true;offerVote(true)}},550)};
 for(const name of ['pointerup','pointercancel','pointerleave'])$('detailBtn').addEventListener(name,()=>clearTimeout(held));
 $('detailBtn').onclick=()=>{if(!press)details(selected);press=false};
 document.querySelectorAll('dialog').forEach(x=>x.addEventListener('close',()=>offerVote()));
@@ -341,7 +348,7 @@ window.addEventListener('wnerprivacy',()=>{
 });
 async function refresh(s,urgent=false){
  if(continuity.priority&&s!==current())return;
- if(!s.url||s.busy||navigator.onLine===false||document.hidden&&(!engine||s!==current()))return;
+ if(s.dynamic||!s.url||s.busy||navigator.onLine===false||document.hidden&&(!engine||s!==current()))return;
  if(Date.now()-(s.checked||0)<(urgent?5500:s===current()?12500:40000))return;
  s.checked=Date.now();s.busy=true;
  try{
@@ -369,24 +376,24 @@ async function refresh(s,urgent=false){
 function poll(urgent=false){for(const s of Object.values(stations))refresh(s,urgent)}
 function setState(next,message=''){
  state=next;audio=engine?.audio||null;syncVolume();if(next==='loading')scrub=false;
- const s=current(),loading=['loading','retry','buffering'].includes(state),live=state==='live';
- const label=!s.url?'Ver canales':live?'Pausar':loading?'Cancelar':state==='paused'?'Reanudar':state==='error'?'Reintentar':'Escuchar';
+ const s=current(),tuned=!!s.url||!!engine&&s.dynamic&&next!=='error',loading=['loading','retry','buffering'].includes(state),live=state==='live';
+ const label=!tuned?'Ver canales':live?'Pausar':loading?'Cancelar':state==='paused'?'Reanudar':state==='error'?'Reintentar':'Escuchar';
  document.body.classList.toggle('playing',live);document.body.classList.toggle('connecting',loading);
- document.body.classList.toggle('silent',!s.url);document.body.dataset.radio=s.key;document.body.dataset.affiliation=WNER.affiliation(s.number);document.body.dataset.state=state;
+ document.body.classList.toggle('silent',!tuned);document.body.dataset.radio=s.key;document.body.dataset.affiliation=WNER.affiliation(s.number);document.body.dataset.state=state;
  document.documentElement.style.setProperty('--accent',s.ink);
  const base=s.suffix?s.full.slice(0,-s.suffix.length):s.full;
  $('headline').replaceChildren(base,node('span','',s.suffix));$('headline').classList.toggle('long-name',s.full.length>12);
  $('genre').textContent=s.partner?partnerLabel:s.url?s.genre:[s.genre,'Pendiente de emisión'].filter(x=>x&&!s.full.endsWith(' · '+x)).join(' · ');
  $('locationName').textContent='Cuba · Canal '+s.number;
  $('listen').querySelector('span').textContent=label;$('listen').setAttribute('aria-label',label+' · '+s.full);
- icon($('listen'),!s.url?'tuner':live?'pause':loading?'close':'play');
+ icon($('listen'),!tuned?'tuner':live?'pause':loading?'close':'play');
  $('feedback').hidden=!message;$('feedbackText').textContent=message;
  $('alternate').hidden=next!=='error';if(s.url)$('alternate').href=s.url;
- $('transport').hidden=!s.url;$('signal').hidden=!s.url;
+ $('transport').hidden=!tuned;$('signal').hidden=!tuned;
  if(rankingStation&&rankingStation!==s&&$('ranking').hasAttribute('open'))hide($('ranking'));
  $('topBtn').setAttribute('aria-label','Top 10 y últimas canciones de '+s.full);
  const contact=$('requests'), phone=s.whatsapp||'', digits=phone.replace(/ /g,'').slice(1);
- contact.hidden=!s.url||!/^\+[1-9][0-9 ]+$/.test(phone)||!/^\d{8,15}$/.test(digits);
+ contact.hidden=!tuned||!/^\+[1-9][0-9 ]+$/.test(phone)||!/^\d{8,15}$/.test(digits);
  contact.querySelector('b').textContent=contact.hidden?'':phone;
  if(contact.hidden){
   contact.removeAttribute('href');contact.removeAttribute('aria-label');contact.removeAttribute('title');
@@ -415,9 +422,48 @@ function choose(k){
  }
  start(k);
 }
-const playable=keys.filter(k=>stations[k].url);
-function cycle(step){const dial=engine&&playable.length?playable:keys;const key=dial[(dial.indexOf(selected)+dial.length+step)%dial.length];if(engine)start(key);else{selected=key;setState('idle');reveal();try{history.replaceState(history.state,'','#'+key)}catch{}}}
-$('listen').onclick=()=>current().url?choose(selected):$('all').click();
+const dial=new WnerDial(stations);
+let reading=false;
+const announced=new Set();
+function renderDial(before){
+ indicators();
+ if(before!==current().url&&(!engine||state==='error'))setState(engine?'error':'idle');
+}
+function expireDial(){
+ const before=current().url;
+ if(dial.expire())renderDial(before);
+}
+async function scanDial(){
+ expireDial();
+ if(reading||document.hidden||navigator.onLine===false)return;
+ reading=true;
+ try{
+  const snapshot=await api('dial',8000),before=current().url;
+  const added=dial.apply(snapshot);
+  if(!added)return;
+  renderDial(before);
+  const first=added.find(s=>!announced.has(s.number));
+  for(const s of Object.values(stations))if(s.dynamic&&s.url)announced.add(s.number);
+  if(first&&!document.querySelector('dialog[open]')){
+   const text='Canal '+first.number+' · '+first.full+' ya está en vivo';
+   if(!ballot)notice(text);
+   else setTimeout(()=>{if(first.url&&!document.hidden&&!ballot&&$('voteResult').hidden)notice(text)},WNER.voteMs+300);
+  }
+ }catch{}finally{reading=false}
+}
+function cycle(step){
+ expireDial();
+ const key=dial.next(selected,step);
+ if(key===selected)return false;
+ if(engine&&!['paused','error'].includes(state))start(key);
+ else{
+  engine?.stop();engine=null;closeVote();asked='';$('voteResult').hidden=true;ballotLayout();
+  selected=key;setState('idle');reveal();
+  try{history.replaceState(history.state,'','#'+key)}catch{}
+ }
+ return true;
+}
+$('listen').onclick=()=>current().url||engine&&state!=='error'?choose(selected):$('all').click();
 // The presentation is independent of the audio session. Reconnects never reopen it.
 let wide=false, lastPress=null, swipe=null, suppressClickUntil=0;
 const root=document.documentElement;
@@ -464,17 +510,54 @@ window.addEventListener('keydown',e=>{
  }
 });
 const platter=$('turntable');
-platter.addEventListener('pointerdown',e=>{
- if(e.isPrimary && e.button===0)swipe={x:e.clientX,y:e.clientY,id:e.pointerId};
-});
-platter.addEventListener('pointercancel',()=>{swipe=null});
-window.addEventListener('pointerup',e=>{
- if(!swipe||swipe.id!==e.pointerId)return;
- const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y; swipe=null;
- if(Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.6){
-  suppressClickUntil=performance.now()+360; cycle(dx<0?1:-1);
+const cover=$('sleeve');
+const gentle=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+let movement;
+function finishDrag(){
+ if(swipe?.moved)suppressClickUntil=performance.now()+400;
+ swipe=null;platter.style.removeProperty('transform');
+}
+window.addEventListener('pointerdown',e=>{if(swipe&&e.pointerId!==swipe.id)finishDrag()},true);
+cover.addEventListener('pointerdown',e=>{
+ if(e.isPrimary&&e.button===0){
+  movement?.cancel();suppressClickUntil=0;
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
+  try{cover.setPointerCapture(e.pointerId)}catch{}
  }
 });
+cover.addEventListener('dragstart',e=>e.preventDefault());
+window.addEventListener('pointermove',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ if(Math.hypot(dx,dy)<11)return;
+ swipe.moved=true;
+ if(!swipe.axis)swipe.axis=Math.abs(dx)>Math.abs(dy)*1.4?'x':'y';
+ if(swipe.axis!=='x')return;
+ if(!gentle())platter.style.transform='translateX('+Math.max(-24,Math.min(24,dx*.22))+'px)';
+ if(!swipe.warm&&Math.abs(dx)>28&&state==='live'&&!continuity.priority&&!navigator.connection?.saveData){
+  swipe.warm=true;
+  const target=dial.next(selected,dx>0?1:-1);
+  if(target!==selected){
+   const link=document.createElement('link');
+   link.rel='preconnect';link.crossOrigin='anonymous';link.href=new URL(stations[target].url).origin;
+   document.head.append(link);setTimeout(()=>link.remove(),4500);
+  }
+ }
+},true);
+for(const event of ['pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
+ if(swipe?.id===e.pointerId)finishDrag();
+},true);
+window.addEventListener('blur',finishDrag);
+window.addEventListener('pointerup',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dir=dx>0?1:-1;
+ const valid=swipe.key===selected&&swipe.axis!=='y'&&Math.abs(dx)>=swipe.min&&Math.abs(dx)>Math.abs(dy)*1.6;
+ swipe.moved=swipe.moved||Math.hypot(dx,dy)>=11;finishDrag();
+ if(valid&&cycle(dir)){
+  if(!gentle()&&platter.animate)movement=platter.animate([{transform:'translateX('+(-20*dir)+'px)',opacity:.78},{transform:'translateX(0)',opacity:1}],{duration:205,easing:'ease-out'});
+  if(e.pointerType==='touch')try{navigator.vibrate?.(12)}catch{}
+ }
+},true);
 platter.addEventListener('click',e=>{
  if(e.detail&&performance.now()<suppressClickUntil){e.stopImmediatePropagation();e.preventDefault()}
 },true);
@@ -546,8 +629,8 @@ navigator.connection?.addEventListener?.('change',()=>{
 });
 function progress(){
  const s=current(),r=engine?.range(),seek=$('seek');
- const assistance=!s.external&&WnerPrivacy.allows('assistance');
- const bookable=canBook&&(!s.external||s.dvrReady&&Date.now()-s.dvrChecked<45000);
+ const assistance=!s.external&&!s.dynamic&&WnerPrivacy.allows('assistance');
+ const bookable=canBook&&!s.dynamic&&(!s.external||s.dvrReady&&Date.now()-s.dvrChecked<45000);
  continuity.update(engine,state,r,assistance);
  const native=engine?engine.mode==='native':!useMSE;
  const manual=native||!!engine?.clips;
@@ -573,7 +656,7 @@ function progress(){
  $('length').textContent='TimeShift · '+(!native&&r?.length?time(Math.min(WNER.limit,r.length)):bookable?(engine?.startup===1800?'30 min':'Hasta 1 h'):s.external?'Solo directo':'Directo');
  if(!scrub)$('delay').textContent=engine?.pending?(online?'Reserva · ':'Sin red · ')+time(r.ahead)+' restantes':r?.long?'Llenando reserva…':delay>9?'−'+time(delay)+' del directo':state==='paused'?'En pausa':'';
  if($('reserve').hasAttribute('open')){
-  document.querySelector('.assistBox').hidden=!!s.external;
+  document.querySelector('.assistBox').hidden=!!s.external||s.dynamic;
   assistView(r,assistance);
   $('reserveTitle').textContent=stationTitle(s);
   $('reception').textContent=[reception,rate].filter(Boolean).join(' · ');
@@ -603,12 +686,14 @@ window.addEventListener('offline',()=>{for(const s of Object.values(stations)){s
 window.addEventListener('pagehide',stop);
 window.addEventListener('resize',()=>requestAnimationFrame(reveal));
 if(navigator.mediaSession){
- const skip=dir=>start(playable[(playable.indexOf(selected)+playable.length+dir)%playable.length]);
+ const skip=cycle;
  for(const [action,handler] of Object.entries({play:()=>{if(state==='paused')engine.toggle();else if(!audio&&current().url)start(selected)},pause:()=>{if(state==='live')engine.toggle()},stop,previoustrack:()=>skip(-1),nexttrack:()=>skip(1),seekbackward:()=>$('rewind').click(),seekforward:()=>$('forward').click()})){
   try{navigator.mediaSession.setActionHandler(action,handler)}catch{}
  }
 }
 function tick(){if(!document.hidden||engine){progress();syncSong();if(deferredVote)offerVote()}}
+scanDial();setInterval(scanDial,60000);window.addEventListener('online',scanDial);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)finishDrag();else scanDial()});
 syncVolume();setState('idle');reveal();poll();setInterval(()=>poll(),5000);setInterval(tick,600);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){poll(true);tick();offerVote()}else closeVote()});
 })();

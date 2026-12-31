@@ -111,3 +111,59 @@ class WnerRecovery {
   return prioritize;
  }
 }
+
+// Red local 3-4-1. Cada ejemplo solo se etiqueta después de observar si
+// los próximos segundos agotaron la reserva. No recibe la identidad del canal,
+// GPS, títulos, identificadores ni datos de otros oyentes.
+class WnerBufferForecast {
+ constructor(){
+  this.w=[[.60,.45,.21,0],[.28,.6,.66,-.2],[.70,.20,.55,.09],[-.44,-.7,.31,.06]];
+  this.out=[.24,.2,.31,-.23,-1.3];
+  this.pending=[];this.used=0;this.events=0;this.broken=false;this.score=0;
+ }
+ run(x,label){
+  const h=this.w.map(w=>Math.tanh(w[0]*x[0]+w[1]*x[1]+w[2]*x[2]+w[3]));
+  const score=1/(1+Math.exp(-h.reduce((sum,v,i)=>sum+v*this.out[i],this.out[4])));
+  if(label===undefined)return score;
+  const clip=v=>Math.max(-2.5,Math.min(2.5,v));
+  const error=label-score;
+  h.forEach((v,i)=>{
+   const step=.08*error*this.out[i]*(1-v*v);
+   for(let j=0;j<4;j++)this.w[i][j]=clip(this.w[i][j]+step*(j===3?1:x[j]));
+   this.out[i]=clip(this.out[i]+.16*error*v);
+  });
+  this.out[4]=clip(this.out[4]+.16*error);
+  this.used++;
+ }
+ sample(now,at,ahead,age,waiting,dvr){
+  if(![now,at,ahead,age].every(Number.isFinite)||Math.min(now,at,ahead,age)<0){
+   this.pending=[];this.last=null;return false;
+  }
+  const last=this.last,dt=last?(now-last.now)/1000:0;
+  if(last&&(dt<0||dt>3||at<last.at-.1||at-last.at>dt+.4||at+ahead<last.at+last.ahead-.15||last.dvr!==dvr)){
+   this.pending=[];this.last=null;this.broken=false;this.score=0;return false;
+  }
+  const exhausted=waiting&&ahead<.6;
+  if(exhausted&&!this.broken){
+   this.events++;this.broken=true;
+   // Una interrupción larga solo cuenta una vez.
+   for(const p of this.pending)if(now-p.t<=4200)this.run(p.x,1);
+   this.pending=[];this.last=null;
+  }
+  if(exhausted)return false;
+  if(ahead>2)this.broken=false;
+  if(last&&dt<.9)return this.alert&&ahead<12&&!this.broken;
+  this.last={now,at,ahead,dvr};this.alert=false;
+  if(!last||this.broken)return false;
+  while(this.pending.length&&now-this.pending[0].t>=4000)this.run(this.pending.shift().x,0);
+  const drain=Math.min(1,Math.max(-1,(last.ahead-ahead)/dt));
+  const x=[Math.max(-1,1-ahead/8),drain,Math.min(1,age/(dvr?7400:3400))];
+  this.score=this.run(x);
+  this.pending.push({x,t:now});
+  // No tocar la reproducción. Solo se aplazan tareas accesorias ante riesgo
+  // repetido, con reserva escasa y señales actuales de pérdida de suministro.
+  this.alert=this.used>=12&&this.events>=2&&this.score>=.56&&ahead<12&&drain>.35&&
+    age>=(dvr?6400:1000);
+  return this.alert;
+ }
+}

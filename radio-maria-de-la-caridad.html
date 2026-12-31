@@ -28,12 +28,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=8">
-<link rel="stylesheet" href="./sky.css?v=8">
-<link rel="stylesheet" href="./radio.css?v=8">
-<link rel="stylesheet" href="./palette.css?v=8">
-<link rel="stylesheet" href="./sleeve.css?v=8">
-<link rel="stylesheet" href="./privacy.css?v=8">
+<link rel="stylesheet" href="./base.css?v=9">
+<link rel="stylesheet" href="./sky.css?v=9">
+<link rel="stylesheet" href="./radio.css?v=9">
+<link rel="stylesheet" href="./palette.css?v=9">
+<link rel="stylesheet" href="./sleeve.css?v=9">
+<link rel="stylesheet" href="./privacy.css?v=9">
 </head>
 <body data-landing="caridad" data-radio="caridad" data-affiliation="partner">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -119,7 +119,7 @@
 <h1 id="headline" class="long-name" aria-live="polite">Radio María<span> de la Caridad</span></h1>
 <p id="genre">Emisora colaboradora de WNER</p>
 
-<div class="onAir"><button id="detailBtn" hidden type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#music"/></svg><span><b id="track"></b><span id="artist"></span></span></button><button type="button" id="rate" hidden>Valorar</button></div>
+<div class="onAir"><button id="detailBtn" hidden type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#music"/></svg><span><b id="track"></b><span id="artist"></span></span></button></div>
 <div class="actions">
 <button type="button" class="listen" id="listen"><svg><use href="#play"/></svg><span>Escuchar</span></button>
 <div class="levels"><button id="muteBtn" type="button" aria-label="Silenciar"><svg><use href="#volume"/></svg></button><input id="gain" aria-label="Volumen" type="range" min="0" max="100" step="1" value="80"></div>
@@ -142,12 +142,12 @@
 </div>
 <div class="showcase">
 <div class="artwork" id="turntable">
-<button class="sleeve" id="sleeve" type="button" aria-label="Ampliar portada y ver detalles" aria-haspopup="dialog">
+<button class="sleeve" id="sleeve" type="button" aria-label="Ampliar portada y ver detalles. Desliza a la izquierda para el canal anterior o a la derecha para el siguiente" aria-keyshortcuts="ArrowLeft ArrowRight" aria-haspopup="dialog">
 <img id="mainArt" src="https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_18.webp" draggable="false" alt="Radio María de la Caridad" width="1280" height="1280" fetchpriority="high" referrerpolicy="no-referrer"><img id="cornerBadge" alt="" hidden><span class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg></span></button>
 </div>
 
 <section id="voteBox" hidden aria-label="Votación de la canción" aria-live="polite">
-<div><strong>¿Te gusta esta canción?</strong><span id="voteTitle"></span></div>
+<div><strong>¿Te gusta?</strong><span id="voteTitle"></span></div>
 <button type="button" id="love" title="Me gusta" aria-label="Me gusta"><svg aria-hidden="true"><use href="#thumbup"/></svg></button><button type="button" id="dislike" title="No me gusta" aria-label="No me gusta"><svg aria-hidden="true"><use href="#thumbdown"/></svg></button><button type="button" id="dismissVote" title="Cerrar votación" aria-label="Cerrar votación"><svg aria-hidden="true"><use href="#close"/></svg></button><i></i></section>
 <div id="voteResult" role="status" hidden></div></div>
 </section>
@@ -222,20 +222,21 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=8"></script>
-<script src="./privacy.js?v=8"></script>
-<script src="./sky.js?v=8"></script>
-<script src="./weather.js?v=8"></script>
-<script src="./movement.js?v=8"></script>
-<script src="./news.js?v=8"></script>
-<script src="./catalog.js?v=8"></script>
-<script src="./icy.js?v=8"></script>
-<script src="./stream.js?v=8"></script>
-<script src="./reception.js?v=8"></script>
-<script src="./continuity.js?v=8"></script>
-<script src="./palette.js?v=8"></script>
-<script src="./sleeve.js?v=8"></script>
-<script src="./visual.js?v=8"></script>
-<script src="./radio.js?v=8"></script>
-<script src="./updates.js?v=8"></script>
+<script src="./channels.js?v=9"></script>
+<script src="./privacy.js?v=9"></script>
+<script src="./sky.js?v=9"></script>
+<script src="./weather.js?v=9"></script>
+<script src="./movement.js?v=9"></script>
+<script src="./news.js?v=9"></script>
+<script src="./catalog.js?v=9"></script>
+<script src="./icy.js?v=9"></script>
+<script src="./stream.js?v=9"></script>
+<script src="./reception.js?v=9"></script>
+<script src="./continuity.js?v=9"></script>
+<script src="./palette.js?v=9"></script>
+<script src="./sleeve.js?v=9"></script>
+<script src="./visual.js?v=9"></script>
+<script src="./dial.js?v=9"></script>
+<script src="./radio.js?v=9"></script>
+<script src="./updates.js?v=9"></script>
 </body></html>
