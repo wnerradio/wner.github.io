@@ -3,6 +3,7 @@
 const endpoint='https://romance106-android.drenpermar.chatgpt.site/noticias-cuba.json';
 // Cada fuente aporta solo titulares, fechas y enlaces. El navegador recibe la selección de los cinco medios.
 const limiteNoticias=10;
+const vigencia=6*3600000, margenUrgente=3600000;
 const mediosCuba = {
   'americateve.com': 'América TeVé',
   'periodicocubano.com': 'Periódico Cubano',
@@ -39,13 +40,13 @@ function elegirCuba(rows,now=Date.now()) {
       url.search=''; url.hash='';
       let title=textoTitular(row.title?.rendered || row.title);
       const published=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
-      if(!Number.isFinite(published) || published>now || now-published>7*86400000 || !title || title.length>300 || seen.has(url.href))continue;
+      if(!Number.isFinite(published) || published>now || now-published>=vigencia || !title || title.length>300 || seen.has(url.href))continue;
       const norm=title.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
       const island=/\b(cuba|la habana|santa clara|bayamo|sagua la grande|cienaga de zapata|habaner[oa]s?|holguin|matanzas|camaguey|guantanamo|cienfuegos|pinar del rio|villa clara|ciego de avila|santiago de cuba|las tunas|sancti spiritus|mayabeque|isla de la juventud|diaz canel|etecsa|granma|artemisa|cubaxcuba|minfar|regimen castrista|banco central de cuba|cubana de aviacion)\b/.test(norm);
       if(!island && !/\b(cuban[oa]s?|cubanoamerican[oa]s?|habaner[oa]s?)\b/.test(norm))continue;
       if(/\b(patrocinad[oa]|publirreportaje|horoscopo|publicidad)\b/.test(norm))continue;
       seen.add(url.href);
-      const urgent=(row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(norm)) && now-published<6*3600000;
+      const urgent=(row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(norm)) && now-published<margenUrgente;
       if(!urgent)title=title.replace(/^(?:[¡!]*)?(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,'');
       if(!title)continue;
       const topics=[
@@ -143,11 +144,11 @@ function fichaAgencia(row,now){
     const time=Date.parse(row.date_gmt?row.date_gmt+'Z':row.date);
     const hours=(now-time)/3600000;
     let title=textoTitular(row.title?.rendered || row.title);
-    if(!Number.isFinite(hours) || hours<0 || hours>48 || !title || title.length>300)return;
+    if(!Number.isFinite(hours) || hours<0 || now-time>=vigencia || !title || title.length>300)return;
     const t=normalizarNoticia(title);
     if(/\b(patrocinad[oa]|publirreportaje|horoscopo|publicidad|efemerides)\b/.test(t))return;
     const cuba=/\b(cuba|cubanos?|cubanas?|cubanoamerican[oa]s?|la habana|santiago de cuba|pinar del rio|camaguey|guantanamo|matanzas|diaz canel|raul castro|holguin|villa clara|cienfuegos|etecsa)\b/.test(t);
-    const urgent=hours<6 && (row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(t));
+    const urgent=now-time<margenUrgente && (row.urgent===true || /^(ultima hora|urgente|de ultimo minuto|ultimo minuto|en desarrollo)\b/.test(t));
     if(!urgent)title=title.replace(/^[¡!]*(?:[úu]ltima hora|urgente|(?:de )?[úu]ltimo minuto|en desarrollo)[!¡:.,\s–—-]+/i,'');
     if(!title)return;
     const recuerdo=/\b(aniversario|homenajes?|simulacro|prevencion|riesgo de incendio|recuerda|a los? \d+ anos|un ano del|anos despues|anos del)\b/.test(t);
@@ -238,7 +239,7 @@ try{fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric'
 catch{fmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'})}
 // Se mide en píxeles CSS por segundo, independiente de los Hz de la pantalla.
 const pixelsPerSecond=65;
-let current='',visible=true,keyboard=false,touchTimer=0;
+let current='',visible=true,keyboard=false,stepTimer=0,expiryTimer=0;
 let loading=false,nextCheck=0,refreshTimer=0;
 let frameId=0,previous=null,offset=0,period=0;
 
@@ -253,7 +254,7 @@ function stop(){
 }
 function tick(time){
   frameId=0;
-  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard || touchTimer){stop();return}
+  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard){stop();return}
   // Dos copias idénticas se relevan en el mismo píxel. Sin pausa al final.
   if(previous!==null){
     const elapsed=Math.min(250,Math.max(0,time-previous));
@@ -263,12 +264,44 @@ function tick(time){
   previous=time;
   frameId=requestAnimationFrame(tick);
 }
+function rotate(){
+  if(!stepTimer&&!document.hidden&&visible&&!keyboard){
+    stepTimer=setTimeout(()=>{
+      stepTimer=0;
+      if(WnerMotion.enabled()||document.hidden||!visible||keyboard)return;
+      const group=track.firstElementChild;
+      if(group.children.length>1){
+        group.append(group.firstElementChild);
+        for(const a of group.children)a.hidden=a!==group.firstElementChild;
+      }
+      rotate();
+    },9000);
+  }
+}
 function run(){
-  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard || touchTimer){stop();return}
+  if(!WnerMotion.enabled()){rotate();return}
+  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard){stop();return}
   if(frameId)return;
   frameId=requestAnimationFrame(tick);
 }
+// El último lote del servidor puede estar en caché. Los plazos se calculan aquí
+// con la hora de publicación y siguen venciendo aunque no haya conexión.
+function expire(){
+  clearTimeout(expiryTimer);
+  if(!current)return;
+  const now=Date.now(),items=JSON.parse(current);
+  const due=items.some(x=>{const age=now-Date.parse(x.date);return age<0||age>=vigencia||(x.urgent&&age>=margenUrgente)});
+  if(due){paint(seleccionarPanel(items,now));return}
+  const next=Math.min(60000,...items.map(x=>Date.parse(x.date)+(x.urgent?margenUrgente:vigencia)-now));
+  expiryTimer=setTimeout(expire,Math.max(1,next));
+}
 function paint(items){
+  if(!items.length){
+    if(!current)return;
+    clearTimeout(expiryTimer);
+    stop();current='';keyboard=false;period=offset=0;
+    track.replaceChildren(original.cloneNode(true));resize();return;
+  }
   const key=JSON.stringify(items);
   if(current===key){run();return}
   const group=document.createElement('div');
@@ -304,16 +337,18 @@ function paint(items){
   keyboard=false;
   track.replaceChildren(group);
   viewport.scrollLeft=0;
-  resize();
+  resize();expire();
 }
 function resize(){
   const group=track.firstElementChild;
   viewport.classList.toggle('manual',!WnerMotion.enabled());
+  for(const a of group.children)a.hidden=!WnerMotion.enabled()&&a!==group.firstElementChild;
   if(!WnerMotion.enabled()){
     stop();period=offset=0;position();
     while(track.children.length>1)track.lastElementChild.remove();
-    return;
+    rotate();return;
   }
+  clearTimeout(stepTimer);stepTimer=0;
   const width=group.getBoundingClientRect().width;
   if(!width || !viewport.clientWidth){
     stop();
@@ -334,26 +369,13 @@ function resize(){
   position();
   run();
 }
-// El enlace permanece bajo el dedo al tocarlo. No hay pausas entre noticias.
-function resume(){
-  clearTimeout(touchTimer);
-  touchTimer=0;
-  run();
-}
-viewport.addEventListener('pointerdown',()=>{
-  keyboard=false;
-  stop();
-  clearTimeout(touchTimer);
-  touchTimer=setTimeout(resume,2500);
-});
-viewport.addEventListener('pointerup',resume);
-viewport.addEventListener('pointercancel',resume);
+// El teclado conserva el foco del enlace. Tocar o pasar el ratón no frena la franja.
 viewport.addEventListener('focusin',e=>{
-  if(touchTimer||!WnerMotion.enabled())return;
   try{if(!e.target.matches(':focus-visible'))return}catch{}
   const a=e.target.closest('a');
-  if(!a || !period)return;
+  if(!a)return;
   keyboard=true;
+  if(!period)return;
   stop();
   viewport.scrollLeft=0;
   offset=(a.getBoundingClientRect().left-track.getBoundingClientRect().left+period)%period;
@@ -384,10 +406,10 @@ async function refreshCuba(){
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),11000);
     try{
-      const response=await fetch(endpoint+'?edicion='+limitePanel,{credentials:'omit',signal:controller.signal});
+      const response=await fetch(endpoint+'?edicion='+limitePanel,{credentials:'omit',cache:'no-store',signal:controller.signal});
       if(response.ok){
         const data=await response.json();
-        items=seleccionarPanel(data.items,Number(data.checked)||now);
+        if(Array.isArray(data?.items))items=seleccionarPanel(data.items,Date.now());
       }
     }catch{}finally{clearTimeout(timeout)}
     if(items.length&&!current)paint(items);
@@ -395,28 +417,18 @@ async function refreshCuba(){
       const feeds=await Promise.allSettled([pedirNoticias(apiUniVista),pedirNoticias(apiMundo)]);
       if(WnerPrivacy.allows('news'))items=seleccionarPanel(items.concat(feeds.flatMap(r=>r.status==='fulfilled'?r.value:[])));
     }
-    if(items.length===limitePanel)delay=300000;
-    else if(items.length>=limiteNoticias)delay=120000;
-    if(items.length<limitePanel && current)items=seleccionarPanel(items.concat(JSON.parse(current)));
-    if(items.length)paint(items);
-    else if(current){
-      stop();
-      current='';
-      keyboard=false;
-      period=offset=0;
-      position();
-      track.replaceChildren(original.cloneNode(true));resize();
-      viewport.scrollLeft=0;
-    }
+    if(items.length)delay=60000;
+    if(items.length<limitePanel && current)items=items.concat(JSON.parse(current));
+    paint(seleccionarPanel(items));
   }finally{
     loading=false;
     nextCheck=now+delay;
     if(!document.hidden)refreshTimer=setTimeout(refreshCuba,Math.max(1000,nextCheck-Date.now()));
   }
 }
-document.addEventListener('visibilitychange',()=>{run();refreshCuba()});
-window.addEventListener('pageshow',()=>{resume();resize();refreshCuba()});
-window.addEventListener('online',()=>{nextCheck=0;refreshCuba()});
+document.addEventListener('visibilitychange',()=>{expire();run();refreshCuba()});
+window.addEventListener('pageshow',()=>{expire();resize();refreshCuba()});
+window.addEventListener('online',()=>{expire();nextCheck=0;refreshCuba()});
 window.addEventListener('wnerprivacy',()=>{
  if(!WnerPrivacy.allows('news')){for(const c of pendingFeeds)c.abort();return}
  nextCheck=0;refreshCuba();

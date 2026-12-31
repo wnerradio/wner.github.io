@@ -1,9 +1,8 @@
 'use strict';
-// Las noticias y las dos líneas de la canción comparten el control de movimiento.
+// Las noticias y las dos líneas de la canción respetan la preferencia del dispositivo.
 // El audio, el foco y el reloj de votación son independientes de la animación.
 const WnerMotion=(()=>{
  const pref=window.matchMedia('(prefers-reduced-motion: reduce)');
- const control=document.getElementById('newsMotion');
  const labels=['track','artist'].map(id=>({el:document.getElementById(id)}));
  let active=!pref.matches,frame=0,measure=0;
  function stop(){
@@ -70,13 +69,9 @@ const WnerMotion=(()=>{
  }
  function choose(value){
   active=value;
-  control.title=(active?'Pausar':'Mover')+' titulares, título y artista';
-  control.setAttribute('aria-label',control.title);
-  control.querySelector('use').setAttribute('href',active?'#pause':'#play');
   if(!active)stop();
   layout();window.dispatchEvent(new Event('wnermotion'));
  }
- control.onclick=()=>choose(!active);
  const follow=()=>choose(!pref.matches);
  if(pref.addEventListener)pref.addEventListener('change',follow);else pref.addListener?.(follow);
  if(window.ResizeObserver){

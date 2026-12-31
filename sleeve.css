@@ -1,0 +1,28 @@
+/* El botón gira con la portada. Las acciones de reproducción quedan fijas. */
+#turntable.artwork{aspect-ratio:1.37;transform:none;isolation:isolate}
+#turntable.artwork::before{content:none}
+#turntable #sleeve{
+  position:absolute;top:0;left:13.504%;width:72.992%;height:100%;padding:0;
+  transform:none;transition:none;transform-origin:center;border:0;border-radius:6.25%;
+  display:block;overflow:hidden;background:#050609;box-shadow:0 12px 30px #0005,0 2px 6px #0004,0 0 0 1px #ffffff25;
+}
+#sleeve::before{content:none}
+#turntable #sleeve::after{z-index:3;box-shadow:inset 0 0 0 1px #ffffff25;background:rgba(0,0,0,var(--shade,0))}
+#turntable #mainArt{width:100%;height:100%;object-fit:contain;background:#050609}
+#turntable #cornerBadge{position:absolute;inset:2.3% 2.7% auto auto;width:30%;height:25%;background:none;object-fit:contain;
+  padding:0;border-radius:0;filter:drop-shadow(0 1px 3px #0009)}
+#turntable .expand{right:4%;bottom:4%;width:clamp(23px,3.8vh,34px);height:auto;aspect-ratio:1;background:#080b228f}
+#turntable .expand svg{width:50%;height:50%}
+#turntable:focus-within #sleeve{outline:2px solid #fff;outline-offset:3px}
+#turntable .turning{will-change:transform}
+@supports not (aspect-ratio:1){#turntable.artwork::before{content:'';display:block;padding-bottom:72.992%}}
+@media(min-width:751px) and (min-height:541px){
+  body #player .showcase #turntable{width:min(100%,max(400px,calc(var(--height) * 1.18)));justify-self:center}
+}
+@media (orientation:portrait) and (max-width:750px){
+  body #player .showcase:not(.with-ballot) #turntable{width:clamp(175px,min(80vw,36vh),441px)}
+}
+@media (orientation:portrait) and (max-height:720px){
+  body #player .showcase:not(.with-ballot) #turntable{width:clamp(155px,min(71vw,30vh),270px)}
+}
+body:not(.silent) #player #broadcast{background:rgba(53,10,30,.82);color:#ff93a8}

@@ -2,7 +2,7 @@
 // Una sesión por escucha continua. El asesor no controla el cursor ni el reproductor.
 class WnerContinuity {
  constructor(){
-  this.backoff=0;
+  this.backoff=0;this.refill=new WnerRecovery();this.refillOwner=null;
   this.reset();
  }
  reset(){
@@ -23,6 +23,9 @@ class WnerContinuity {
  }
  update(engine,state,r,enabled){
   const now=performance.now(),network=this.networkType();
+  if(!engine||this.refillOwner!==engine||document.hidden||engine.paused||engine.closed||engine.audio?.seeking){
+   this.refill.clear();this.refillOwner=engine||null;
+  }
   const limited=navigator.connection?.saveData===true;
   if(!engine?.audio||!['live','buffering'].includes(state)||engine.paused||engine.closed||
      !engine.played||!engine.q||document.hidden||engine.audio.seeking||engine.q.changing){
@@ -45,7 +48,8 @@ class WnerContinuity {
   const p=this.plan;
   const margin=p?.maintenance?Math.min(p.available,dvr?1800:240,p.maintenance.duration+30):0;
   this.goal=p?Math.max(margin,p.target):0;
-  this.priority=!!(this.local||engine.pending||state==='buffering'||
+  const recovering=this.refill.sample(now,r.at,r.right,!!(engine.pending||this.local===2||state==='buffering'));
+  this.priority=!!(recovering||this.local||engine.pending||state==='buffering'||
    (p&&(p.level===2||((p.level||margin)&&r.ahead<this.goal))));
   const recent=age>=0&&age<8500;
   this.mobile=(network==='cellular'||this.confirmed)&&recent;

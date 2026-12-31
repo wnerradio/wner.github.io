@@ -1,0 +1,19 @@
+/* La textura pequeña ocupa la ventana completa, sin tapar la cabecera ni los controles. */
+body > .landscape {
+  position:fixed; inset:0; z-index:-1;
+  height:auto; max-height:none; overflow:hidden; pointer-events:none; contain:strict;
+  background:#0b1126; -webkit-mask-image:none; mask-image:none;
+}
+body > .landscape::before, body > .landscape::after {content:none}
+body > .landscape > canvas {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+}
+.wn-palette-start {opacity:0}
+.wn-palette-fade {
+  opacity:1;
+  /* Como CoverPalette.phase, 3t² − 2t³. */
+  transition:opacity var(--wn-fade,780ms) cubic-bezier(.333333,0,.666667,1);
+}
+@media (prefers-reduced-motion:reduce) {
+  .wn-palette-fade {transition:none}
+}

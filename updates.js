@@ -1,6 +1,6 @@
 (()=>{
  const $=id=>document.getElementById(id);
- const code=100,build=6;let busy=false;
+ const code=102,build=8;let busy=false;
  const ua=navigator.userAgent||'',platform=navigator.platform||'';
  const mac=/Macintosh/.test(ua)||/^Mac/.test(platform);
  // iPadOS en modo de escritorio puede identificarse como un Mac táctil.
@@ -112,13 +112,14 @@
   if(!apple)$('androidStatus').textContent='Consultando la app de Android…';
   let web,apk;
   const urls=['./release.json'];
-  if(!apple)urls.push(WNER_API+'version');
+  urls.push(WNER_API+'version');
   await Promise.all(urls.map(async url=>{
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
    try{const r=await fetch(url,{signal:ac.signal,cache:'no-store'});if(!r.ok)return;const d=await r.json();if(url==='./release.json')web=d.build;else apk=d.code}catch{}finally{clearTimeout(timer)}
   }));
   $('webStatus').textContent=web===build?'La web está al día.':web>build?'Hay una nueva versión web. Recarga cuando termines de escuchar.':'No se pudo comprobar la versión web.';
   if(!apple)$('androidStatus').textContent=Number.isSafeInteger(apk)?'Última compilación de Android publicada por WNER · '+apk:'No se pudo comprobar la versión de Android.';
+  if(apk>code)WnerVisual.sync(apk);
   if(web>build)alertFor('web',web);else if(!apple&&apk>code)alertFor('android',apk);
   busy=false;$('refreshBuild').disabled=false;
  }

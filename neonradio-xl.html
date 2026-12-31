@@ -9,7 +9,7 @@
 <meta property="og:site_name" content="WNER Radio">
 <meta property="og:locale" content="es_CU">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.wner.es/#wner-radio","name":"WNER Radio","alternateName":"WNER Cuba","logo":"https://www.wner.es/wner-512.png","url":"https://www.wner.es/","email":"Romance106@protonmail.com"},{"@type":"WebSite","url":"https://www.wner.es/","name":"WNER Radio","alternateName":"WNER Cuba","inLanguage":"es","publisher":{"@id":"https://www.wner.es/#wner-radio"}},{"@type":"RadioStation","@id":"https://www.wner.es/neonradio-xl.html#emisora","name":"NeonRadio XL","url":"https://www.wner.es/neonradio-xl.html","description":"Música variada desde Cuba en el canal 2 de WNER Radio.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"WebPage","url":"https://www.wner.es/neonradio-xl.html","name":"NeonRadio XL en vivo | Música variada desde Cuba · WNER Radio","inLanguage":"es","mainEntity":{"@id":"https://www.wner.es/neonradio-xl.html#emisora"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.wner.es/#wner-radio","name":"WNER Radio","alternateName":"WNER Cuba","logo":"https://www.wner.es/wner-512.png","url":"https://www.wner.es/","email":"Romance106@protonmail.com"},{"@type":"WebSite","url":"https://www.wner.es/","name":"WNER Radio","alternateName":"WNER Cuba","inLanguage":"es","publisher":{"@id":"https://www.wner.es/#wner-radio"}},{"@type":"RadioStation","@id":"https://www.wner.es/neonradio-xl.html#emisora","name":"NeonRadio XL","url":"https://www.wner.es/neonradio-xl.html","description":"Música variada desde Cuba en el canal 2 de WNER Radio.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_02.webp","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"WebPage","url":"https://www.wner.es/neonradio-xl.html","name":"NeonRadio XL en vivo | Música variada desde Cuba · WNER Radio","inLanguage":"es","mainEntity":{"@id":"https://www.wner.es/neonradio-xl.html#emisora"}}]}</script>
 <meta name="theme-color" content="#090c1b">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Escucha NeonRadio XL en vivo, el canal 2 de WNER Radio Cuba. Descubre qué está sonando, vota por tus canciones y consulta el Top 10 de la emisora.">
@@ -18,7 +18,7 @@
 <meta property="og:url" content="https://www.wner.es/neonradio-xl.html">
 <meta property="og:title" content="NeonRadio XL en vivo | Música variada desde Cuba · WNER Radio">
 <meta property="og:description" content="Escucha NeonRadio XL en vivo, el canal 2 de WNER Radio Cuba. Descubre qué está sonando, vota por tus canciones y consulta el Top 10 de la emisora.">
-<meta property="og:image" content="https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg">
+<meta property="og:image" content="https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_02.webp">
 <meta property="og:type" content="website">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48 64x64" href="./favicon.ico">
 <link rel="icon" type="image/png" sizes="96x96" href="./wner-96.png">
@@ -28,10 +28,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=6">
-<link rel="stylesheet" href="./sky.css?v=6">
-<link rel="stylesheet" href="./radio.css?v=6">
-<link rel="stylesheet" href="./privacy.css?v=6">
+<link rel="stylesheet" href="./base.css?v=8">
+<link rel="stylesheet" href="./sky.css?v=8">
+<link rel="stylesheet" href="./radio.css?v=8">
+<link rel="stylesheet" href="./palette.css?v=8">
+<link rel="stylesheet" href="./sleeve.css?v=8">
+<link rel="stylesheet" href="./privacy.css?v=8">
 </head>
 <body data-landing="neon" data-radio="neon" data-affiliation="wner">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -101,7 +103,6 @@
     <a target="_blank" rel="noopener noreferrer" href="https://efe.com/">EFE</a>
    </div></div>
   </div>
-  <button id="newsMotion" type="button" aria-label="Pausar titulares, título y artista"><svg aria-hidden="true"><use href="#pause"/></svg></button>
  </div>
 </aside>
 
@@ -136,14 +137,13 @@
 <div id="feedback" role="status" hidden><span id="feedbackText"></span> <a id="alternate" href="#" target="_blank" rel="noopener">Abrir señal</a></div>
 <div class="contact"><a id="requests" hidden target="_blank" rel="noopener noreferrer">
 <svg aria-hidden="true"><use href="#whatsapp"/></svg>
-<span class="requestText"><span class="requestStation">Peticiones<span id="requestName" hidden></span></span><b>+34 660 14 92 53</b></span>
+<span class="requestText"><span class="requestStation">Peticiones<span id="requestName" hidden></span></span><b></b></span>
 </a><button type="button" id="topBtn"><svg aria-hidden="true"><use href="#rank"/></svg>Top 10</button></div>
 </div>
 <div class="showcase">
 <div class="artwork" id="turntable">
-<div class="vinyl" aria-hidden="true"><span><i></i></span></div>
 <button class="sleeve" id="sleeve" type="button" aria-label="Ampliar portada y ver detalles" aria-haspopup="dialog">
-<img id="mainArt" src="https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg" draggable="false" alt="NeonRadio XL" width="720" height="720" fetchpriority="high"><img id="cornerBadge" alt="" hidden><span class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg></span></button>
+<img id="mainArt" src="https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_02.webp" draggable="false" alt="NeonRadio XL" width="1280" height="1280" fetchpriority="high" referrerpolicy="no-referrer"><img id="cornerBadge" alt="" hidden><span class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg></span></button>
 </div>
 
 <section id="voteBox" hidden aria-label="Votación de la canción" aria-live="polite">
@@ -152,17 +152,6 @@
 <div id="voteResult" role="status" hidden></div></div>
 </section>
 </main>
-<section id="guide" class="wrap" aria-labelledby="guideHeading">
- <div class="guideHead">
-  <h2 id="guideHeading">NeonRadio XL · Música variada desde Cuba</h2>
-  <div class="stationLinks"><a href="https://www.wner.es/">WNER Radio Cuba</a><a href="https://www.wner.es/romance106.html">Romance106</a><a href="https://www.wner.es/radio-maria-de-la-caridad.html">Radio María de la Caridad · Colaboradora</a></div>
- </div>
- <details id="listenGuide" open><summary>Qué suena y cómo votar en NeonRadio XL</summary>
-  <p id="guideText">NeonRadio XL es el canal 2 de WNER Radio. Escucha su selección de música variada desde Cuba. Abre el Top 10 para ver los temas más votados de esta emisora por los oyentes de la web y de la aplicación.</p>
-  <div class="referenceClocks" aria-label="Hora local en cada ciudad"><span>Santa Clara, Cuba <time data-zone="America/Havana"></time></span><span>Miami <time data-zone="America/New_York"></time></span><span>Madrid <time data-zone="Europe/Madrid"></time></span><span>Canarias <time data-zone="Atlantic/Canary"></time></span></div>
-  <p id="listenTip">Cuando se identifica una canción, tienes 10 segundos para indicar si te gusta. Si el aviso se cierra, puedes pulsar «Valorar» mientras suena el tema. TimeShift permite volver a escuchar hasta una hora de emisión si el servidor y tu dispositivo lo permiten.</p>
- </details>
-</section>
 <footer class="wrap">
 <span class="origin"><svg class="island-map" viewBox="0 0 476 170" role="img" aria-label="Mapa de Cuba y la Isla de la Juventud con una baliza roja cerca de Santa Clara"><defs><linearGradient id="islandGlow" x1="0%" y1="0%" x2="95%" y2="10%"><stop stop-color="#57d8ff"/><stop offset=".35" stop-color="#93c5fc"/><stop offset=".52" stop-color="#f8ffff"/><stop offset=".75" stop-color="#ff93ac"/><stop offset="1" stop-color="#ff4d71"/></linearGradient><radialGradient id="luzRoja">
 <stop stop-color="#fff5ec"/><stop offset=".12" stop-color="#ff675e"/><stop offset=".25" stop-color="#ff101b" stop-opacity=".98"/><stop offset=".48" stop-color="#ff0028" stop-opacity=".53"/><stop offset=".75" stop-color="#ff1227" stop-opacity=".18"/><stop offset="1" stop-color="#ff0025" stop-opacity="0"/>
@@ -233,17 +222,20 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=6"></script>
-<script src="./privacy.js?v=6"></script>
-<script src="./sky.js?v=6"></script>
-<script src="./weather.js?v=6"></script>
-<script src="./movement.js?v=6"></script>
-<script src="./news.js?v=6"></script>
-<script src="./catalog.js?v=6"></script>
-<script src="./icy.js?v=6"></script>
-<script src="./stream.js?v=6"></script>
-<script src="./reception.js?v=6"></script>
-<script src="./continuity.js?v=6"></script>
-<script src="./radio.js?v=6"></script>
-<script src="./updates.js?v=6"></script>
+<script src="./channels.js?v=8"></script>
+<script src="./privacy.js?v=8"></script>
+<script src="./sky.js?v=8"></script>
+<script src="./weather.js?v=8"></script>
+<script src="./movement.js?v=8"></script>
+<script src="./news.js?v=8"></script>
+<script src="./catalog.js?v=8"></script>
+<script src="./icy.js?v=8"></script>
+<script src="./stream.js?v=8"></script>
+<script src="./reception.js?v=8"></script>
+<script src="./continuity.js?v=8"></script>
+<script src="./palette.js?v=8"></script>
+<script src="./sleeve.js?v=8"></script>
+<script src="./visual.js?v=8"></script>
+<script src="./radio.js?v=8"></script>
+<script src="./updates.js?v=8"></script>
 </body></html>

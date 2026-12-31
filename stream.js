@@ -16,8 +16,8 @@ class RadioStream {
   this.mode='direct';this.audio=null;this.attempt=0;this.cues=[];this.pending=false;this.startup=0;
  }
  clear(){
-  clearTimeout(this.timer);clearTimeout(this.watchdog);
-  this.pending=false;this.needsGesture=false;this.startup=0;
+  clearTimeout(this.timer);clearTimeout(this.watchdog);clearTimeout(this.firstFrameTimer);
+  this.pending=false;this.needsGesture=false;this.startup=0;this.refilling=false;this.tryAfter=0;this.windowFailures=0;this.cutPoints=[];this.directLossAt=0;
   this.controller?.abort();this.controller=null;this.q?.close();this.q=null;
   const a=this.audio; this.audio=null;
   if(a){a.pause();a.removeAttribute('src');a.load()}
@@ -115,11 +115,14 @@ class RadioStream {
   // puede estar saltando de posición o esperando el primer toque de Reanudar.
   if(!broken&&this.q&&this.range().ahead>1){
    this.pending=true;
+   // Reconnect only the same direct source, never splice unverified DVR audio.
+   this.directLossAt=this.lastData||Date.now();this.tryAfter=Date.now()+1000;
    if(!this.paused&&(!this.played||this.state==='buffering'))this.timeout(a,16000);
    const check=()=>{
     if(a!==this.audio||this.closed||!this.pending)return;
     if(a.error||this.msFailed){this.fail(a,true);return}
     if(this.paused||this.range().ahead>0.5){
+     this.refillDirect();
      this.watchdog=setTimeout(check,450);return
     }
     this.pending=false;this.rejoin();
@@ -136,6 +139,19 @@ class RadioStream {
    this.start(false,false,'Reserva no disponible. Conectando al directo…');return}
   if(this.mode==='direct'&&!this.played && navigator.onLine!==false){this.start(false,true);return}
   this.rejoin();
+ }
+ refillDirect(immediate=false){
+  if(!this.pending||!this.q||this.mode!=='direct'||this.refilling||this.paused||
+     this.closed||!this.audio||navigator.onLine===false||(!immediate&&Date.now()<this.tryAfter))return;
+  const a=this.audio,q=this.q;
+  this.refilling=true;
+  this.receive(this.ms,a,q).catch(()=>{
+   if(this.closed||a!==this.audio||q!==this.q)return;
+   this.refilling=false;
+   if(!this.pending){this.fail(a);return}
+   this.controller?.abort();
+   this.tryAfter=Date.now()+[1500,3000,6000,12000,24000,30000][Math.min(5,this.windowFailures++)];
+  });
  }
  rejoin(){
   this.clear();this.pending=false;
@@ -154,7 +170,8 @@ class RadioStream {
   if(this.q){right=this.q.end;left=Math.max(this.q.left,Math.min(at,right-WNER.limit))}
   const ahead=Math.max(0,right-at),elapsed=(Date.now()-this.began)/1000;
   const long=this.mode==='dvr'&&!this.edge;
-  const delay=long?Math.max(ahead,(this.startup||WNER.limit)+12+elapsed-at):this.mode==='native'?0:ahead;
+  const holes=this.mode==='direct'?(this.cutPoints||[]).reduce((sum,p)=>sum+(p.at>at?p.missed:0),0):0;
+  const delay=long?Math.max(ahead,(this.startup||WNER.limit)+12+elapsed-at):this.mode==='native'?0:ahead+holes;
   return {at,left,right,ahead,delay,length:Math.max(0,right-left),long,startup:this.startup}
  }
  seek(target){
@@ -170,7 +187,7 @@ class RadioStream {
   if(this.clips||this.pending||r.long||!this.audio||this.mode==='native'||Date.now()-this.lastData>9500){this.start();return}
   this.seek(r.right-1.6);if(this.paused)this.toggle();
  }
- async receive(ms,a){
+ async receive(ms,a,existing=null){
   const reserve=this.mode==='dvr';
   this.edge=!reserve;
   const controller=this.controller=new AbortController(),signal=controller.signal;
@@ -178,6 +195,11 @@ class RadioStream {
   const station=n===1?'romance106':n===2?'neonradio':n===18?'caridad':null;
   if(reserve&&!station)throw Error('Canal sin reserva');
   const url=reserve?WNER_API+'reserva?channel='+n:this.station.url;
+  if(existing){
+   const stop=setTimeout(()=>controller.abort(),8500);
+   signal.addEventListener('abort',()=>clearTimeout(stop),{once:true});
+   this.firstFrameTimer=stop;
+  }
   const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',redirect:reserve?'error':'follow',referrerPolicy:reserve?'origin':'no-referrer'});
   if(!reply.ok||!reply.body||signal.aborted||a!==this.audio)throw Error('Sin flujo');
   if(!reserve&&!/^audio\/mpeg/i.test(reply.headers.get('Content-Type')||''))throw Error('Formato');
@@ -199,14 +221,16 @@ class RadioStream {
   const reader=reply.body.getReader();
   let q;
   try{
-   q=this.q=this.clips?new WnerClips(a,this):new WnerQueue(a,ms,()=>{
+   if(existing)q=existing;else q=this.q=this.clips?new WnerClips(a,this):new WnerQueue(a,ms,()=>{
     this.msFailed=true;this.fail(a);
    });
    if(reserve)q.expectedRate=Number(reply.headers.get('icy-br'));
   }catch(e){this.msFailed=!!ms;throw e}
-  let init=reserve,initial=[],bytes=0;
+  let init=reserve,initial=[],bytes=0,probe=null;
   while(!signal.aborted&&this.audio===a){
-   clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.fail(a),16500);
+   if(!existing){
+    clearTimeout(this.watchdog);this.watchdog=setTimeout(()=>this.fail(a),16500);
+   }
    const {value,done}=await reader.read();
    if(done||signal.aborted)throw Error('Fin del flujo');
    this.lastData=Date.now();
@@ -218,8 +242,31 @@ class RadioStream {
     data=new Uint8Array(bytes);let pos=0;for(const b of initial){data.set(b,pos);pos+=b.length}
     initial=[];init=false;
    }
+   if(existing){
+    // Never glue a partial MP3 frame to a later broadcast. Verify the
+    // resumed stream frequency once before handing it to the live queue.
+    if(!this.pending||q!==this.q||this.closed)return;
+    probe=probe||new WnerFrames();
+    probe.push(data);
+    if(!probe.frequency)continue;
+    const trial=probe;
+    const parts=[...trial.packets.map(x=>x.data),trial.tail];
+    data=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));
+    let offset=0;
+    for(const part of parts){data.set(part,offset);offset+=part.length}
+    probe=null;
+    if(q.frequency&&q.frequency!==trial.frequency)throw Error('Cambio de frecuencia');
+    q.tail=new Uint8Array(0);
+   }
    const before=q.end;
    q.push(data);
+   if(existing&&q.end>before){
+    clearTimeout(this.firstFrameTimer);this.pending=false;this.refilling=false;
+    // Keep an explicit boundary for the gap in the direct broadcast.
+    this.cutPoints=(this.cutPoints||[]).filter(p=>p.at>=q.left).slice(-23);
+    this.cutPoints.push({at:before,missed:Math.max(0,(Date.now()-this.directLossAt)/1000)});
+    this.windowFailures=0;existing=null;
+   }
    if(q.end>before)this.frameAt=performance.now();
    if(reserve&&q.end>=this.startup+9+(this.lastData-this.began)/1000)this.edge=true;
   }
@@ -228,6 +275,7 @@ class RadioStream {
 // LiveRamQueue para navegador. Tramas completas de MPEG-1/2/2.5 Layer III en memoria,
 // con un tramo reducido en SourceBuffer para no expulsar audio aún no oído.
 class WnerFrames {
+ pump(){}
  constructor(){
   this.packets=[];this.tail=new Uint8Array(0);this.end=0;this.next=0;this.counter=0;
  }
