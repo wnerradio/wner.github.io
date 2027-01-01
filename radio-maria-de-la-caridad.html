@@ -29,13 +29,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=14">
-<link rel="stylesheet" href="./sky.css?v=14">
-<link rel="stylesheet" href="./radio.css?v=14">
-<link rel="stylesheet" href="./palette.css?v=14">
-<link rel="stylesheet" href="./sleeve.css?v=14">
-<link rel="stylesheet" href="./latidos.css?v=14">
-<link rel="stylesheet" href="./privacy.css?v=14">
+<link rel="stylesheet" href="./base.css?v=15">
+<link rel="stylesheet" href="./sky.css?v=15">
+<link rel="stylesheet" href="./radio.css?v=15">
+<link rel="stylesheet" href="./palette.css?v=15">
+<link rel="stylesheet" href="./sleeve.css?v=15">
+<link rel="stylesheet" href="./latidos.css?v=15">
+<link rel="stylesheet" href="./privacy.css?v=15">
 </head>
 <body data-landing="caridad" data-radio="caridad" data-affiliation="partner">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -187,7 +187,7 @@
 <p>El reproductor se conecta a la señal que eliges. El directo de Radio María de la Caridad llega a través de FastCast4u, que recibe tu dirección IP al escuchar el canal 18. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Si activas el tiempo local, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando coordenadas redondeadas a dos decimales. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Si hace falta, se consulta MET Norway con coordenadas redondeadas. WNER no guarda tus coordenadas.</p>
 <p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si lo autorizas y faltan noticias, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
-<p>Los latidos son reacciones al programa o la canción que escuchas. Pulsa el corazón o toca la portada mientras escuchas. Los latidos del directo aparecen junto a la portada de esa emisora. Al escuchar en diferido solo ves los tuyos. En la lupa puedes desactivar el movimiento de las nubes y los corazones. Los corazones no cambian el Top 10. En «Cookies» puedes consultar qué datos se registran. PayPal gestiona las aportaciones voluntarias a WNER.</p>
+<p>Los latidos son reacciones al programa o la canción que escuchas. Pulsa el corazón o toca la portada mientras escuchas. Los corazones aparecen al momento entre quienes escuchan la misma emisora, en vivo o en diferido, aunque estén oyendo canciones distintas. En la lupa puedes desactivar el movimiento de las nubes y los corazones. Los corazones no cambian el Top 10. En «Cookies» puedes consultar qué datos se registran. PayPal gestiona las aportaciones voluntarias a WNER.</p>
 <p>Los proveedores externos reciben la IP al conectarte. Puedes decidir qué preferencias recordar en este navegador. Al votar, WNER recibe tu elección, el canal, el artista, el título y un identificador aleatorio distinto por canción y emisora. Puedes cambiar tu voto con «Valorar» o retirarlo desde el Top 10 mientras suena el tema. Si no guardas las preferencias, el identificador solo dura mientras esté abierta esta página. Solo los votos positivos cuentan para la clasificación. El audio se conserva en memoria durante la escucha del canal. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
 <button id="manage" class="primary" type="button">Hora y ubicación</button>
 <button type="button" id="privacyMore" aria-haspopup="dialog">Cookies y privacidad</button>
@@ -218,7 +218,7 @@
    <p>Los enlaces a Radio Martí del canal 14 se abren en otra pestaña. Tu navegador se conecta a martinoticias.com solo cuando eliges abrir un enlace. Allí se aplica la política de privacidad de ese sitio.</p>
    <p>Si activas el tiempo, BigDataCloud puede consultar el nombre del lugar y los servicios meteorológicos reciben coordenadas redondeadas. WNER no las guarda. Puedes retirar el permiso de ubicación en los ajustes de tu navegador.</p>
    <p>El servicio de asistencia recibe la dirección IP al conectar. Su cálculo en memoria descarta los avisos colectivos a los 3 minutos y las sesiones a los 4 minutos de inactividad. Al desactivarlo cesan las consultas y se borra el código del navegador. La reproducción continúa.</p>
-   <p>Durante el directo, con el reproductor visible, WNER recibe corazones de esa emisora por WebSocket seguro o mediante consultas HTTPS. Cada ráfaga lleva un código aleatorio nuevo y una intensidad. Caduca en cinco segundos y se depura al llegar nueva actividad. Si falta conexión, tus toques solo se ven en este dispositivo. La sala también puede recibir señales de la red cercana de Android. El navegador no usa Bluetooth. Si reaccionas, WNER registra la fecha y hora, el canal, un código temporal de esa escucha, el orden del envío, el modo de escucha y el número de toques. En los canales 1 y 2 también puede incluir el título y el artista.</p>
+   <p>En vivo y en diferido, con el reproductor visible, WNER recibe corazones de esa emisora por WebSocket seguro o mediante consultas HTTPS. Cada ráfaga lleva un código aleatorio nuevo y una intensidad. Caduca en cinco segundos y se depura al llegar nueva actividad. Si falta conexión, tus toques solo se ven en este dispositivo. La sala también puede recibir señales de la red cercana de Android. El navegador no usa Bluetooth. Si reaccionas, WNER registra la fecha y hora, el canal, un código temporal de esa escucha, el orden del envío, el modo de escucha y el número de toques. En los canales 1 y 2 también puede incluir el título y el artista de lo que escucha quien toca, si se conoce. Recibir un corazón no añade una reacción a la canción de quien lo recibe.</p>
    <p>Si está disponible, se registra el país aproximado de conexión. Solo se muestra en las estadísticas internas a partir de cinco sesiones por canal. La tabla de latidos no guarda tu IP. WNER conserva estadísticas de 30 días y elimina los datos anteriores al recibir nueva actividad.</p>
    <p>PayPal gestiona las aportaciones voluntarias a WNER y aplica su propia política de privacidad.</p>
    <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás cambiar o retirar el voto en esta sesión mientras suene el tema.</p>
@@ -233,22 +233,22 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=14"></script>
-<script src="./privacy.js?v=14"></script>
-<script src="./sky.js?v=14"></script>
-<script src="./weather.js?v=14"></script>
-<script src="./movement.js?v=14"></script>
-<script src="./news.js?v=14"></script>
-<script src="./catalog.js?v=14"></script>
-<script src="./icy.js?v=14"></script>
-<script src="./stream.js?v=14"></script>
-<script src="./reception.js?v=14"></script>
-<script src="./continuity.js?v=14"></script>
-<script src="./palette.js?v=14"></script>
-<script src="./sleeve.js?v=14"></script>
-<script src="./visual.js?v=14"></script>
-<script src="./dial.js?v=14"></script>
-<script src="./latidos.js?v=14"></script>
-<script src="./radio.js?v=14"></script>
-<script src="./updates.js?v=14"></script>
+<script src="./channels.js?v=15"></script>
+<script src="./privacy.js?v=15"></script>
+<script src="./sky.js?v=15"></script>
+<script src="./weather.js?v=15"></script>
+<script src="./movement.js?v=15"></script>
+<script src="./news.js?v=15"></script>
+<script src="./catalog.js?v=15"></script>
+<script src="./icy.js?v=15"></script>
+<script src="./stream.js?v=15"></script>
+<script src="./reception.js?v=15"></script>
+<script src="./continuity.js?v=15"></script>
+<script src="./palette.js?v=15"></script>
+<script src="./sleeve.js?v=15"></script>
+<script src="./visual.js?v=15"></script>
+<script src="./dial.js?v=15"></script>
+<script src="./latidos.js?v=15"></script>
+<script src="./radio.js?v=15"></script>
+<script src="./updates.js?v=15"></script>
 </body></html>

@@ -160,7 +160,11 @@ function creditURL(url,title){
  const a=node('a','',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
 function details(k){modalStation=k;drawDetails(stations[k]);show($('details'));latidos?.sync()}
-const latidos=window.WnerLatidos?.(()=>({engine,state,station:current(),scrub,priority:continuity.priority,detailMatches:modalStation===selected}),()=>details(selected));
+const latidos=window.WnerLatidos?.(()=>({engine,state,station:current(),scrub,priority:continuity.priority,detailMatches:modalStation===selected,
+ audibleSong:()=>{
+  const row=audible(current());
+  return row&&!row.program?Catalogo.track(row.label):null;
+ }}),()=>details(selected));
 $('sleeve').onclick=e=>{if(!latidos?.onCover(e))details(selected)};
 const nonMusic=new RegExp(WNER.NON_MUSIC,'u'),contact=new RegExp(WNER.CONTACT,'iu'),generic=new RegExp('^(?:'+WNER.GENERIC+')$','u');
 function voteKey(s){

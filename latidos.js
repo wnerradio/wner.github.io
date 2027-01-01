@@ -77,24 +77,30 @@ window.WnerLatidos=function(getPlayer,showDetails){
   return !!((state==='live'||state==='buffering')&&engine?.station===station&&engine.played&&
    !engine.closed&&!engine.paused&&engine.audio&&!engine.audio.error&&!document.hidden);
  }
- function shareable({engine,state,scrub}){
+ function moving({engine,scrub}){
+  return !!(scrub||engine.q?.changing||engine.q?.target!=null||engine.audio?.seeking);
+ }
+ function shareable(p,joined=false){
+  const {engine,state}=p;
   const a=engine?.audio;
   // Sin MSE, WebKit puede declarar una duración de milisegundos
   // y marcar ended mientras el reloj sigue avanzando más allá de ese valor.
   const pastEstimate=(engine?.mode==='native'||engine?.clips)&&a&&a.currentTime>a.duration+.1;
-  return !!(canSend&&state==='live'&&
-   !engine.pending&&!scrub&&!engine.q?.changing&&engine.q?.target==null&&
-   a&&!a.paused&&(!a.ended||pastEstimate)&&!a.seeking&&!a.error&&a.readyState>=3&&
+  // Cambiar la posición no cambia la sala. Conserva la conexión durante el
+  // salto del reproductor, pero no la abre hasta que se ha oído el canal.
+  const shifting=joined&&moving(p);
+  return !!(canSend&&!engine.pending&&a&&!a.error&&
+   (shifting||state==='live'&&!a.paused&&(!a.ended||pastEstimate)&&a.readyState>=3)&&
    navigator.onLine!==false&&!navigator.connection?.saveData&&!['2g','slow-2g'].includes(navigator.connection?.effectiveType));
  }
  function valid(s){
   const p=getPlayer();
-  return !!s&&s===session&&p.engine===s.engine&&p.station.number===s.canal&&listening(p)&&shareable(p)&&s.mode===mode(s.engine);
+  return !!s&&s===session&&p.engine===s.engine&&p.station.number===s.canal&&listening(p)&&shareable(p,true);
  }
  const mode=engine=>engine.range().delay>9?'diferido':'directo';
  function disconnect(s){
   s.room?.close();s.room=null;
-  clearTimeout(s.batch);s.batch=s.pending=null;
+  clearTimeout(s.batch);s.batch=null;s.pending.length=0;
   s.write?.abort();s.write=null;
  }
  function stop(){
@@ -123,13 +129,14 @@ window.WnerLatidos=function(getPlayer,showDetails){
    setTimeout(()=>heart.remove(),2200);
   }
  }
- // Una sala por escucha en directo. WebSocket y HTTPS usan la misma
+ // Una sala por emisora, con independencia de la posición de escucha.
+ // WebSocket y HTTPS usan la misma
  // instantánea breve para tolerar solapamientos, duplicados y cortes.
  function join(s){
   const url=endpoint+'/sala?canal='+s.canal,joined=performance.now(),posts=new Set();
   let closed=false,socket=null,live=false,retry,watch,poll,reader,throttle,burst=0;
   let reconnectDelay=1000,readDelay=1000;
-  const active=()=>!closed&&s.mode==='directo'&&valid(s);
+  const active=()=>!closed&&valid(s);
   function closeSocket(){
    const ws=socket;socket=null;live=false;clearTimeout(watch);
    if(ws){
@@ -271,9 +278,9 @@ window.WnerLatidos=function(getPlayer,showDetails){
   if(!active){stop();return}
   if(!session||session.engine!==p.engine||session.canal!==p.station.number){
    stop();
-   session={engine:p.engine,canal:p.station.number,serie:0};
+   session={engine:p.engine,canal:p.station.number,serie:0,pending:[]};
   }
-  const s=session,online=shareable(p);
+  const s=session,online=shareable(p,!!s.room);
   if(s.online!==online){
    s.online=online;
    button.setAttribute('aria-label',online?'Enviar un latido a '+p.station.full:'Mostrar un latido solo en este dispositivo');
@@ -281,29 +288,37 @@ window.WnerLatidos=function(getPlayer,showDetails){
    if(help)help.textContent=online?originalHelp:'Toca la portada. Los latidos se muestran solo en este dispositivo para dar prioridad al audio.';
    if(!online)disconnect(s);
   }
-  if(!online)return;
-  // No mezclar un lote de directo con otro de TimeShift al mover el cursor.
-  const next=mode(s.engine);
-  if(next!==s.mode){
-   if(s.mode)disconnect(s);
-   s.mode=next;
-  }
-  if(next==='directo'&&!s.room)s.room=join(s);
+  if(online&&!s.room)s.room=join(s);
  }
  function track(s){
   if(s.canal!==1&&s.canal!==2)return;
-  const song=s.engine.station.song;
+  // Una portada puede seguir mostrando el tema anterior tras un salto.
+  // Solo se atribuye el toque a la pista que corresponde al cursor de audio.
+  const p=getPlayer();
+  if(moving(p)||performance.now()<(s.engine.stableAt||0))return;
+  let song;
+  try{song=p.audibleSong?.()}catch{return}
   if(song?.kind!=='music'||!song.title||!song.artist)return;
   const label=song.title+' - '+song.artist;
   if(label.length<=160&&!contact.test(label))return label;
  }
+ // Estadísticas privadas y efímeras. El servidor admite un lote por sesión
+ // cada dos segundos. Separa por modo y pista, sin tocar la conexión pública.
+ function schedule(s){
+  if(!s.write&&s.batch==null&&s.pending.length)s.batch=setTimeout(()=>flush(s),3000);
+ }
  async function flush(s){
-  const data=s.pending;s.pending=null;s.batch=null;
-  if(!data||!valid(s)||s.write)return;
+  s.batch=null;
+  if(!valid(s)){s.pending.length=0;return}
+  const data=s.pending.shift();
+  if(!data||s.write)return;
   const ac=s.write=new AbortController(),timeout=setTimeout(()=>ac.abort(),2800);
   const body=JSON.stringify({canal:s.canal,sesion:s.id,serie:++s.serie,...data});
   try{await fetch(endpoint,{...options,method:'POST',headers,body,signal:ac.signal})}
-  catch{}finally{clearTimeout(timeout);if(s.write===ac)s.write=null}
+  catch{}finally{
+   clearTimeout(timeout);
+   if(s.write===ac){s.write=null;schedule(s)}
+  }
  }
  function react(){
   sync();
@@ -313,14 +328,21 @@ window.WnerLatidos=function(getPlayer,showDetails){
   if(!valid(s))return;
   s.room?.tap();
   if(!s.id)s.id=randomKey(16);
-  const pista=track(s),modo=s.mode;
-  if(!s.pending){
-   s.pending={toques:0,modo,pista};
-   s.batch=setTimeout(()=>flush(s),3000);
+  const pista=track(s),modo=mode(s.engine);
+  let data=s.pending.find(d=>d.modo===modo&&d.pista===pista);
+  if(!data){
+   // Limita la memoria incluso si se salta de canción continuamente.
+   if(s.pending.length>=6){
+    data=s.pending.find(d=>d.modo===modo);
+    if(!data)return;
+    delete data.pista;
+   }else{
+    data={toques:0,modo,pista};
+    s.pending.push(data);
+   }
   }
-  // Si cambia el título durante la ráfaga no atribuirla a una única canción.
-  if(pista!==s.pending.pista)delete s.pending.pista;
-  s.pending.toques=Math.min(24,s.pending.toques+1);
+  data.toques=Math.min(24,data.toques+1);
+  schedule(s);
  }
  button.addEventListener('click',react);
  // En el detalle ya no hay que distinguir entre ampliar la imagen y reaccionar.

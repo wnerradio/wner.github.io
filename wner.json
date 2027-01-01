@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "protocol": "WNER1",
-  "androidCode": 109,
-  "webBuild": 14,
+  "androidCode": 110,
+  "webBuild": 15,
   "firstPartner": 18,
   "startupSeconds": 20,
   "bufferSeconds": 3600,
