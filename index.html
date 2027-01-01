@@ -12,6 +12,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.wner.es/#wner-radio","name":"WNER Radio","alternateName":"WNER Cuba","logo":"https://www.wner.es/wner-512.png","url":"https://www.wner.es/","email":"Romance106@protonmail.com"},{"@type":"WebSite","url":"https://www.wner.es/","name":"WNER Radio","alternateName":"WNER Cuba","inLanguage":"es","publisher":{"@id":"https://www.wner.es/#wner-radio"}},{"@type":"RadioStation","@id":"https://www.wner.es/romance106.html#emisora","name":"Romance106","url":"https://www.wner.es/romance106.html","description":"Baladas, música romántica y pop en español en el canal 1 de WNER Radio, desde Cuba.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/station_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"RadioStation","@id":"https://www.wner.es/neonradio-xl.html#emisora","name":"NeonRadio XL","url":"https://www.wner.es/neonradio-xl.html","description":"Música variada desde Cuba en el canal 2 de WNER Radio.","logo":"https://wner-radio-web.drenpermar.chatgpt.site/img/neon_logo.jpg","parentOrganization":{"@id":"https://www.wner.es/#wner-radio"},"areaServed":["Cuba","Miami","España"]},{"@type":"RadioStation","@id":"https://www.wner.es/radio-maria-de-la-caridad.html#emisora","name":"Radio María de la Caridad","url":"https://www.wner.es/radio-maria-de-la-caridad.html","description":"Emisora colaboradora independiente en el canal 18 del dial de WNER. Música y programas católicos."}]}</script>
 <meta name="theme-color" content="#090c1b">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta name="description" content="Escucha radio cubana en vivo desde Santa Clara. Sintoniza Romance106 y NeonRadio XL en Cuba, Miami o España y consulta las noticias y el Top 10 de cada emisora.">
 <link rel="preconnect" href="https://wner-radio-web.drenpermar.chatgpt.site">
 <link rel="canonical" href="https://www.wner.es/">
@@ -28,12 +29,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=9">
-<link rel="stylesheet" href="./sky.css?v=9">
-<link rel="stylesheet" href="./radio.css?v=9">
-<link rel="stylesheet" href="./palette.css?v=9">
-<link rel="stylesheet" href="./sleeve.css?v=9">
-<link rel="stylesheet" href="./privacy.css?v=9">
+<link rel="stylesheet" href="./base.css?v=10">
+<link rel="stylesheet" href="./sky.css?v=10">
+<link rel="stylesheet" href="./radio.css?v=10">
+<link rel="stylesheet" href="./palette.css?v=10">
+<link rel="stylesheet" href="./sleeve.css?v=10">
+<link rel="stylesheet" href="./privacy.css?v=10">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -122,6 +123,7 @@
 <div class="onAir"><button id="detailBtn" hidden type="button" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#music"/></svg><span><b id="track"></b><span id="artist"></span></span></button></div>
 <div class="actions">
 <button type="button" class="listen" id="listen"><svg><use href="#play"/></svg><span>Escuchar</span></button>
+<a class="listen" id="manualListen" hidden target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#arr"/></svg></a>
 <div class="levels"><button id="muteBtn" type="button" aria-label="Silenciar"><svg><use href="#volume"/></svg></button><input id="gain" aria-label="Volumen" type="range" min="0" max="100" step="1" value="80"></div>
 <button type="button" id="shareBtn" class="circle" aria-label="Compartir emisora" title="Compartir emisora"><svg><use href="#share"/></svg></button>
 <button type="button" class="circle" id="stage" aria-pressed="false" aria-label="Ampliar reproductor" title="Ampliar reproductor"><svg aria-hidden="true"><use href="#screen"/></svg></button>
@@ -138,7 +140,8 @@
 <div class="contact"><a id="requests" hidden target="_blank" rel="noopener noreferrer">
 <svg aria-hidden="true"><use href="#whatsapp"/></svg>
 <span class="requestText"><span class="requestStation">Peticiones<span id="requestName" hidden></span></span><b></b></span>
-</a><button type="button" id="topBtn"><svg aria-hidden="true"><use href="#rank"/></svg>Top 10</button></div>
+</a><button type="button" id="topBtn"><svg aria-hidden="true"><use href="#rank"/></svg>Top 10</button>
+<a id="manualPage" hidden target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#arr"/></svg></a></div>
 </div>
 <div class="showcase">
 <div class="artwork" id="turntable">
@@ -167,7 +170,7 @@
 </footer>
 <dialog id="details" aria-labelledby="detailTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form>
 <div class="modal-art"><img id="large" alt=""></div>
-<div class="modal-core"><span class="overline" id="detailStation"></span><h2 id="detailTitle"></h2><p id="detailCredits"></p><div id="artCredit"></div><a id="outside" class="external" target="_blank" rel="noopener">Abrir señal de audio</a></div></dialog>
+<div class="modal-core"><span class="overline" id="detailStation"></span><h2 id="detailTitle"></h2><p id="detailCredits"></p><div id="artCredit"></div><a id="outside" class="external" target="_blank" rel="noopener noreferrer">Abrir señal de audio</a></div></dialog>
 <dialog id="weatherPanel" aria-labelledby="localTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form><div class="modal-core">
 <span class="overline">Hora y tiempo local</span><h2 id="localTitle">Tu ubicación</h2><p id="fullWeather" role="status"></p><div id="forecast"></div><div class="locationChoices">
 <button id="gps" class="primary" type="button"><svg><use href="#pin"/></svg>Usar ubicación del dispositivo</button>
@@ -178,6 +181,7 @@
 <dialog id="infoPanel" aria-labelledby="infoTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form><div class="modal-core">
 <span class="overline">WNER Radio</span><h2 id="infoTitle">Privacidad y fuentes</h2>
 <p>Los canales 1 al 17 son de WNER. Radio María de la Caridad, en el 18, y las emisoras que se incorporen a partir de ese canal son colaboradoras independientes. Cada una conserva su identidad y su programación aunque use el DVR de WNER.</p>
+<p>Noticias, el canal 14 de WNER, permite escuchar Radio Martí cuando la señal está disponible. WNER conserva hasta una hora de emisión para escuchar en diferido. Si falta la señal, puedes abrir el reproductor de solo audio o la página oficial de Radio Martí en otra pestaña.</p>
 <p>El reproductor se conecta a la señal que eliges. El directo de Radio María de la Caridad llega a través de FastCast4u, que recibe tu dirección IP al escuchar el canal 18. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Si activas el tiempo local, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando coordenadas redondeadas a dos decimales. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Si hace falta, se consulta MET Norway con coordenadas redondeadas. WNER no guarda tus coordenadas.</p>
 <p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si lo autorizas y faltan noticias, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
@@ -207,7 +211,8 @@
   <label><input id="allow-preferences" type="checkbox"><span><b>Recordar mis preferencias</b>Conservar el volumen, el modo del tiempo, los avisos cerrados y los identificadores de tus votos en este navegador.</span></label>
   <details><summary>Cómo se usan tus datos</summary>
    <p>WNER Radio guarda tu decisión en el almacenamiento local durante 180 días. Si el navegador bloquea el almacenamiento, solo se aplica a esta página. Las opciones adicionales están desactivadas hasta que las aceptes.</p>
-   <p>GitHub Pages y los servicios de WNER en ChatGPT Sites sirven la web, el dial, los metadatos y las noticias. Al reproducir, la señal llega de MyRadioStream, de FastCast4u para Radio María de la Caridad o del DVR de WNER. Estos servicios reciben tu IP al conectarte. La reserva de audio solo se mantiene en memoria.</p>
+   <p>GitHub Pages y los servicios de WNER en ChatGPT Sites sirven la web, el dial, los metadatos y las noticias. Al reproducir, la señal llega de MyRadioStream, de FastCast4u para Radio María de la Caridad o del DVR de WNER. Estos servicios reciben tu IP al conectarte. El navegador mantiene la reserva de audio en memoria. El DVR de WNER conserva hasta una hora de emisión de Radio Martí para el canal 14.</p>
+   <p>Los enlaces a Radio Martí del canal 14 se abren en otra pestaña. Tu navegador se conecta a martinoticias.com solo cuando eliges abrir un enlace. Allí se aplica la política de privacidad de ese sitio.</p>
    <p>Si activas el tiempo, BigDataCloud puede consultar el nombre del lugar y los servicios meteorológicos reciben coordenadas redondeadas. WNER no las guarda. Puedes retirar el permiso de ubicación en los ajustes de tu navegador.</p>
    <p>El servicio de asistencia recibe la dirección IP al conectar. Su cálculo en memoria descarta los avisos colectivos a los 3 minutos y las sesiones a los 4 minutos de inactividad. Al desactivarlo cesan las consultas y se borra el código del navegador. La reproducción continúa.</p>
    <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás cambiar o retirar el voto en esta sesión mientras suene el tema.</p>
@@ -222,21 +227,21 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=9"></script>
-<script src="./privacy.js?v=9"></script>
-<script src="./sky.js?v=9"></script>
-<script src="./weather.js?v=9"></script>
-<script src="./movement.js?v=9"></script>
-<script src="./news.js?v=9"></script>
-<script src="./catalog.js?v=9"></script>
-<script src="./icy.js?v=9"></script>
-<script src="./stream.js?v=9"></script>
-<script src="./reception.js?v=9"></script>
-<script src="./continuity.js?v=9"></script>
-<script src="./palette.js?v=9"></script>
-<script src="./sleeve.js?v=9"></script>
-<script src="./visual.js?v=9"></script>
-<script src="./dial.js?v=9"></script>
-<script src="./radio.js?v=9"></script>
-<script src="./updates.js?v=9"></script>
+<script src="./channels.js?v=10"></script>
+<script src="./privacy.js?v=10"></script>
+<script src="./sky.js?v=10"></script>
+<script src="./weather.js?v=10"></script>
+<script src="./movement.js?v=10"></script>
+<script src="./news.js?v=10"></script>
+<script src="./catalog.js?v=10"></script>
+<script src="./icy.js?v=10"></script>
+<script src="./stream.js?v=10"></script>
+<script src="./reception.js?v=10"></script>
+<script src="./continuity.js?v=10"></script>
+<script src="./palette.js?v=10"></script>
+<script src="./sleeve.js?v=10"></script>
+<script src="./visual.js?v=10"></script>
+<script src="./dial.js?v=10"></script>
+<script src="./radio.js?v=10"></script>
+<script src="./updates.js?v=10"></script>
 </body></html>

@@ -45,6 +45,9 @@ document.querySelectorAll('dialog:not(#privacyPanel)').forEach(d=>{
 $('info').onclick=()=>show($('infoPanel'));
 $('manage').onclick=()=>{hide($('infoPanel'));$('weather').click()};
 const current=()=>stations[selected];
+// Un enlace de navegación nunca es una señal del dial. Si la señal propia
+// caduca durante la escucha, no sustituir los controles de la sesión activa.
+const manualAccess=s=>s.url||s===current()&&engine&&state!=='error'?null:s.manualAudio;
 const glyph=name=>'<svg aria-hidden="true"><use href="#'+name+'"/></svg>';
 const rack=$('cards');
 const partnerLabel='Emisora colaboradora de WNER';
@@ -63,7 +66,7 @@ for(const s of Object.values(stations)){
  play.style.setProperty('--ink-station',s.ink);play.style.setProperty('--wash',s.ink+'24');
  const thumb=node('span','thumb'),img=node('img');img.src=s.external?s.badge:s.cover;img.loading=s.number<5?'eager':'lazy';img.alt='';thumb.append(img);
  const info=node('span','stationText');info.append(node('b','',s.full),s.caption=node('span','caption'));
- const disc=node('span','discBtn');disc.innerHTML=glyph(s.url?'play':'muted-signal');
+ const disc=node('span','discBtn');disc.innerHTML=glyph(s.url?'play':s.manualAudio?'arr':'muted-signal');
  play.append(thumb,info,disc);play.onclick=()=>choose(s.key);rack.append(play);
  const tile=s.tile=node('button','tile'),poster=node('img');poster.alt='';poster.loading='lazy';poster.src=s.cover;
  tile.append(poster,node('b','',s.full),s.sub=node('span'));tile.onclick=()=>{hide($('dial'));choose(s.key)};$('chooser').append(tile);
@@ -85,16 +88,19 @@ $('all').onclick=$('stationsLink').onclick=e=>{e.preventDefault();show($('dial')
 function indicators(){
  for(const s of Object.values(stations)){
   const chosen=s===current(),active=chosen&&state==='live',loading=chosen&&['loading','buffering','retry'].includes(state);
-  const caption=loading?'Conectando':active?'En escucha':!s.url?'Sin señal':s.online===true?'En directo':s.online===false?'Sin señal':s.external?'Católica':s.number===1?'Baladas':'Variada';
+  const manual=manualAccess(s);
+  const caption=manual?manual.name:loading?'Conectando':active?'En escucha':!s.url?'Sin señal':s.online===true?'En directo':s.online===false?'Sin señal':s.manualAudio?.name||(s.external?'Católica':s.number===1?'Baladas':'Variada');
   s.caption.textContent='C'+String(s.number).padStart(2,'0')+' · '+(s.partner?'Colaboradora':caption);
-  s.sub.textContent='Canal '+s.number+' · '+caption;
+  s.sub.textContent='Canal '+s.number+' · '+caption+(manual?' ↗':'');
   if(s.partner){s.play.title=stationTitle(s)+' · '+caption;s.tile.setAttribute('aria-label',stationTitle(s)+' · '+caption)}
+  else if(manual)s.tile.setAttribute('aria-label',stationTitle(s)+' · Ver enlace externo a '+manual.name);
+  else s.tile.removeAttribute('aria-label');
   s.play.classList.toggle('chosen',chosen);s.tile.classList.toggle('chosen',chosen);
-  s.play.classList.toggle('tuning',loading);s.play.classList.toggle('unavailable',!s.url);
+  s.play.classList.toggle('tuning',loading);s.play.classList.toggle('unavailable',!s.url&&!manual);
   s.play.setAttribute('aria-current',String(chosen));s.play.setAttribute('aria-pressed',String(!!(active||loading)));
   const verb=active?'Pausar':loading?'Cancelar':s.url?'Escuchar':'Ver';
-  s.play.setAttribute('aria-label',verb+' canal '+s.number+', '+s.full+(s.partner?', '+partnerLabel:'')+(!s.url?', sin señal':''));
-  icon(s.play,active?'pause':loading?'close':!s.url?'muted-signal':'play');
+  s.play.setAttribute('aria-label',verb+' canal '+s.number+', '+s.full+(s.partner?', '+partnerLabel:'')+(manual?', enlace externo a '+manual.name:!s.url?', sin señal':''));
+  icon(s.play,manual?'arr':active?'pause':loading?'close':!s.url?'muted-signal':'play');
  }
 }
 let mediaKey='';
@@ -103,6 +109,7 @@ function syncMetadata(){
  const s=current(),t=s.song;
  try{
   navigator.mediaSession.playbackState=state==='live'?'playing':state==='paused'?'paused':'none';
+  if(manualAccess(s)){navigator.mediaSession.metadata=null;mediaKey='';return}
   const hd=new URL(s.cover,location.href).href;
   const artwork=[{src:hd,sizes:'1280x1280',type:'image/webp'}];
   // El álbum audible va primero. La portada HD de la emisora es la reserva.
@@ -141,7 +148,11 @@ function drawDetails(s){
   c.append(a.kind==='album'?'Portada · ':'Fotografía · ',creditURL(a.source,origin));
   if(a.license)c.append(' · ',creditURL(a.licenseUrl,a.license));
  }else if(t)c.textContent='Imagen de la emisora';
- $('outside').hidden=!s.url;if(s.url)$('outside').href=s.url;else $('outside').removeAttribute('href');
+ const manual=manualAccess(s),outside=$('outside');
+ if(manual)$('detailCredits').textContent=manual.name+' · Reproductor externo de solo audio';
+ outside.textContent=manual?'Abrir '+manual.name+' en otra pestaña ↗':'Abrir señal de audio';
+ outside.hidden=!s.url&&!manual;
+ if(manual||s.url)outside.href=manual?.player||s.url;else outside.removeAttribute('href');
  paint($('large'),s);
 }
 function creditURL(url,title){
@@ -260,6 +271,7 @@ function recentTitles(s){
  return rows;
 }
 async function showStationList(recent){
+ if(manualAccess(current()))return;
  const version=++listVersion,s=current(),k=voteKey(s),mine=voteFor(k);
  const valid=()=>version===listVersion&&s===current()&&$('ranking').hasAttribute('open');
  rankingStation=s;
@@ -374,6 +386,23 @@ async function refresh(s,urgent=false){
  }finally{s.busy=false;indicators();if(s===current()){syncSong();progress()}}
 }
 function poll(urgent=false){for(const s of Object.values(stations))refresh(s,urgent)}
+function renderManualAccess(manual){
+ $('player').classList.toggle('manual-audio',!!manual);
+ $('listen').hidden=$('topBtn').hidden=!!manual;
+ for(const id of ['manualListen','manualPage']){
+  const link=$(id);
+  link.hidden=!manual;
+  if(!manual){link.removeAttribute('href');link.removeAttribute('aria-label');link.querySelector('span').textContent='';continue}
+  const player=id==='manualListen',text=(player?'Abrir ':'Página oficial de ')+manual.name;
+  link.href=player?manual.player:manual.page;
+  link.querySelector('span').textContent=text;
+  link.setAttribute('aria-label',text+(player?', reproductor externo de solo audio':'')+', en otra pestaña');
+ }
+ if(manual){
+  if($('reserve').hasAttribute('open'))hide($('reserve'));
+  $('voteResult').hidden=true;ballotLayout();
+ }
+}
 function setState(next,message=''){
  state=next;audio=engine?.audio||null;syncVolume();if(next==='loading')scrub=false;
  const s=current(),tuned=!!s.url||!!engine&&s.dynamic&&next!=='error',loading=['loading','retry','buffering'].includes(state),live=state==='live';
@@ -383,14 +412,17 @@ function setState(next,message=''){
  document.documentElement.style.setProperty('--accent',s.ink);
  const base=s.suffix?s.full.slice(0,-s.suffix.length):s.full;
  $('headline').replaceChildren(base,node('span','',s.suffix));$('headline').classList.toggle('long-name',s.full.length>12);
- $('genre').textContent=s.partner?partnerLabel:s.url?s.genre:[s.genre,'Pendiente de emisión'].filter(x=>x&&!s.full.endsWith(' · '+x)).join(' · ');
+ const manual=manualAccess(s);
+ renderManualAccess(manual);
+ $('genre').textContent=manual?'Reproductor externo en otra pestaña':s.partner?partnerLabel:tuned?s.genre:[s.genre,'Pendiente de emisión'].filter(x=>x&&!s.full.endsWith(' · '+x)).join(' · ');
  $('locationName').textContent='Cuba · Canal '+s.number;
  $('listen').querySelector('span').textContent=label;$('listen').setAttribute('aria-label',label+' · '+s.full);
  icon($('listen'),!tuned?'tuner':live?'pause':loading?'close':'play');
- $('feedback').hidden=!message;$('feedbackText').textContent=message;
- $('alternate').hidden=next!=='error';if(s.url)$('alternate').href=s.url;
+ $('feedback').hidden=!!manual||!message;$('feedbackText').textContent=manual?'':message;
+ $('alternate').hidden=next!=='error'||!s.url;if(s.url)$('alternate').href=s.url;else $('alternate').removeAttribute('href');
  $('transport').hidden=!tuned;$('signal').hidden=!tuned;
- if(rankingStation&&rankingStation!==s&&$('ranking').hasAttribute('open'))hide($('ranking'));
+ if((manual||rankingStation&&rankingStation!==s)&&$('ranking').hasAttribute('open'))hide($('ranking'));
+ if(modalStation===selected&&$('details').hasAttribute('open'))drawDetails(s);
  $('topBtn').setAttribute('aria-label','Top 10 y últimas canciones de '+s.full);
  const contact=$('requests'), phone=s.whatsapp||'', digits=phone.replace(/ /g,'').slice(1);
  contact.hidden=!tuned||!/^\+[1-9][0-9 ]+$/.test(phone)||!/^\d{8,15}$/.test(digits);
@@ -402,7 +434,7 @@ function setState(next,message=''){
   contact.title='Pedir una canción en '+s.full;
   contact.setAttribute('aria-label',contact.title+' por WhatsApp al '+phone);
  }
- document.title=selected===landing?landingTitle:s.full+(s.url?' en vivo':' · Sin señal')+(s.partner?' · Colaboradora de WNER':' | WNER Radio Cuba');indicators();syncSong();renderInfo(s);progress();
+ document.title=manual?s.full+' · Canal '+s.number+' | WNER Radio Cuba':selected===landing?landingTitle:s.full+(s.url?' en vivo':' · Sin señal')+(s.partner?' · Colaboradora de WNER':' | WNER Radio Cuba');indicators();syncSong();renderInfo(s);progress();
 }
 function stop(){engine?.stop();engine=null;asked='';closeVote();setState('idle')}
 function start(k,reserve=false){
@@ -582,9 +614,10 @@ $('gain').oninput=e=>{volume=Number(e.target.value);muted=false;syncVolume();try
 $('muteBtn').onclick=()=>{if(!volume){volume=80;muted=false}else muted=!muted;syncVolume()};
 $('shareBtn').onclick=async()=>{
  const url='https://www.wner.es/'+({romance:'romance106.html',neon:'neonradio-xl.html',caridad:'radio-maria-de-la-caridad.html'}[selected]||'#'+selected),title=stations[selected].full;
- if(navigator.share){try{await navigator.share({title,text:'Escucha '+title+' en WNER Radio',url});return}catch(e){if(e.name==='AbortError')return}}
+ const text=manualAccess(current())?stationTitle(current())+' en WNER Radio':'Escucha '+title+' en WNER Radio';
+ if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
  $('shareTitle').textContent=title;$('link').value=url;$('copyLink').textContent='Copiar enlace';
- $('sendWhatsApp').href='https://wa.me/?text='+encodeURIComponent('Escucha '+title+' en WNER Radio '+url);show($('sharePanel'));
+ $('sendWhatsApp').href='https://wa.me/?text='+encodeURIComponent(text+' '+url);show($('sharePanel'));
 };
 $('link').onclick=()=>$('link').select();
 $('copyLink').onclick=async()=>{
@@ -630,8 +663,15 @@ navigator.connection?.addEventListener?.('change',()=>{
 function progress(){
  const s=current(),r=engine?.range(),seek=$('seek');
  const assistance=!s.external&&!s.dynamic&&WnerPrivacy.allows('assistance');
- const bookable=canBook&&!s.dynamic&&(!s.external||s.dvrReady&&Date.now()-s.dvrChecked<45000);
+ const seconds=WnerDial.reservation(s),bookable=canBook&&seconds>0;
+ const halfAvailable=seconds===1800;
  continuity.update(engine,state,r,assistance);
+ if(manualAccess(s)){
+  $('liveText').textContent='Solo audio';
+  $('signalText').textContent=$('length').textContent=$('delay').textContent='';
+  $('goLive').disabled=$('book').hidden=$('book').disabled=true;
+  return;
+ }
  const native=engine?engine.mode==='native':!useMSE;
  const manual=native||!!engine?.clips;
  const online=navigator.onLine!==false,net=online&&!engine?.pending;
@@ -653,7 +693,7 @@ function progress(){
  $('forward').disabled=!shifting||r.ahead<2;
  $('prevSong').disabled=previous(r)==null;
  $('goLive').disabled=!online||!s.url;
- $('length').textContent='TimeShift · '+(!native&&r?.length?time(Math.min(WNER.limit,r.length)):bookable?(engine?.startup===1800?'30 min':'Hasta 1 h'):s.external?'Solo directo':'Directo');
+ $('length').textContent='TimeShift · '+(!native&&r?.length?time(Math.min(WNER.limit,r.length)):bookable?(halfAvailable||engine?.startup===1800?'30 min':'Hasta 1 h'):s.external?'Solo directo':'Directo');
  if(!scrub)$('delay').textContent=engine?.pending?(online?'Reserva · ':'Sin red · ')+time(r.ahead)+' restantes':r?.long?'Llenando reserva…':delay>9?'−'+time(delay)+' del directo':state==='paused'?'En pausa':'';
  if($('reserve').hasAttribute('open')){
   document.querySelector('.assistBox').hidden=!!s.external||s.dynamic;
@@ -662,12 +702,13 @@ function progress(){
   $('reception').textContent=[reception,rate].filter(Boolean).join(' · ');
   $('bufferStats').textContent=r&&!native?'En memoria '+time(r.length)+' · Por escuchar '+time(r.ahead):'';
   const half=engine?.startup===1800;
-  $('book').textContent=half?'Volver a consultar la reserva':'Usar reserva de hasta 1 h';
+  $('book').textContent=halfAvailable?'Usar reserva de 30 min':half&&s.number!==14?'Volver a consultar la reserva':'Usar reserva de hasta 1 h';
   $('explain').textContent=half?'El servidor ha ofrecido 30 minutos. En «Por escuchar» puedes ver cuánto se ha cargado para un corte de cobertura.':!canBook?'La reserva no está disponible en este navegador. Puedes escuchar en directo.':manual?'Elige la reserva para escuchar en diferido y volver hasta una hora, según la reserva disponible. Puede haber una pausa breve entre tramos. En vivo vuelve al directo.':'La escucha en directo acumula hasta una hora desde que empiezas. La pausa conserva el punto de escucha mientras haya espacio.';
-  if(s.external&&!bookable&&canBook)$('explain').textContent='El servidor no ofrece una grabación previa del canal '+s.number+' en este momento. '+(r?.length&&!native?'Puedes volver al audio que ya recibió este dispositivo.':'Puedes escuchar en directo.');
+  if(halfAvailable&&canBook)$('explain').textContent='Noticias tiene 30 minutos de reserva. Pulsa «En vivo» para regresar al directo.';
+  if((s.external||s.number===14)&&!bookable&&canBook)$('explain').textContent='El servidor no ofrece una grabación previa del canal '+s.number+' en este momento. '+(r?.length&&!native?'Puedes volver al audio que ya recibió este dispositivo.':'Puedes escuchar en directo.');
   $('book').hidden=!bookable;$('book').disabled=!online;$('directMode').disabled=navigator.onLine===false;
   $('quota').hidden=!bookable;
-  $('quota').textContent='Una hora usa unos '+(s.number===18?'29 MB a 64 kb/s':'86 MB a 192 kb/s')+'. Sin red solo se puede escuchar el audio ya cargado. Al cambiar de emisora se vacía la memoria del canal anterior.';
+  $('quota').textContent=(halfAvailable?'Media hora usa unos 43 MB a 192 kb/s':'Una hora usa unos '+(s.number===18?'29 MB a 64 kb/s':'86 MB a 192 kb/s'))+'. Sin red solo se puede escuchar el audio ya cargado. Al cambiar de emisora se vacía la memoria del canal anterior.';
  }
 }
 $('seek').oninput=e=>{scrub=true;const r=engine.range();$('delay').textContent='−'+time(r.right-e.target.value)+' del último audio';e.target.style.setProperty('--pos',(e.target.value-r.left)/r.length*100+'%')};
@@ -677,8 +718,8 @@ $('rewind').onclick=()=>engine?.seek(engine.range().at-15);
 $('forward').onclick=()=>engine?.seek(engine.range().at+15);
 $('prevSong').onclick=()=>{const t=previous(engine?.range());if(t!=null)engine.seek(t+.1)};
 $('goLive').onclick=()=>engine?engine.live():start(selected);
-$('bufferInfo').onclick=$('signal').onclick=()=>{show($('reserve'));progress();if(current().external)refresh(current(),true)};
-$('book').onclick=()=>{if(current().external&&(!current().dvrReady||Date.now()-current().dvrChecked>=45000))return;hide($('reserve'));start(selected,true)};
+$('bufferInfo').onclick=$('signal').onclick=()=>{if(manualAccess(current()))return;show($('reserve'));progress();if(current().external)refresh(current(),true);else if(current().number===14)scanDial()};
+$('book').onclick=()=>{if(!canBook||!WnerDial.reservation(current())||navigator.onLine===false)return;hide($('reserve'));start(selected,true)};
 $('directMode').onclick=()=>{hide($('reserve'));$('goLive').click()};
 window.addEventListener('hashchange',()=>{const k=hashKey();if(k&&k!==selected){stop();selected=k;setState('idle');reveal()}});
 window.addEventListener('online',()=>{if(state==='retry')start(selected);else engine?.refillDirect?.(true);poll(true)});

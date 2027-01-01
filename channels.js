@@ -1,4 +1,4 @@
-// Dial compartido con WNER Android c103.
+// Dial compartido con WNER Android c104.
 const WNER = {
   "channels": [
     {
@@ -232,7 +232,12 @@ const WNER = {
       "number": 14,
       "key": "noticias",
       "full": "Noticias",
-      "genre": "",
+      "manualAudio": {
+        "name": "Radio Martí",
+        "player": "https://www.martinoticias.com/embed/player/1/4.html?type=audio",
+        "page": "https://www.martinoticias.com/live/audio/4"
+      },
+      "genre": "Señal de Radio Martí",
       "suffix": "",
       "ink": "#81bafa",
       "cover": "https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_14.webp",
@@ -331,7 +336,7 @@ const WNER = {
   "NON_MUSIC": "\\b(?:anuncios?|jingles?|publicidad|publicitario|publicitaria|comercial(?:es)?|commercials?|ad break|advertisements?|advertising|spots?|cuna publicitaria|promocion(?:es)?|promos?|patrocinado|sweeper|radio id|station id|offline|stream|sin titulo|sin senal|sin emision|sin informacion|no disponible|no hay informacion|no hay datos|sin metadatos|no metadata|desconocid[oa]|no identificad[oa]|sin identificar|sin datos|unknown|untitled|not available|no title|no artist|whats ?app|wner|romance ?106|neon ?radio|clave ?98|cuba ?bpm|canal 4 cmza|la gran cadena ?106)\\b",
   "GENERIC": "null|n ?a|n ?d|undefined|none|s ?t|s ?n|sin nombre|sin artista|artista|artist|titulo|title|song|cancion|track|radio|emisora|musica|musica variada|baladas y pop(?: en espanol)?|canal ?\\d+|en vivo|en directo|en diferido|live|now playing|ahora suena|sonando ahora|conectando|cargando|proximamente|boletin|identificacion|indicativo|advert|ad|spot|(?:pista|track|audio|song|titulo|cancion|file|archivo) ?[0-9]+",
   "fadeMs": 780,
-  "visualCode": 103
+  "visualCode": 104
 };
 
 // La titularidad depende del número de dial. La señal y el DVR se configuran aparte.

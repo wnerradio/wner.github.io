@@ -29,7 +29,8 @@ class RadioStream {
  start(reserve=false,native=false,message='',clips=false){
   if(this.closed)return;
   this.clear();
-  if(this.station.dynamic&&!this.station.url){
+  if(this.station.dynamic&&!this.station.url||this.station.number===14&&
+     (this.station.key!=='noticias'||this.station.url!==WnerDial.newsURL)){
    this.announce('error','Este canal aún no ha recuperado la señal.');return;
   }
   const mse=!native&&!clips&&RadioStream.supported();
@@ -140,7 +141,9 @@ class RadioStream {
     this.msFailed=false;this.start(true,false,'Preparando reserva…',true);return;
    }
    this.start(false,false,'Reserva no disponible. Conectando al directo…');return}
-  if(this.mode==='direct'&&!this.played && navigator.onLine!==false){this.start(false,true);return}
+  // Si el lector pudo inspeccionar Noticias, no reintentar un flujo rechazado
+  // en el reproductor nativo, que no permite comprobar las cabeceras.
+  if(this.mode==='direct'&&!this.played&&this.station.number!==14&&navigator.onLine!==false){this.start(false,true);return}
   this.rejoin();
  }
  refillDirect(immediate=false){
@@ -161,7 +164,7 @@ class RadioStream {
   this.announce('retry',navigator.onLine===false?'Sin Internet. Esperando conexión…':'Recuperando la señal…');
   if(navigator.onLine===false)return;
   const ms=[1200,3000,6000,12000,24000,30000][Math.min(5,this.attempt++)];
-  this.timer=setTimeout(()=>this.start(false,this.attempt%2===1),ms);
+  this.timer=setTimeout(()=>this.start(false,this.station.number!==14&&this.attempt%2===1),ms);
  }
  range(){
   const a=this.audio,at=this.q?.position??a?.currentTime??0;
@@ -195,7 +198,9 @@ class RadioStream {
   this.edge=!reserve;
   const controller=this.controller=new AbortController(),signal=controller.signal;
   const n=this.station.number;
-  const station=n===1?'romance106':n===2?'neonradio':n===18?'caridad':null;
+  const station=n===1?'romance106':n===2?'neonradio':n===14?'canal14':n===18?'caridad':null;
+  if(n===14&&(this.station.key!=='noticias'||this.station.url!==WnerDial.newsURL||
+     reserve&&!WnerDial.reservation(this.station)))throw Error('Noticias no disponible');
   if(reserve&&!station)throw Error('Canal sin reserva');
   const url=reserve?WNER_API+'reserva?channel='+n:this.station.url;
   if(!url)throw Error('Canal sin señal');
@@ -204,16 +209,20 @@ class RadioStream {
    signal.addEventListener('abort',()=>clearTimeout(stop),{once:true});
    this.firstFrameTimer=stop;
   }
-  const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',redirect:reserve?'error':'follow',referrerPolicy:reserve?'origin':'no-referrer'});
+  const reply=await fetch(url,{signal,cache:'no-store',credentials:'omit',method:reserve?'POST':'GET',redirect:reserve||n===14?'error':'follow',referrerPolicy:reserve?'origin':'no-referrer'});
   if(!reply.ok||!reply.body||signal.aborted||a!==this.audio)throw Error('Sin flujo');
   if(!reserve&&!/^audio\/mpeg/i.test(reply.headers.get('Content-Type')||''))throw Error('Formato');
+  if(n===14&&!reserve&&(reply.status!==200||reply.redirected||reply.headers.get('X-WNER-Station')!==station||
+     reply.headers.get('X-WNER-Live')!=='v1')){
+   controller.abort();throw Error('Directo de Noticias sin confirmar');
+  }
   let icy;
   if(reserve){
    const h=reply.headers,startup=h.get('X-WNER-Startup'),rate=h.get('icy-br');
    // El inicio confirmado es independiente del límite de memoria local.
    if(reply.status!==200||reply.redirected||h.get('X-WNER-Station')!==station||
       (startup!=='3600'&&(n===18||startup!=='1800'))||
-      h.get('icy-metaint')!=='4096'||(n===18&&rate!=='64')){
+      h.get('icy-metaint')!=='4096'||(n===18&&rate!=='64')||(n===14&&rate!=='192')){
     controller.abort();throw Error('Reserva sin confirmar para este canal');
    }
    this.startup=Number(startup);
@@ -229,6 +238,7 @@ class RadioStream {
     this.msFailed=true;this.fail(a);
    });
    if(reserve)q.expectedRate=Number(reply.headers.get('icy-br'));
+   if(n===14)q.news=true;
   }catch(e){this.msFailed=!!ms;throw e}
   let init=reserve,initial=[],bytes=0,probe=null;
   while(!signal.aborted&&this.audio===a){
@@ -251,6 +261,7 @@ class RadioStream {
     // resumed stream frequency once before handing it to the live queue.
     if(!this.pending||q!==this.q||this.closed)return;
     probe=probe||new WnerFrames();
+    if(n===14)probe.news=true;
     probe.push(data);
     if(!probe.frequency)continue;
     const trial=probe;
@@ -297,6 +308,9 @@ class WnerFrames {
    base=p;start=this.end;
   };
   while(p+4<=b.length){
+   // Noticias entrega MP3 de tramas independientes de 576 bytes a 48 kHz y 192 kb/s.
+   if(this.news&&(b[p]!==255||b[p+1]!==251||(b[p+2]&254)!==180||(b[p+3]&3)===2||
+      b[p+4]||(b[p+5]&128)))throw Error('Trama de Noticias incompatible');
    const version=(b[p+1]>>3)&3,low=version!==3,h=b[p+2];
    const f=hz[(h>>2)&3]/(version===0?4:low?2:1),rate=(low?lowRates:rates)[h>>4];
    if(b[p]!==255||(b[p+1]&0xe6)!==0xe2||version===1||!rate||!f||
@@ -306,8 +320,8 @@ class WnerFrames {
    // MPEG-2 y 2.5 codifican 576 muestras por trama, frente a 1152 en MPEG-1.
    const length=Math.floor((low?72000:144000)*rate/f)+((h>>1)&1);
    if(p+length>b.length)break;
-   if(!this.frequency&&p+length+3>b.length)break;
-   if(!this.frequency&&(b[p+length]!==255||(b[p+length+1]&254)!==(b[p+1]&254)||
+   if(!this.news&&!this.frequency&&p+length+3>b.length)break;
+   if(!this.news&&!this.frequency&&(b[p+length]!==255||(b[p+length+1]&254)!==(b[p+1]&254)||
       (b[p+length+2]&12)!==(h&12))){p++;base=p;continue}
    this.frequency=f;this.end+=(low?576:1152)/f;p+=length;
    if(this.end-start>=.96)cut();
