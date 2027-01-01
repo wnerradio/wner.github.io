@@ -80,7 +80,7 @@ window.WnerPrivacy=(()=>{
  function decide(all){
   const p=defaults();p.until=Date.now()+duration;
   for(const n of types)p[n]=all==null?$('allow-'+n).checked:all;
-  if(all===true)p.assistance=allows('assistance');
+  // Aceptar todo incluye compartir la recepción. Configurar conserva la elección individual.
   selection=p;cleanup();
   try{localStorage.setItem(key,JSON.stringify(p))}catch{try{localStorage.removeItem(key)}catch{}}
   close();checkExpiry();announce();

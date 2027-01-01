@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "protocol": "WNER1",
-  "androidCode": 110,
-  "webBuild": 15,
+  "androidCode": 114,
+  "webBuild": 19,
   "firstPartner": 18,
   "startupSeconds": 20,
   "bufferSeconds": 3600,
@@ -15,7 +15,6 @@
   "dvr": {
     "1": "romance106",
     "2": "neonradio",
-    "14": "canal14",
-    "18": "caridad"
+    "14": "canal14"
   }
 }

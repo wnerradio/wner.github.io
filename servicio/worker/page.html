@@ -146,15 +146,6 @@ h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
  .hero-copy{width:100%}
 }
 
-#caridad{--accent:#f4d2a0;--card:#3f3028;grid-column:1/-1;border-color:#f4d2a043;background:linear-gradient(135deg,#3b2d26,#221923 82%)}
-#caridad .collab-logo,#caridad .music-art{background:#fffaf0}
-#caridad .current-track,#caridad .now-playing iframe{background:#fff3dc;color:#2a1c17}
-.collab-link{display:inline-block;margin-top:.4rem;font-size:.81rem;color:#ffe1b4;text-decoration-thickness:1px;text-underline-offset:.2em}
-@media(min-width:850px){
- #caridad{grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr);align-content:start}
- #caridad .audio-controls{grid-column:3;grid-row:1;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;justify-self:stretch}#caridad .audio-controls audio{width:100%;height:3rem}
- #caridad .now-playing{grid-column:2/-1}
-}
 </style>
 </head>
 <body>
@@ -226,32 +217,6 @@ h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
                 </div>
             </div>
         </div>
-        <div class="radio-station" id="caridad" aria-labelledby="caridad-title">
-            <img class="collab-logo" src="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" width="87" height="87" alt="Logo de Radio María de la Caridad">
-            <div class="radio-station-info">
-                <span class="station-tag">03 / Emisora colaboradora</span>
-                <h2 id="caridad-title">Radio María de la Caridad</h2>
-                <p>Radio católica de Cuba. Música, oración y programas desde sus diócesis.</p>
-                <a class="collab-link" href="https://www.atom.bio/radiomariadelacaridad" rel="noopener noreferrer" target="_blank">Enlaces de la emisora ↗</a>
-            </div>
-            <div class="audio-controls">
-                <audio id="audio3" controls preload="none" aria-label="Reproductor de Radio María de la Caridad">
-                    <source src="https://usa6.fastcast4u.com/proxy/aserranog/stream" type="audio/mpeg">
-                    Tu navegador no soporta la reproducción de audio.
-                </audio>
-                <button class="stop-button" onclick="stopAudio('audio3')" aria-label="Detener Radio María de la Caridad">DETENER</button>
-            </div>
-            <div class="now-playing">
-                <p class="now-playing-label">Sonando ahora</p>
-                <div class="music-display" data-art-station="caridad">
-                    <img class="music-art" src="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" data-default="https://res.cloudinary.com/dq0gbgsdy/image/upload/c_limit,w_87,h_87/v1790915650/uploads/sEZNmwzjl.png" width="67" height="67" alt="" referrerpolicy="no-referrer">
-                    <div class="music-text"><p class="current-track" hidden></p>
-                        <iframe title="Sonando ahora en Radio María de la Caridad" sandbox referrerpolicy="no-referrer" src="https://usa6.fastcast4u.com/proxy/aserranog/currentsong?sid=1" data-track-source="https://usa6.fastcast4u.com/proxy/aserranog/currentsong?sid=1"></iframe>
-                        <p class="music-credit" hidden><span></span> <a class="art-file" rel="noopener noreferrer" target="_blank">Fuente</a> · <a class="art-license" rel="noopener noreferrer" target="_blank"></a></p>
-                    </div>
-                </div>
-            </div>
-        </div>
         <div class="justified-text">
             <p>WNER Radio Online es la mejor Cadena de Radio de Cuba, reconocida en la Florida, España, América y todos los países de habla hispana. Ofrecemos la mejor música variada y romántica a través de nuestras emisoras NeonRadioXL y Romance106. Escúchanos en vivo desde cualquier parte del mundo a través de la mayoría de las plataformas de Radio Online.</p>
         </div>
@@ -304,7 +269,8 @@ h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
     let last=0;
     function reset(slot){
         const img=slot.querySelector('.music-art');
-        img.alt=''; if(img.getAttribute('src')!==img.dataset.default)img.src=img.dataset.default;
+        img.alt=''; delete img.dataset.primary; delete img.dataset.backup;
+        if(img.getAttribute('src')!==img.dataset.default)img.src=img.dataset.default;
         slot.querySelector('.music-credit').hidden=true;
     }
     function apply(slot, data){
@@ -316,7 +282,11 @@ h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
         if(!a?.url){reset(slot);return;}
         const img=slot.querySelector('.music-art'), credit=slot.querySelector('.music-credit');
         img.alt=a.kind==='album'?'Portada de '+data.track.title:'Foto de '+data.track.artist;
-        if(img.getAttribute('src')!==a.url)img.src=a.url;
+        if(img.dataset.primary!==a.url){
+            img.dataset.primary=a.url;
+            img.dataset.backup=a.original||'';
+            img.src=a.url;
+        }
         credit.querySelector('span').textContent=(a.kind==='album'?'Portada':'Foto del artista')+(a.credit?' · '+a.credit:'')+' ·';
         credit.querySelector('.art-file').href=a.source;
         const license=credit.querySelector('.art-license');license.href=a.licenseUrl;license.textContent=a.license;
@@ -327,12 +297,18 @@ h1{font-size:clamp(2.45rem,5.25vw,4.55rem);margin-bottom:.72rem}
         last=Date.now();
         await Promise.all(slots.map(async slot=>{
             try{
-                const r=await fetch(endpoint+'?station='+slot.dataset.artStation,{credentials:'omit',signal:AbortSignal.timeout(14000)});
+                const r=await fetch(endpoint+'?station='+slot.dataset.artStation,{credentials:'omit',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(18000):undefined});
                 apply(slot,r.ok?await r.json():null);
             }catch{apply(slot,null);}
         }));
     }
-    for(const slot of slots)slot.querySelector('.music-art').addEventListener('error',()=>reset(slot));
+    for(const slot of slots){
+        const img=slot.querySelector('.music-art');
+        img.addEventListener('error',()=>{
+            if(img.dataset.backup){const backup=img.dataset.backup;delete img.dataset.backup;img.src=backup;}
+            else if(img.dataset.primary){reset(slot);}
+        });
+    }
     refresh(); setInterval(refresh,30000); document.addEventListener('visibilitychange',refresh);
 })();
 </script>

@@ -26,7 +26,3 @@ seguridad de la portada original, no un archivo para publicar junto al índice.
 Esta versión añade la bandera cubana, el lema y la silueta de Cuba con
 la Isla de la Juventud. Silueta basada en Natural Earth 1:50m, dominio
 público: https://www.naturalearthdata.com/downloads/50m-cultural-vectors/ .
-
-Radio María de la Caridad se añade en tercer lugar como colaboradora.
-Usa el enlace de streaming facilitado, el logo de su web oficial y el título
-que entrega su señal FastCast4u.

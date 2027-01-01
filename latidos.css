@@ -24,9 +24,9 @@
   background:#0b0f24c9;border:1px solid #ffffff3d;
   border-color:color-mix(in srgb,var(--accent) 45%,transparent)
 }
-#latido svg,#latidoDetalle svg{width:20px;height:20px;fill:transparent;stroke:currentColor;stroke-width:1.9}
+#latido svg,#latidoDetalle svg{width:23px;height:23px;fill:#ff5176;stroke:#ff809c;stroke-width:1.3}
 #latido:not(:disabled):hover::before,#latido:focus-visible::before{border-color:currentColor}
-#latido.encendido svg,#latido:active:not(:disabled) svg,#latidoDetalle.encendido svg,#latidoDetalle:active svg{fill:currentColor}
+#latido.encendido svg,#latido:active:not(:disabled) svg,#latidoDetalle.encendido svg,#latidoDetalle:active svg{fill:#fff;stroke:#fff}
 #latido.encendido::before{box-shadow:0 0 13px color-mix(in srgb,var(--accent) 45%,transparent)}
 #latidos,.latidosDetalle{
   position:absolute;top:0;bottom:0;right:0;width:13.5%;pointer-events:none;
@@ -90,3 +90,6 @@ footer .links a.apoyar svg{width:14px;height:14px}
   .con-latidos #player .kicker #flag{display:none}
   .con-latidos #player .kicker #country{font-size:11px}
 }
+
+#turntable #sleeve[aria-describedby="latidoAyuda"]{-webkit-touch-callout:none}
+#latido,#latidoDetalle{touch-action:manipulation}

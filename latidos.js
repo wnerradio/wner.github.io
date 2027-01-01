@@ -74,7 +74,8 @@ window.WnerLatidos=function(getPlayer,showDetails){
  let session=null,flashTimer;
  // El toque se confirma en el propio equipo incluso cuando la red se reserva para el audio.
  function listening({engine,state,station}){
-  return !!((state==='live'||state==='buffering')&&engine?.station===station&&engine.played&&
+  return !!(Number.isInteger(station?.number)&&station.number>=1&&station.number<=17&&
+   (state==='live'||state==='buffering')&&engine?.station===station&&engine.played&&
    !engine.closed&&!engine.paused&&engine.audio&&!engine.audio.error&&!document.hidden);
  }
  function moving({engine,scrub}){

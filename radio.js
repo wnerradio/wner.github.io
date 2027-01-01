@@ -4,14 +4,7 @@ const $=id=>document.getElementById(id);
 const continuity=new WnerContinuity();
 window.WnerAudioPriority=()=>continuity.priority;
 const useMSE=RadioStream.supported(),canBook=useMSE||RadioStream.canUseClips();
-const stations=Object.fromEntries(WNER.channels.map(x=>[x.key,{...x,logo:x.logo||x.cover,tracks:[],online:null}]));
-// La portada original de C18 sustituye la revisión anterior también en cachés de un día.
-for(const s of Object.values(stations)){
- if(s.number===18){
-  s.cover+='?v='+s.coverHash.slice(0,12);
-  s.badge+='?v='+s.badgeHash.slice(0,12);
- }
-}
+const stations=Object.fromEntries(WNER.channels.filter(s=>Number.isInteger(s.number)&&s.number>=1&&s.number<=17).map(x=>[x.key,{...x,logo:x.logo||x.cover,tracks:[],online:null}]));
 const api=async(path,ms=12000)=>{
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),ms);
  try{const r=await fetch(WNER_API+path,{credentials:'omit',cache:'no-store',signal:ac.signal});if(!r.ok)throw Error('Sin respuesta');return await r.json()}finally{clearTimeout(timer)}
@@ -64,7 +57,7 @@ for(const s of Object.values(stations)){
  const play=s.play=node('button','station');play.type='button';play.dataset.station=s.key;
  play.dataset.affiliation=WNER.affiliation(s.number);
  play.style.setProperty('--ink-station',s.ink);play.style.setProperty('--wash',s.ink+'24');
- const thumb=node('span','thumb'),img=node('img');img.src=s.external?s.badge:s.cover;img.loading=s.number<5?'eager':'lazy';img.alt='';thumb.append(img);
+ const thumb=node('span','thumb'),img=node('img');img.src=s.cover;img.loading=s.number<5?'eager':'lazy';img.alt='';thumb.append(img);
  const info=node('span','stationText');info.append(node('b','',s.full),s.caption=node('span','caption'));
  const disc=node('span','discBtn');disc.innerHTML=glyph(s.url?'play':s.manualAudio?'arr':'muted-signal');
  play.append(thumb,info,disc);play.onclick=()=>choose(s.key);rack.append(play);
@@ -89,7 +82,7 @@ function indicators(){
  for(const s of Object.values(stations)){
   const chosen=s===current(),active=chosen&&state==='live',loading=chosen&&['loading','buffering','retry'].includes(state);
   const manual=manualAccess(s);
-  const caption=manual?manual.name:loading?'Conectando':active?'En escucha':!s.url?'Sin señal':s.online===true?'En directo':s.online===false?'Sin señal':s.manualAudio?.name||(s.external?'Católica':s.number===1?'Baladas':'Variada');
+  const caption=manual?manual.name:loading?'Conectando':active?'En escucha':!s.url?'Sin señal':s.online===true?'En directo':s.online===false?'Sin señal':s.manualAudio?.name||(s.number===1?'Baladas':'Variada');
   s.caption.textContent='C'+String(s.number).padStart(2,'0')+' · '+(s.partner?'Colaboradora':caption);
   s.sub.textContent='Canal '+s.number+' · '+caption+(manual?' ↗':'');
   if(s.partner){s.play.title=stationTitle(s)+' · '+caption;s.tile.setAttribute('aria-label',stationTitle(s)+' · '+caption)}
@@ -132,7 +125,7 @@ window.addEventListener('wnervisual', e=>{
  if(!updated.length)return;
  for(const s of updated){
   const thumb=s.play.querySelector('img'),poster=s.tile.querySelector('img');
-  WnerVisual.swap(thumb,s.external?s.badge:s.cover,s.external?s.originalBadge:s.originalCover);
+  WnerVisual.swap(thumb,s.cover,s.originalCover);
   WnerVisual.swap(poster,s.cover,s.originalCover);
  }
  if(updated.includes(current())){flip();syncMetadata()}
@@ -283,7 +276,7 @@ async function showStationList(recent){
  $('rankingTitle').textContent=stationTitle(s);
  $('best').setAttribute('aria-pressed',String(!recent));
  $('recent').setAttribute('aria-pressed',String(recent));
- $('recent').textContent=s.external?'Últimas emisiones':'Últimas canciones';
+ $('recent').textContent='Últimas canciones';
  $('rankMessage').textContent=recent?'Consultando las últimas canciones…':'Consultando la clasificación…';
  $('rankList').replaceChildren();
  $('myChoice').textContent=mine&&!recent?'Tu voto para «'+s.song.title+'» es «'+(mine==='up'?'Me gusta':'No me gusta')+'».':'';
@@ -301,7 +294,7 @@ async function showStationList(recent){
    if(!valid())return;
    const items=recentTitles(s);
    $('rankMessage').textContent=items.length?'Última hora de emisión · Hora de tu dispositivo.':
-    s.external?'Todavía no hay títulos recientes.':s.url?'Aún no hay canciones identificadas en la última hora.':'La lista aparecerá cuando esta emisora comience a emitir.';
+    s.url?'Aún no hay canciones identificadas en la última hora.':'La lista aparecerá cuando esta emisora comience a emitir.';
    for(const item of items)row(item,new Date(item.time).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}));
    return;
   }
@@ -333,7 +326,7 @@ function audible(s){
  }
  if(!s.url||s.online===false&&(!engine||!engine.played))return null;
  const when=now-(r?.delay||0)*1000, row=s.tracks.find(x=>x.time<=when+400);
- if(!row||when-row.time>(s.external?10800000:1200000))return null;
+ if(!row||when-row.time>1200000)return null;
  return row;
 }
 function syncSong(){
@@ -356,6 +349,7 @@ function syncSong(){
 }
 window.addEventListener('wnerprivacy',()=>{
  if(!WnerPrivacy.allows('assistance'))continuity.reset();
+ else if(!receiveEnabled())WnerPrivacy.set(receiveKey,'on');
  progress();
  for(const s of Object.values(stations)){
   if(!WnerPrivacy.allows('art')){s.art=null;s.searching=false;s.nextCover=0}
@@ -372,16 +366,9 @@ async function refresh(s,urgent=false){
   const d=await api('status?channel='+s.number);
   if(d.channel!==s.number||!Array.isArray(d.tracks))throw Error();
   s.online=d.online;s.rate=d.bitrate;s.clock=Number(d.checked)-Date.now();s.recency=Date.now();
-  if(s.external){
-   s.dvrReady=d.dvrReady===true;s.dvrChecked=Date.now();
-   if(d.online===false)s.tracks=[];
-   if(d.tracks.length){
-    const keep=s.tracks.filter(x=>!d.tracks.some(y=>Math.abs(x.time-y.time)<2000)&&s.clock+Date.now()-x.time<3600000);
-    s.tracks=[...d.tracks,...keep].sort((a,b)=>b.time-a.time).slice(0,64);
-   }
-  }else if(d.tracks.length)s.tracks=d.tracks;
+  if(d.tracks.length)s.tracks=d.tracks;
  }catch{
-  s.online=null;s.rate=null;if(s.external)s.dvrReady=false;
+  s.online=null;s.rate=null;
   const t=engine&&s===current()?await Catalogo.read(s.key).catch(()=>null):null;
   if(t&&!t.previous){
    const label=[t.artist,t.title].filter(Boolean).join(' - ');
@@ -575,22 +562,18 @@ function finishDrag(){
 window.addEventListener('pointerdown',e=>{
  if(swipe&&e.pointerId!==swipe.id){swipe.moved=true;finishDrag()}
  const zoom=e.target.closest?.('#ampliarPortada');
- let inside=!!zoom||cover.contains(e.target);
- // La portada se estrecha al girar, pero su zona táctil sigue siendo el cuadrado completo.
- if(!inside&&e.target===platter&&cover.classList.contains('turning')){
-  const box=platter.getBoundingClientRect();
-  inside=Math.abs(e.clientX-box.left-box.width/2)<=cover.clientWidth/2;
- }
+ // El carril de los corazones y la portada conservan la misma zona táctil durante el giro.
+ const inside=!!zoom||cover.contains(e.target)||e.target===platter;
  if(!inside||!e.isPrimary||e.button!==0)return;
  movement?.cancel();suppressClickUntil=0;
- swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,zoom,at:performance.now(),min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
+ swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,zoom,slop:e.pointerType==='mouse'?11:20,min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
  try{(zoom||cover).setPointerCapture(e.pointerId)}catch{}
 },true);
 cover.addEventListener('dragstart',e=>e.preventDefault());
 window.addEventListener('pointermove',e=>{
  if(!swipe||swipe.id!==e.pointerId)return;
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
- if(Math.hypot(dx,dy)<11)return;
+ if(Math.hypot(dx,dy)<swipe.slop)return;
  swipe.moved=true;
  if(!swipe.axis)swipe.axis=Math.abs(dx)>Math.abs(dy)*1.4?'x':'y';
  if(swipe.axis!=='x')return;
@@ -605,7 +588,8 @@ window.addEventListener('pointermove',e=>{
   }
  }
 },true);
-for(const event of ['pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
+platter.addEventListener('contextmenu',e=>{if(swipe&&state==='live'&&swipe.slop===20)e.preventDefault()});
+window.addEventListener('pointercancel',e=>{
  if(swipe?.id===e.pointerId){swipe.moved=true;finishDrag()}
 },true);
 window.addEventListener('blur',finishDrag);
@@ -613,9 +597,9 @@ window.addEventListener('pointerup',e=>{
  if(!swipe||swipe.id!==e.pointerId)return;
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dir=dx>0?1:-1;
  const valid=swipe.key===selected&&swipe.axis!=='y'&&Math.abs(dx)>=swipe.min&&Math.abs(dx)>Math.abs(dy)*1.6;
- swipe.moved=swipe.moved||Math.hypot(dx,dy)>=11;
+ swipe.moved=swipe.moved||Math.hypot(dx,dy)>=swipe.slop;
  const zoom=swipe.zoom;
- const tapped=!swipe.moved&&swipe.key===selected&&performance.now()-swipe.at<550;
+ const tapped=!swipe.moved&&swipe.key===selected;
  finishDrag();
  // El toque se confirma al soltar, sin esperar al segundo ni depender del
  // clic que sintetizan los navegadores. La lupa conserva su clic nativo.
@@ -648,7 +632,7 @@ function syncVolume(){
 $('gain').oninput=e=>{volume=Number(e.target.value);muted=false;syncVolume();try{WnerPrivacy.set('wner.volume',String(volume))}catch{}};
 $('muteBtn').onclick=()=>{if(!volume){volume=80;muted=false}else muted=!muted;syncVolume()};
 $('shareBtn').onclick=async()=>{
- const url='https://www.wner.es/'+({romance:'romance106.html',neon:'neonradio-xl.html',caridad:'radio-maria-de-la-caridad.html'}[selected]||'#'+selected),title=stations[selected].full;
+ const url='https://www.wner.es/'+({romance:'romance106.html',neon:'neonradio-xl.html'}[selected]||'#'+selected),title=stations[selected].full;
  const text=manualAccess(current())?stationTitle(current())+' en WNER Radio':'Escucha '+title+' en WNER Radio';
  if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e.name==='AbortError')return}}
  $('shareTitle').textContent=title;$('link').value=url;$('copyLink').textContent='Copiar enlace';
@@ -666,9 +650,12 @@ function previous(r){
  const eligible=marks.filter((c,i)=>c.at>=r.left&&c.at<r.at-1&&marks[i+1]?.at<=r.at&&marks[i+1]?.at-c.at>=WNER.minTrack&&Catalogo.track(c.label)?.kind==='music').slice(-WNER.songs);
  return eligible[eligible.length-1]?.at??null;
 }
-function assistView(r,enabled){
+const receiveKey='wner.choice.receive.v1';
+function receiveEnabled(){return WnerPrivacy.get(receiveKey)!=='off'}
+function assistView(r,enabled,receiving){
  const c=continuity,p=c.plan;
- $('assistToggle').checked=enabled;
+ $('assistToggle').checked=receiving;
+ $('assistSend').checked=enabled;
  $('confirmNetwork').hidden=!c.usable||c.network!=='unknown';
  $('mobileNow').checked=c.confirmed;
  const note=$('protection');
@@ -678,17 +665,29 @@ function assistView(r,enabled){
   text=!engine?'La asistencia se conecta al escuchar.':state==='paused'?'Asistencia en pausa.':
    navigator.connection?.saveData?'Asistencia local para ahorrar datos.':
    engine.mode==='native'?'El directo nativo no permite medir las tramas. Usa la reserva para activar la asistencia.':
-   current().external||current().dynamic?(c.forecast?'Predicción de cortes en este dispositivo.':'Asistencia local.'):
+   current().dynamic?(c.forecast?'Predicción de cortes en este dispositivo.':'Asistencia local.'):
    engine.pending||navigator.onLine===false?'Sin conexión con el asesor.':
    p?(p.maintenance?'Mantenimiento previsto.':p.shared?'Aviso compartido en esta emisora.':'Asistencia de WNER conectada.')+
     ' Reserva aconsejada '+time(c.goal)+'.':
    c.failed?'Asistencia local. WNER volverá a intentarlo.':
    c.request?'Consultando la reserva con WNER…':r?.ahead<8?'Se necesitan 8 segundos de audio por escuchar para consultar a WNER.':'Esperando audio para consultar a WNER.';
  }
+ if(receiving&&c.bulletin){
+  text=c.bulletin.maintenance?'WNER avisa de mantenimiento próximo.':'WNER ha detectado cortes de recepción en este canal.';
+ }else if(receiving&&!enabled&&c.predicted)text='La reserva podría agotarse. Se dará prioridad al audio.';
  if(c.priority)text=(text?text+' ':'')+'El audio tiene prioridad. Las carátulas y otras consultas pueden esperar.';
  note.textContent=text;note.hidden=!text;
 }
-$('assistToggle').onchange=e=>WnerPrivacy.assistance(e.target.checked);
+$('assistToggle').onchange=e=>{
+ WnerPrivacy.set(receiveKey,e.target.checked?'on':'off');
+ if(!e.target.checked&&WnerPrivacy.allows('assistance'))WnerPrivacy.assistance(false);
+ continuity.reset();progress();
+};
+$('assistSend').onchange=e=>{
+ if(e.target.checked)WnerPrivacy.set(receiveKey,'on');
+ WnerPrivacy.assistance(e.target.checked);
+ progress();
+};
 $('mobileNow').onchange=e=>{continuity.confirmMobile(e.target.checked);progress()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)continuity.reset()});
 window.addEventListener('offline',()=>continuity.reset());
@@ -701,7 +700,8 @@ function progress(){
  const assistance=WnerPrivacy.allows('assistance');
  const seconds=WnerDial.reservation(s),bookable=canBook&&seconds>0;
  const halfAvailable=seconds===1800;
- continuity.update(engine,state,r,assistance);
+ const receiving=receiveEnabled();
+ continuity.update(engine,state,r,assistance,receiving);
  latidos?.sync();
  if(manualAccess(s)){
   $('liveText').textContent='Solo audio';
@@ -719,7 +719,7 @@ function progress(){
  $('signalText').textContent=rate&&net&&s.online&&!continuity.priority?rate:continuity.priority&&net?'Reserva':reception;
  $('signal').title=reception+' · Consultar la reserva';
  $('signal').setAttribute('aria-label',[reception,rate,'Consultar la reserva'].filter(Boolean).join(' · '));
- $('liveText').textContent=!s.url?'Sin señal':({loading:'Conectando',retry:'Reconectando',buffering:'Cargando',error:'Sin conexión',paused:'En pausa'})[state]||(delay>9?'Diferido':s.online===false&&state==='idle'?'Sin señal':'En directo');
+ $('liveText').textContent=!s.url?'Sin señal':({loading:'Conectando',retry:'Reconectando',buffering:'Cargando',error:'Sin conexión',paused:'En pausa'})[state]||(delay>9?'Diferido':state==='idle'?(s.online===false?'Sin señal':'Disponible'):'En directo');
  if(!scrub){
   seek.min=r?.left||0;seek.max=r?.right||0;seek.value=r?.at||0;
   seek.style.setProperty('--pos',(shifting?Math.max(0,Math.min(100,(r.at-r.left)/r.length*100)):0)+'%');
@@ -730,11 +730,11 @@ function progress(){
  $('forward').disabled=!shifting||r.ahead<2;
  $('prevSong').disabled=previous(r)==null;
  $('goLive').disabled=!online||!s.url;
- $('length').textContent='TimeShift · '+(!native&&r?.length?time(Math.min(WNER.limit,r.length)):bookable?(halfAvailable||engine?.startup===1800?'30 min':'Hasta 1 h'):s.external?'Solo directo':'Directo');
+ $('length').textContent='TimeShift · '+(!native&&r?.length?time(Math.min(WNER.limit,r.length)):bookable?(halfAvailable||engine?.startup===1800?'30 min':'Hasta 1 h'):'Directo');
  if(!scrub)$('delay').textContent=engine?.pending?(online?'Reserva · ':'Sin red · ')+time(r.ahead)+' restantes':r?.long?'Llenando reserva…':delay>9?'−'+time(delay)+' del directo':state==='paused'?'En pausa':'';
  if($('reserve').hasAttribute('open')){
-  document.querySelector('.assistBox').hidden=!!s.external||s.dynamic;
-  assistView(r,assistance);
+  document.querySelector('.assistBox').hidden=s.dynamic;
+  assistView(r,assistance,receiving);
   $('reserveTitle').textContent=stationTitle(s);
   $('reception').textContent=[reception,rate].filter(Boolean).join(' · ');
   $('bufferStats').textContent=r&&!native?'En memoria '+time(r.length)+' · Por escuchar '+time(r.ahead):'';
@@ -742,10 +742,10 @@ function progress(){
   $('book').textContent=halfAvailable?'Usar reserva de 30 min':half&&s.number!==14?'Volver a consultar la reserva':'Usar reserva de hasta 1 h';
   $('explain').textContent=half?'El servidor ha ofrecido 30 minutos. En «Por escuchar» puedes ver cuánto se ha cargado para un corte de cobertura.':!canBook?'La reserva no está disponible en este navegador. Puedes escuchar en directo.':manual?'Elige la reserva para escuchar en diferido y volver hasta una hora, según la reserva disponible. Puede haber una pausa breve entre tramos. En vivo vuelve al directo.':'La escucha en directo acumula hasta una hora desde que empiezas. La pausa conserva el punto de escucha mientras haya espacio.';
   if(halfAvailable&&canBook)$('explain').textContent='Noticias tiene 30 minutos de reserva. Pulsa «En vivo» para regresar al directo.';
-  if((s.external||s.number===14)&&!bookable&&canBook)$('explain').textContent='El servidor no ofrece una grabación previa del canal '+s.number+' en este momento. '+(r?.length&&!native?'Puedes volver al audio que ya recibió este dispositivo.':'Puedes escuchar en directo.');
+  if(s.number===14&&!bookable&&canBook)$('explain').textContent='El servidor no ofrece una grabación previa del canal '+s.number+' en este momento. '+(r?.length&&!native?'Puedes volver al audio que ya recibió este dispositivo.':'Puedes escuchar en directo.');
   $('book').hidden=!bookable;$('book').disabled=!online;$('directMode').disabled=navigator.onLine===false;
   $('quota').hidden=!bookable;
-  $('quota').textContent=(halfAvailable?'Media hora usa unos 43 MB a 192 kb/s':'Una hora usa unos '+(s.number===18?'29 MB a 64 kb/s':'86 MB a 192 kb/s'))+'. Sin red solo se puede escuchar el audio ya cargado. Al cambiar de emisora se vacía la memoria del canal anterior.';
+  $('quota').textContent=(halfAvailable?'Media hora usa unos 43 MB a 192 kb/s':'Una hora usa unos 86 MB a 192 kb/s')+'. Sin red solo se puede escuchar el audio ya cargado. Al cambiar de emisora se vacía la memoria del canal anterior.';
  }
 }
 $('seek').oninput=e=>{scrub=true;const r=engine.range();$('delay').textContent='−'+time(r.right-e.target.value)+' del último audio';e.target.style.setProperty('--pos',(e.target.value-r.left)/r.length*100+'%')};
@@ -755,7 +755,7 @@ $('rewind').onclick=()=>engine?.seek(engine.range().at-15);
 $('forward').onclick=()=>engine?.seek(engine.range().at+15);
 $('prevSong').onclick=()=>{const t=previous(engine?.range());if(t!=null)engine.seek(t+.1)};
 $('goLive').onclick=()=>engine?engine.live():start(selected);
-$('bufferInfo').onclick=$('signal').onclick=()=>{if(manualAccess(current()))return;show($('reserve'));progress();if(current().external)refresh(current(),true);else if(current().number===14)scanDial()};
+$('bufferInfo').onclick=$('signal').onclick=()=>{if(manualAccess(current()))return;show($('reserve'));progress();if(current().number===14)scanDial()};
 $('book').onclick=()=>{if(!canBook||!WnerDial.reservation(current())||navigator.onLine===false)return;hide($('reserve'));start(selected,true)};
 $('directMode').onclick=()=>{hide($('reserve'));$('goLive').click()};
 window.addEventListener('hashchange',()=>{const k=hashKey();if(k&&k!==selected){stop();selected=k;setState('idle');reveal()}});

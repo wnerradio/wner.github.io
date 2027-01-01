@@ -1,4 +1,4 @@
-// Dial compartido con WNER Android c110.
+// Dial compartido con WNER Android c114.
 const WNER = {
   "channels": [
     {
@@ -300,26 +300,6 @@ const WNER = {
       ],
       "coverHash": "8d7d16d7b90f96a9534784ead5bf1be557443ea4f413da8cbefa4fef46be20af",
       "badgeHash": "ef411720a1e0a844344e46da15f796b08d0a66a4a2930d55040d4999fc5ac465"
-    },
-    {
-      "number": 18,
-      "key": "caridad",
-      "full": "Radio María de la Caridad",
-      "genre": "Música y programas católicos",
-      "suffix": " de la Caridad",
-      "ink": "#9cd9ff",
-      "cover": "https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_18.webp",
-      "badge": "https://wner-radio-web.drenpermar.chatgpt.site/img/wn_badge_18.webp",
-      "url": "https://usa6.fastcast4u.com/proxy/aserranog/stream",
-      "external": true,
-      "palette": [
-        14296101,
-        282539,
-        13741107
-      ],
-      "coverHash": "1978d8c65066181479252434b242304a619162e984df5be0da4431500efea77f",
-      "badgeHash": "14e5bd1ecb9d6a2442b64e470a6b11b1b90211f973e50f6bc37857039e9db4d7",
-      "whatsapp": "+53 5 3215546"
     }
   ],
   "turnMs": 800,
@@ -336,7 +316,7 @@ const WNER = {
   "NON_MUSIC": "\\b(?:anuncios?|jingles?|publicidad|publicitario|publicitaria|comercial(?:es)?|commercials?|ad break|advertisements?|advertising|spots?|cuna publicitaria|promocion(?:es)?|promos?|patrocinado|sweeper|radio id|station id|offline|stream|sin titulo|sin senal|sin emision|sin informacion|no disponible|no hay informacion|no hay datos|sin metadatos|no metadata|desconocid[oa]|no identificad[oa]|sin identificar|sin datos|unknown|untitled|not available|no title|no artist|whats ?app|wner|romance ?106|neon ?radio|clave ?98|cuba ?bpm|canal 4 cmza|la gran cadena ?106)\\b",
   "GENERIC": "null|n ?a|n ?d|undefined|none|s ?t|s ?n|sin nombre|sin artista|artista|artist|titulo|title|song|cancion|track|radio|emisora|musica|musica variada|baladas y pop(?: en espanol)?|canal ?\\d+|en vivo|en directo|en diferido|live|now playing|ahora suena|sonando ahora|conectando|cargando|proximamente|boletin|identificacion|indicativo|advert|ad|spot|(?:pista|track|audio|song|titulo|cancion|file|archivo) ?[0-9]+",
   "fadeMs": 780,
-  "visualCode": 110
+  "visualCode": 114
 };
 
 // La titularidad depende del número de dial. La señal y el DVR se configuran aparte.

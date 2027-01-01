@@ -494,15 +494,6 @@ dialog[open]>form[method=dialog]{position:sticky;top:0;z-index:6}
  #appleInstall{gap:5px;padding-inline:9px}
  #reserveTitle,#updatesTitle{padding-top:7px;font-size:22px}
 }
-body[data-radio=caridad] #headline.long-name{font-size:clamp(28px,4.4vw,56px);line-height:1.04;letter-spacing:-.05em}
-body[data-radio=caridad] #headline span{display:block;font-size:.73em;letter-spacing:-.03em}
-body[data-radio=caridad] .contact{justify-content:center}
-.station[data-station=caridad] .thumb img{object-fit:contain}
-@media(max-height:480px),(max-width:560px){
- body[data-radio=caridad] #headline.long-name{font-size:clamp(19px,6.6vw,27px)}
- body[data-radio=caridad] #headline span{display:inline}
-}
-
 #chooser .dial-group{grid-column:1/-1;margin:4px 0 0;font-size:16px;text-align:left;color:#e3eaf9}
 #chooser .dial-group:not(:first-child){padding-top:16px;border-top:1px solid #ffffff25}
 #cards .station[data-affiliation=partner] .caption{color:#b4dfff;font-size:12px;letter-spacing:-.025em;white-space:normal}
@@ -560,3 +551,7 @@ body[data-radio=noticias] #player #genre{display:block;order:-1}
 @media(min-width:751px) and (max-height:959px),(min-width:961px),(min-width:568px) and (max-height:540px) and (orientation:landscape){
  #player.manual-audio .contact{justify-content:flex-start;margin-top:4px}
 }
+
+#reserve .assistBox .fine{font-size:14px;line-height:1.45;margin:4px 0 12px 33px}
+#reserve .assistBox label{min-height:44px}
+#reserve .assistBox label+label{margin-top:0}

@@ -1,7 +1,6 @@
 const STATIONS = Object.freeze({
   romance:'https://s13.myradiostream.com/41400/currentsong?sid=1',
   neon:'https://s12.myradiostream.com/16754/currentsong?sid=1',
-  caridad:'https://usa6.fastcast4u.com/proxy/aserranog/currentsong?sid=1'
 });
 const WIKIDATA='https://www.wikidata.org/w/api.php';
 const COMMONS='https://commons.wikimedia.org/w/api.php';
@@ -59,9 +58,6 @@ async function trackFor(station){
     const r=await request(u,4200);
     if(!r.ok||!r.headers.get('content-type')?.includes('text/plain'))return null;
     const track=parseTrack(await r.text());
-    if(station==='caridad'&&track&&/^(desconocido|unknown|artista desconocido|sin artista)$/i.test(track.artist)){
-      return {text:track.title,artist:'',title:track.title};
-    }
     return track;
   }catch{return null;}
 }

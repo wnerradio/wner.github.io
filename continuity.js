@@ -10,7 +10,7 @@ class WnerContinuity {
   this.sid=null;this.sequence=0;this.next=0;this.earliest=0;this.lastRisk=0;this.plan=null;
   this.audio=null;this.channel=null;this.local=0;this.monitor=new WnerReception();this.forecast=null;this.predicted=false;
   this.mobile=false;this.confirmed=false;this.network='';this.previous=null;
-  this.failed=false;this.usable=false;this.priority=false;
+  this.failed=false;this.usable=false;this.priority=false;this.bulletin=null;
  }
  networkType(){
   const type=navigator.connection?.type;
@@ -21,12 +21,21 @@ class WnerContinuity {
   this.reset();this.audio=audio;this.channel=channel;this.network=network;this.jump=jump;
   this.confirmed=value&&network==='unknown';
  }
- update(engine,state,r,enabled){
+ update(engine,state,r,enabled,receive=enabled){
   const now=performance.now(),network=this.networkType();
   if(!engine||this.refillOwner!==engine||document.hidden||engine.paused||engine.closed||engine.audio?.seeking){
    this.refill.clear();this.refillOwner=engine||null;
   }
   const limited=navigator.connection?.saveData===true;
+  // Un directo nativo puede leer el aviso del dial aunque no exponga tramas medibles.
+  if(engine?.mode==='native'&&!engine.q){
+   if(this.audio)this.reset();
+   const a=engine.station?.assist;
+   this.bulletin=receive&&navigator.onLine!==false&&!document.hidden&&state==='live'&&engine.played&&
+    !engine.closed&&!engine.paused&&[1,2].includes(engine.station?.number)&&a?.until>Date.now()?a:null;
+   return;
+  }
+  this.bulletin=null;
   if(!engine?.audio||!['live','buffering'].includes(state)||engine.paused||engine.closed||
      !engine.played||!engine.q||document.hidden||engine.audio.seeking||engine.q.changing){
    if(this.audio)this.reset();
@@ -44,18 +53,23 @@ class WnerContinuity {
    lastFrameAge:age,waiting:state==='buffering',pending:engine.pending,online});
   // El pronóstico usa únicamente las tramas de esta escucha. No se comparte
   // ni se aplica a la siguiente emisora, aunque reutilice el elemento de audio.
-  if(limited||!online||engine.pending||!enabled)this.forecast=null;
+  if(limited||!online||engine.pending||!receive)this.forecast=null;
   else if(!this.forecast)this.forecast=new WnerBufferForecast();
   this.predicted=!!this.forecast?.sample(now,r.at,r.ahead,age,state==='buffering',dvr);
   this.usable=!!(enabled&&!limited&&window.crypto?.getRandomValues&&window.AbortController&&
      [1,2].includes(channel)&&!engine.station.external&&!engine.station.dynamic);
   if(!this.usable||!online||engine.pending||this.plan&&now>=this.plan.until)this.plan=null;
   if((!online||engine.pending)&&this.request){this.request.abort();this.request=null}
+  const alert=engine.station.assist;
+  this.bulletin=receive&&online&&[1,2].includes(channel)&&alert&&alert.until>Date.now()?alert:null;
   const p=this.plan;
   const margin=p?.maintenance?Math.min(p.available,dvr?1800:240,p.maintenance.duration+30):0;
   this.goal=p?Math.max(margin,p.target):0;
   const recovering=this.refill.sample(now,r.at,r.right,!!(engine.pending||this.local===2||state==='buffering'));
-  this.priority=!!(recovering||this.predicted||this.local||engine.pending||state==='buffering'||
+  // Un aviso breve solo aplaza recursos secundarios si escasea la reserva.
+  // Nunca se devuelve al servidor como si fuera un corte de este móvil.
+  const brief=this.bulletin&&r.ahead<(this.bulletin.maintenance?45:15);
+  this.priority=!!(brief||recovering||this.predicted||this.local||engine.pending||state==='buffering'||
    (p&&(p.level===2||((p.level||margin)&&r.ahead<this.goal))));
   const recent=age>=0&&age<8500;
   this.mobile=(network==='cellular'||this.confirmed)&&recent;

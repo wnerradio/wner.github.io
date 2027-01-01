@@ -12,6 +12,7 @@ class RadioStream {
   try{return !!(RadioStream.canRead() && window.Blob && new Audio().canPlayType('audio/mpeg'))}catch{return false}
  }
  constructor(channel,notify) {
+  if(!Number.isInteger(channel?.number)||channel.number<1||channel.number>17)throw RangeError('Canal no disponible');
   this.station=channel; this.notify=notify;this.closed=false;this.paused=false;
   this.mode='direct';this.audio=null;this.attempt=0;this.cues=[];this.pending=false;this.startup=0;
  }
@@ -202,7 +203,7 @@ class RadioStream {
   this.edge=!reserve;
   const controller=this.controller=new AbortController(),signal=controller.signal;
   const n=this.station.number;
-  const station=n===1?'romance106':n===2?'neonradio':n===14?'canal14':n===18?'caridad':null;
+  const station=n===1?'romance106':n===2?'neonradio':n===14?'canal14':null;
   if(n===14&&(this.station.key!=='noticias'||this.station.url!==WnerDial.newsURL||
      reserve&&!WnerDial.reservation(this.station)))throw Error('Noticias no disponible');
   if(reserve&&!station)throw Error('Canal sin reserva');
@@ -225,8 +226,8 @@ class RadioStream {
    const h=reply.headers,startup=h.get('X-WNER-Startup'),rate=h.get('icy-br');
    // El inicio confirmado es independiente del límite de memoria local.
    if(reply.status!==200||reply.redirected||h.get('X-WNER-Station')!==station||
-      (startup!=='3600'&&(n===18||startup!=='1800'))||
-      h.get('icy-metaint')!=='4096'||(n===18&&rate!=='64')||(n===14&&rate!=='192')){
+      (startup!=='3600'&&startup!=='1800')||
+      h.get('icy-metaint')!=='4096'||(n===14&&rate!=='192')){
     controller.abort();throw Error('Reserva sin confirmar para este canal');
    }
    this.startup=Number(startup);

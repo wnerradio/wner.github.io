@@ -3,11 +3,11 @@ const page=await readFile('worker/page.html','utf8');
 const prod='https://wnerradio.github.io/wner.github.io/';
 const preview='https://wner-radio-nocturna.drenpermar.chatgpt.site/';
 const title='WNER Radio de Cuba en directo | Romance106 y NeonRadio XL';
-const desc='Escucha Romance106 y NeonRadio XL en WNER Radio Online: música romántica y variada para Cuba, Miami y el mundo, con Radio María de la Caridad como emisora colaboradora.';
+const desc='Escucha Romance106 y NeonRadio XL en WNER Radio Online. Música romántica y variada para Cuba, Miami y el mundo.';
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function seo(input,live){
   const url=live?prod:preview;
-  const social=new URL('wner-social.jpg',url).href;
+  const social=new URL('wner-social.jpg?v=2',url).href;
   const socialTitle=live?title:'Vista previa · '+title;
   const meta=(key,value,attr='property')=>`<meta ${attr}="${key}" content="${esc(value)}">`;
   const graph={
@@ -16,7 +16,6 @@ export function seo(input,live){
       {'@type':'WebSite','@id':url+'#website',url,name:'WNER Radio Online',inLanguage:'es',publisher:{'@id':url+'#wner'}},
       {'@type':'RadioBroadcastService','@id':url+'#romance',name:'Romance106',url:url+'#romance',broadcaster:{'@id':url+'#wner'},description:'Emisora en línea de música romántica.'},
       {'@type':'RadioBroadcastService','@id':url+'#neon',name:'NeonRadio XL',url:url+'#neon',broadcaster:{'@id':url+'#wner'},description:'Emisora en línea de música variada.'},
-      {'@type':'RadioBroadcastService','@id':url+'#caridad',name:'Radio María de la Caridad',url:url+'#caridad',sameAs:'https://www.atom.bio/radiomariadelacaridad',description:'Emisora católica cubana colaboradora de WNER Radio Online.'}
     ]
   };
   const tags=[
