@@ -1,5 +1,5 @@
 'use strict';
-// Las noticias y las dos líneas de la canción respetan la preferencia del dispositivo.
+// El título y el artista respetan la preferencia del dispositivo. La franja informativa tiene un reloj propio.
 // El audio, el foco y el reloj de votación son independientes de la animación.
 const WnerMotion=(()=>{
  const pref=window.matchMedia('(prefers-reduced-motion: reduce)');

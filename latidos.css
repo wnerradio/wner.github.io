@@ -1,0 +1,92 @@
+/* El corazón conserva un área táctil de 44 px. La animación queda fuera del botón de la portada. */
+#details .modal-art{position:relative}
+/* Zona táctil fija, por fuera del disco cuando hay margen y siempre accesible. */
+#turntable #ampliarPortada{
+ position:absolute;bottom:0;left:0;left:max(0px,calc(13.504% - 44px));
+ width:44px;height:44px;display:grid;place-items:center;isolation:isolate;
+ color:#fff;z-index:5;touch-action:pan-y pinch-zoom;border-radius:50%
+}
+#turntable #ampliarPortada::before{
+ content:"";position:absolute;inset:5px;border-radius:50%;z-index:-1;
+ background:#080b22dd;border:1px solid #ffffff50;box-shadow:0 2px 6px #0004
+}
+#turntable #ampliarPortada svg{width:18px;height:18px;pointer-events:none}
+#turntable #ampliarPortada:is(:focus-visible,:hover)::before{border-color:#fff}
+#turntable #sleeve[aria-describedby="latidoAyuda"] .expand{display:none}
+#large.con-latido{cursor:pointer;touch-action:manipulation}
+#latido,#latidoDetalle{
+  position:relative;display:grid;place-items:center;flex:none;color:var(--accent);
+  width:44px;height:44px;isolation:isolate;border-radius:50%;user-select:none;-webkit-user-select:none
+}
+#latidoDetalle{position:absolute;bottom:2%;right:2%;z-index:2}
+#latido::before,#latidoDetalle::before{
+  content:"";position:absolute;inset:5px;border-radius:inherit;z-index:-1;
+  background:#0b0f24c9;border:1px solid #ffffff3d;
+  border-color:color-mix(in srgb,var(--accent) 45%,transparent)
+}
+#latido svg,#latidoDetalle svg{width:20px;height:20px;fill:transparent;stroke:currentColor;stroke-width:1.9}
+#latido:not(:disabled):hover::before,#latido:focus-visible::before{border-color:currentColor}
+#latido.encendido svg,#latido:active:not(:disabled) svg,#latidoDetalle.encendido svg,#latidoDetalle:active svg{fill:currentColor}
+#latido.encendido::before{box-shadow:0 0 13px color-mix(in srgb,var(--accent) 45%,transparent)}
+#latidos,.latidosDetalle{
+  position:absolute;top:0;bottom:0;right:0;width:13.5%;pointer-events:none;
+  color:var(--accent);overflow:hidden;contain:strict;z-index:4
+}
+.latidosDetalle{bottom:calc(2% + 44px);top:56px;right:2%;width:44px}
+#latidos>span,.latidosDetalle>span{
+  position:absolute;inset:0;display:flex;justify-content:center;align-items:flex-start;
+  opacity:0;animation:latidoSube 1.65s ease-out var(--latido-espera,0s) both;pointer-events:none
+}
+#latidos svg,.latidosDetalle svg{fill:currentColor;stroke:#ffffffcc;stroke-width:.7;filter:drop-shadow(0 1px 3px #010619b3);width:clamp(16px,68%,31px);height:auto}
+@keyframes latidoSube{
+  0%{opacity:0;transform:translate(0,93%) scale(.75);transform-origin:top}
+  13%{opacity:.98}
+  36%{transform:translate(var(--vaiven),59%) rotate(5deg)}
+  68%{opacity:.84;transform:translate(calc(-1 * var(--vaiven)),28%) rotate(-7deg)}
+  100%{opacity:0;transform:translate(0,1%) scale(.72);transform-origin:top}
+}
+#details .movimientoWner{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  margin-top:17px;padding-top:14px;border-top:1px solid #ffffff24;
+  gap:8px 14px;font-size:15px;color:#dfe4f8
+}
+.movimientoWner select{
+  font:inherit;font-size:16px;min-height:44px;max-width:100%;
+  padding:6px 9px;border-radius:12px;border:1px solid #ffffff45;
+  color:#fafbff;background:#22263f;color-scheme:dark;cursor:pointer
+}
+.movimientoWner select:focus-visible{outline:2px solid #87dcff;outline-offset:3px}
+html[data-wn-motion="off"] #directo .wn-sky>*{animation:none}
+html[data-wn-motion="off"] :is(#latidos,.latidosDetalle){display:none}
+/* La preferencia de WNER solo se aplica a nubes y latidos.
+   No se habilitan destellos ni otros efectos del reproductor. */
+@media(prefers-reduced-motion:reduce){
+  html:not([data-wn-motion="on"]) :is(#latidos,.latidosDetalle){display:none}
+  html[data-wn-motion="on"] :is(#latidos,.latidosDetalle)>span{
+    animation:latidoSube 1.65s ease-out var(--latido-espera,0s) both!important
+  }
+  html[data-wn-motion="on"] #directo .wn-sky .wn-cloud{animation:wn-bank var(--sky-drift,32s) linear infinite!important}
+  html[data-wn-motion="on"] #directo .wn-sky .wn-near{animation:wn-float var(--sky-float,26s) linear infinite!important}
+  html[data-wn-motion="on"] #directo .wn-sky[data-west="1"] .wn-cloud{animation-direction:reverse!important}
+  html[data-wn-motion="on"] #directo .wn-sky[data-paused="1"] .wn-cloud{animation-play-state:paused!important}
+}
+footer .links a.apoyar{gap:3px;color:#e5e9f8}
+footer .links a.apoyar:hover{color:#fff;text-decoration:underline}
+footer .links a.apoyar svg{width:14px;height:14px}
+@media(max-width:515px),(min-width:751px) and (max-width:980px){
+  .con-latidos #player #signalText{display:none}
+}
+@media(max-width:389px),(min-width:568px) and (max-height:540px) and (orientation:landscape){
+  .con-latidos #player .kicker{gap:3px}
+  .con-latidos #player .kicker #country{gap:5px;font-size:12px}
+  .con-latidos #player .kicker #flag{width:18px;height:11px}
+  .con-latidos #player .kicker #broadcast{font-size:10px;padding:5px 7px;gap:5px}
+}
+@media(min-width:568px) and (max-height:350px){
+  .con-latidos #player .kicker{top:-5px;right:0}
+  .con-latidos #player #headline{white-space:normal;margin-right:98px;max-width:calc(100% - 98px)}
+}
+@media(max-width:350px){
+  .con-latidos #player .kicker #flag{display:none}
+  .con-latidos #player .kicker #country{font-size:11px}
+}

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https:; media-src 'self' blob: https:; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; connect-src 'self' https: wss://wner-radio-web.drenpermar.chatgpt.site; media-src 'self' blob: https:; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>WNER Radio Cuba en vivo | Romance106 y NeonRadio XL</title>
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
@@ -29,12 +29,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=10">
-<link rel="stylesheet" href="./sky.css?v=10">
-<link rel="stylesheet" href="./radio.css?v=10">
-<link rel="stylesheet" href="./palette.css?v=10">
-<link rel="stylesheet" href="./sleeve.css?v=10">
-<link rel="stylesheet" href="./privacy.css?v=10">
+<link rel="stylesheet" href="./base.css?v=14">
+<link rel="stylesheet" href="./sky.css?v=14">
+<link rel="stylesheet" href="./radio.css?v=14">
+<link rel="stylesheet" href="./palette.css?v=14">
+<link rel="stylesheet" href="./sleeve.css?v=14">
+<link rel="stylesheet" href="./latidos.css?v=14">
+<link rel="stylesheet" href="./privacy.css?v=14">
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -116,7 +117,7 @@
 </section>
 <section class="hero" id="player" aria-label="Reproductor de radio">
 <div class="copy" id="panel">
-<div class="kicker"><span id="broadcast"><i></i><span id="liveText">En directo</span></span><span id="country"><svg id="flag" viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" fill="#1559c6"/><path d="M0 5.4H30M0 12.6H30" stroke="white" stroke-width="3.6"/><path d="M0 0 15.58 9 0 18Z" fill="#ef223e"/><path d="m5.4 5.85 1 2.25 2.47.21-1.9 1.58.6 2.39-2.17-1.3-2.13 1.3.56-2.39-1.89-1.58 2.47-.21Z" fill="white"/></svg><span id="locationName">Cuba</span></span><button type="button" id="signal" aria-haspopup="dialog"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="signalText">Señal</span></button></div>
+<div class="kicker"><span id="broadcast"><i></i><span id="liveText">En directo</span></span><button type="button" id="latido" hidden disabled aria-label="Enviar un latido" title="Enviar un latido" aria-describedby="latidoAyuda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9.2 18.7 2 14.1 2 8.3A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.3C22 14.1 14.8 18.7 12 21Z"/></svg></button><span id="latidoAyuda" hidden>Toca la carátula o el logo para enviar un corazón. Sigue tocando para enviar más. Usa la lupa para ampliar la portada.</span><span id="country"><svg id="flag" viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" fill="#1559c6"/><path d="M0 5.4H30M0 12.6H30" stroke="white" stroke-width="3.6"/><path d="M0 0 15.58 9 0 18Z" fill="#ef223e"/><path d="m5.4 5.85 1 2.25 2.47.21-1.9 1.58.6 2.39-2.17-1.3-2.13 1.3.56-2.39-1.89-1.58 2.47-.21Z" fill="white"/></svg><span id="locationName">Cuba</span></span><button type="button" id="signal" aria-haspopup="dialog"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="signalText">Señal</span></button></div>
 <h1 id="headline" aria-live="polite">Romance<span>106</span></h1>
 <p id="genre">Baladas y pop en español</p>
 
@@ -145,6 +146,7 @@
 </div>
 <div class="showcase">
 <div class="artwork" id="turntable">
+<span id="latidos" aria-hidden="true"></span>
 <button class="sleeve" id="sleeve" type="button" aria-label="Ampliar portada y ver detalles. Desliza a la izquierda para el canal anterior o a la derecha para el siguiente" aria-keyshortcuts="ArrowLeft ArrowRight" aria-haspopup="dialog">
 <img id="mainArt" src="https://wner-radio-web.drenpermar.chatgpt.site/img/car_hd_01.webp" draggable="false" alt="Romance106" width="1280" height="1280" fetchpriority="high" referrerpolicy="no-referrer"><img id="cornerBadge" alt="" hidden><span class="expand"><svg aria-hidden="true"><use href="#zoom"/></svg></span></button>
 </div>
@@ -166,7 +168,7 @@
 <circle r="12" fill="#ff1029"/>
 <circle r="6.3" fill="#ffebe4"/>
 </g></g></svg> WNER Radio <span>·</span> Cuba</span>
-<div class="links"><a href="https://romance106-tv.drenpermar.chatgpt.site/" target="_blank" rel="noopener"><svg><use href="#tv"/></svg>Smart TV</a><a href="https://romance106-podcast.drenpermar.chatgpt.site/" target="_blank" rel="noopener"><svg><use href="#mic"/></svg>Pódcast</a><a href="https://romance106-android.drenpermar.chatgpt.site/" rel="noopener" target="_blank">Instalar en Android <svg><use href="#arr"/></svg></a><button type="button" id="checkRelease">Actualizaciones</button><button type="button" id="cookies" aria-haspopup="dialog">Cookies</button><button type="button" id="info">Privacidad y fuentes</button></div>
+<div class="links"><a href="https://romance106-tv.drenpermar.chatgpt.site/" target="_blank" rel="noopener"><svg><use href="#tv"/></svg>Smart TV</a><a href="https://romance106-podcast.drenpermar.chatgpt.site/" target="_blank" rel="noopener"><svg><use href="#mic"/></svg>Pódcast</a><a href="https://romance106-android.drenpermar.chatgpt.site/" rel="noopener" target="_blank">Instalar en Android <svg><use href="#arr"/></svg></a><a class="apoyar" href="https://wner-radio-web.drenpermar.chatgpt.site/apoyar" target="_blank" rel="noopener noreferrer">Apoyar a WNER <svg aria-hidden="true"><use href="#arr"/></svg></a><button type="button" id="checkRelease">Actualizaciones</button><button type="button" id="cookies" aria-haspopup="dialog">Cookies</button><button type="button" id="info">Privacidad y fuentes</button></div>
 </footer>
 <dialog id="details" aria-labelledby="detailTitle"><form method="dialog"><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></form>
 <div class="modal-art"><img id="large" alt=""></div>
@@ -185,6 +187,7 @@
 <p>El reproductor se conecta a la señal que eliges. El directo de Radio María de la Caridad llega a través de FastCast4u, que recibe tu dirección IP al escuchar el canal 18. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Si activas el tiempo local, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando coordenadas redondeadas a dos decimales. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Si hace falta, se consulta MET Norway con coordenadas redondeadas. WNER no guarda tus coordenadas.</p>
 <p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si lo autorizas y faltan noticias, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
+<p>Los latidos son reacciones al programa o la canción que escuchas. Pulsa el corazón o toca la portada mientras escuchas. Los latidos del directo aparecen junto a la portada de esa emisora. Al escuchar en diferido solo ves los tuyos. En la lupa puedes desactivar el movimiento de las nubes y los corazones. Los corazones no cambian el Top 10. En «Cookies» puedes consultar qué datos se registran. PayPal gestiona las aportaciones voluntarias a WNER.</p>
 <p>Los proveedores externos reciben la IP al conectarte. Puedes decidir qué preferencias recordar en este navegador. Al votar, WNER recibe tu elección, el canal, el artista, el título y un identificador aleatorio distinto por canción y emisora. Puedes cambiar tu voto con «Valorar» o retirarlo desde el Top 10 mientras suena el tema. Si no guardas las preferencias, el identificador solo dura mientras esté abierta esta página. Solo los votos positivos cuentan para la clasificación. El audio se conserva en memoria durante la escucha del canal. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
 <button id="manage" class="primary" type="button">Hora y ubicación</button>
 <button type="button" id="privacyMore" aria-haspopup="dialog">Cookies y privacidad</button>
@@ -207,7 +210,7 @@
   <label><input id="allow-weather" type="checkbox"><span><b>Tiempo local</b>BigDataCloud o GeoJS estiman tu zona por IP. Open-Meteo o MET Norway calculan el pronóstico. El dispositivo solo comparte su ubicación si se lo pides y das permiso.</span></label>
   <label><input id="allow-art" type="checkbox"><span><b>Carátulas y fotos</b>WNER, iHeart, Apple y Wikimedia pueden recibir tu IP y datos de la canción. Si lo desactivas, verás el logo de la emisora.</span></label>
   <label><input id="allow-news" type="checkbox"><span><b>Noticias de respaldo</b>Consultar directamente a UniVista TV y Cubanos por el Mundo si faltan titulares en WNER.</span></label>
-  <label><input id="allow-assistance" type="checkbox"><span><b>Asistencia compartida</b>Enviar a WNER la emisora, el modo, los segundos pendientes, el riesgo de corte, un contador y un código aleatorio de sesión. Con datos móviles confirmados, comparar la recepción con otras escuchas. Sin ubicación, canciones ni audio. Se activa al marcar esta casilla y guardar, o desde «Recepción y reserva».</span></label>
+  <label><input id="allow-assistance" type="checkbox"><span><b>Asistencia de audio</b>Cuando se pueda medir la reserva, el navegador aprende a prever cortes durante esta escucha. Solo en los canales 1 y 2 envía a WNER el canal, el modo, los segundos pendientes, el riesgo de corte, un contador y un código temporal. Con datos móviles confirmados puede comparar la recepción con otras escuchas. Sin ubicación, canciones ni audio.</span></label>
   <label><input id="allow-preferences" type="checkbox"><span><b>Recordar mis preferencias</b>Conservar el volumen, el modo del tiempo, los avisos cerrados y los identificadores de tus votos en este navegador.</span></label>
   <details><summary>Cómo se usan tus datos</summary>
    <p>WNER Radio guarda tu decisión en el almacenamiento local durante 180 días. Si el navegador bloquea el almacenamiento, solo se aplica a esta página. Las opciones adicionales están desactivadas hasta que las aceptes.</p>
@@ -215,6 +218,9 @@
    <p>Los enlaces a Radio Martí del canal 14 se abren en otra pestaña. Tu navegador se conecta a martinoticias.com solo cuando eliges abrir un enlace. Allí se aplica la política de privacidad de ese sitio.</p>
    <p>Si activas el tiempo, BigDataCloud puede consultar el nombre del lugar y los servicios meteorológicos reciben coordenadas redondeadas. WNER no las guarda. Puedes retirar el permiso de ubicación en los ajustes de tu navegador.</p>
    <p>El servicio de asistencia recibe la dirección IP al conectar. Su cálculo en memoria descarta los avisos colectivos a los 3 minutos y las sesiones a los 4 minutos de inactividad. Al desactivarlo cesan las consultas y se borra el código del navegador. La reproducción continúa.</p>
+   <p>Durante el directo, con el reproductor visible, WNER recibe corazones de esa emisora por WebSocket seguro o mediante consultas HTTPS. Cada ráfaga lleva un código aleatorio nuevo y una intensidad. Caduca en cinco segundos y se depura al llegar nueva actividad. Si falta conexión, tus toques solo se ven en este dispositivo. La sala también puede recibir señales de la red cercana de Android. El navegador no usa Bluetooth. Si reaccionas, WNER registra la fecha y hora, el canal, un código temporal de esa escucha, el orden del envío, el modo de escucha y el número de toques. En los canales 1 y 2 también puede incluir el título y el artista.</p>
+   <p>Si está disponible, se registra el país aproximado de conexión. Solo se muestra en las estadísticas internas a partir de cinco sesiones por canal. La tabla de latidos no guarda tu IP. WNER conserva estadísticas de 30 días y elimina los datos anteriores al recibir nueva actividad.</p>
+   <p>PayPal gestiona las aportaciones voluntarias a WNER y aplica su propia política de privacidad.</p>
    <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás cambiar o retirar el voto en esta sesión mientras suene el tema.</p>
    <p>Al desactivar las preferencias se borran los ajustes guardados por la web, incluidos los códigos de voto. Esto no retira votos ya enviados. Puedes borrar datos de sitios y cookies de terceros en tu navegador. No usamos cookies publicitarias ni de medición de audiencia.</p>
    <p>Puedes modificar o retirar el consentimiento en «Cookies» al pie de la página. Cada dirección web conserva su propia elección. <a href="mailto:Romance106@protonmail.com">Contactar con WNER</a></p>
@@ -227,21 +233,22 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=10"></script>
-<script src="./privacy.js?v=10"></script>
-<script src="./sky.js?v=10"></script>
-<script src="./weather.js?v=10"></script>
-<script src="./movement.js?v=10"></script>
-<script src="./news.js?v=10"></script>
-<script src="./catalog.js?v=10"></script>
-<script src="./icy.js?v=10"></script>
-<script src="./stream.js?v=10"></script>
-<script src="./reception.js?v=10"></script>
-<script src="./continuity.js?v=10"></script>
-<script src="./palette.js?v=10"></script>
-<script src="./sleeve.js?v=10"></script>
-<script src="./visual.js?v=10"></script>
-<script src="./dial.js?v=10"></script>
-<script src="./radio.js?v=10"></script>
-<script src="./updates.js?v=10"></script>
+<script src="./channels.js?v=14"></script>
+<script src="./privacy.js?v=14"></script>
+<script src="./sky.js?v=14"></script>
+<script src="./weather.js?v=14"></script>
+<script src="./movement.js?v=14"></script>
+<script src="./news.js?v=14"></script>
+<script src="./catalog.js?v=14"></script>
+<script src="./icy.js?v=14"></script>
+<script src="./stream.js?v=14"></script>
+<script src="./reception.js?v=14"></script>
+<script src="./continuity.js?v=14"></script>
+<script src="./palette.js?v=14"></script>
+<script src="./sleeve.js?v=14"></script>
+<script src="./visual.js?v=14"></script>
+<script src="./dial.js?v=14"></script>
+<script src="./latidos.js?v=14"></script>
+<script src="./radio.js?v=14"></script>
+<script src="./updates.js?v=14"></script>
 </body></html>

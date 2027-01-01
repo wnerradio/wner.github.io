@@ -239,50 +239,54 @@ try{fmt=new Intl.DateTimeFormat('es-ES',{timeZone:'America/Havana',day:'numeric'
 catch{fmt=new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'})}
 // Se mide en píxeles CSS por segundo, independiente de los Hz de la pantalla.
 const pixelsPerSecond=65;
-let current='',visible=true,keyboard=false,stepTimer=0,expiryTimer=0;
+let current='',keyboard=false,expiryTimer=0;
 let loading=false,nextCheck=0,refreshTimer=0;
-let frameId=0,previous=null,offset=0,period=0;
-
-window.addEventListener('wnermotion',()=>{keyboard=false;resize()});
+let frameId=0,previous=null,offset=0,period=0,watchdog=0,lastPaint=0;
+const clock=()=>performance.now();
+const nextFrame=typeof requestAnimationFrame==='function'
+  ? fn=>requestAnimationFrame(fn) : fn=>setTimeout(fn,32);
+const cancelFrame=typeof cancelAnimationFrame==='function'
+  ? id=>cancelAnimationFrame(id) : id=>clearTimeout(id);
 function position(){
   track.style.transform='translate3d('+(-offset)+'px,0,0)';
 }
 function stop(){
-  if(frameId)cancelAnimationFrame(frameId);
+  if(frameId)cancelFrame(frameId);
   frameId=0;
   previous=null;
 }
-function tick(time){
+function tick(){
   frameId=0;
-  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard){stop();return}
-  // Dos copias idénticas se relevan en el mismo píxel. Sin pausa al final.
+  if(!period||document.hidden||keyboard){stop();return}
+  // El desplazamiento de lectura es independiente de las animaciones
+  // decorativas del teléfono. Se conserva la fase al cambiar de emisora.
+  const time=clock();
   if(previous!==null){
     const elapsed=Math.min(250,Math.max(0,time-previous));
     offset=(offset+pixelsPerSecond*elapsed/1000)%period;
     position();
   }
-  previous=time;
-  frameId=requestAnimationFrame(tick);
-}
-function rotate(){
-  if(!stepTimer&&!document.hidden&&visible&&!keyboard){
-    stepTimer=setTimeout(()=>{
-      stepTimer=0;
-      if(WnerMotion.enabled()||document.hidden||!visible||keyboard)return;
-      const group=track.firstElementChild;
-      if(group.children.length>1){
-        group.append(group.firstElementChild);
-        for(const a of group.children)a.hidden=a!==group.firstElementChild;
-      }
-      rotate();
-    },9000);
-  }
+  previous=lastPaint=time;
+  frameId=nextFrame(tick);
 }
 function run(){
-  if(!WnerMotion.enabled()){rotate();return}
-  if(!WnerMotion.enabled() || !period || document.hidden || !visible || keyboard){stop();return}
-  if(frameId)return;
-  frameId=requestAnimationFrame(tick);
+  if(!period||document.hidden||keyboard){stop();return}
+  if(!frameId)frameId=nextFrame(tick);
+}
+// Algunos navegadores dejan pendiente un fotograma al volver del bloqueo,
+// de otra pestaña o del modo de pantalla completa. Un solo temporizador
+// recupera el ciclo sin recargar titulares ni iniciar otro reproductor.
+function watch(){
+  watchdog=0;
+  if(document.hidden)return;
+  if(!keyboard&&(!period||!frameId||clock()-lastPaint>650)){
+    if(!period)resize();
+    if(period){
+      if(frameId)cancelFrame(frameId);
+      tick();
+    }
+  }
+  watchdog=setTimeout(watch,750);
 }
 // El último lote del servidor puede estar en caché. Los plazos se calculan aquí
 // con la hora de publicación y siguen venciendo aunque no haya conexión.
@@ -341,17 +345,9 @@ function paint(items){
 }
 function resize(){
   const group=track.firstElementChild;
-  viewport.classList.toggle('manual',!WnerMotion.enabled());
-  for(const a of group.children)a.hidden=!WnerMotion.enabled()&&a!==group.firstElementChild;
-  if(!WnerMotion.enabled()){
-    stop();period=offset=0;position();
-    while(track.children.length>1)track.lastElementChild.remove();
-    rotate();return;
-  }
-  clearTimeout(stepTimer);stepTimer=0;
   const width=group.getBoundingClientRect().width;
   if(!width || !viewport.clientWidth){
-    stop();
+    period=0;stop();
     return;
   }
   if(width!==period)stop();
@@ -369,25 +365,53 @@ function resize(){
   position();
   run();
 }
-// El teclado conserva el foco del enlace. Tocar o pasar el ratón no frena la franja.
+// Solo el teclado inmoviliza el enlace que se está leyendo. Algunos
+// navegadores táctiles conservan :focus-visible tras abrir una noticia.
+let pointerAt=-Infinity;
+function release(){
+  if(!keyboard)return;
+  keyboard=false;
+  viewport.scrollLeft=0;
+  run();
+}
+function pointer(){pointerAt=clock();release()}
+window.addEventListener('pointerdown',pointer,{capture:true,passive:true});
+window.addEventListener('touchstart',pointer,{capture:true,passive:true});
+window.addEventListener('keydown',()=>{pointerAt=-Infinity},true);
 viewport.addEventListener('focusin',e=>{
+  if(clock()-pointerAt<1200)return;
   try{if(!e.target.matches(':focus-visible'))return}catch{}
   const a=e.target.closest('a');
-  if(!a)return;
+  if(!a||!period)return;
   keyboard=true;
-  if(!period)return;
   stop();
   viewport.scrollLeft=0;
   offset=(a.getBoundingClientRect().left-track.getBoundingClientRect().left+period)%period;
   position();
 });
-viewport.addEventListener('focusout',()=>{keyboard=false;if(WnerMotion.enabled())viewport.scrollLeft=0;run()});
+viewport.addEventListener('focusout',release);
+window.addEventListener('blur',release);
 bar.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')e.stopPropagation()});
-if('ResizeObserver' in window)new ResizeObserver(resize).observe(bar);
-else window.addEventListener('resize',resize);
-resize();
+if('ResizeObserver' in window)new ResizeObserver(resize).observe(viewport);
+window.addEventListener('resize',resize);
+document.addEventListener('fullscreenchange',resize);
 document.fonts?.ready.then(resize);
-if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;run()}).observe(bar);
+function suspend(){
+  clearTimeout(watchdog);watchdog=0;
+  keyboard=false;
+  stop();
+}
+function resume(){
+  suspend();
+  expire();
+  if(document.hidden)return;
+  lastPaint=clock();
+  resize();
+  watchdog=setTimeout(watch,750);
+}
+window.addEventListener('focus',resume);
+window.addEventListener('pagehide',suspend);
+resume();
 
 // La consulta de datos es independiente del movimiento, del ratón y de los controles de radio.
 async function refreshCuba(){
@@ -426,8 +450,8 @@ async function refreshCuba(){
     if(!document.hidden)refreshTimer=setTimeout(refreshCuba,Math.max(1000,nextCheck-Date.now()));
   }
 }
-document.addEventListener('visibilitychange',()=>{expire();run();refreshCuba()});
-window.addEventListener('pageshow',()=>{expire();resize();refreshCuba()});
+document.addEventListener('visibilitychange',()=>{resume();refreshCuba()});
+window.addEventListener('pageshow',()=>{resume();refreshCuba()});
 window.addEventListener('online',()=>{expire();nextCheck=0;refreshCuba()});
 window.addEventListener('wnerprivacy',()=>{
  if(!WnerPrivacy.allows('news')){for(const c of pendingFeeds)c.abort();return}

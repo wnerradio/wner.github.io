@@ -148,19 +148,20 @@ function drawDetails(s){
   c.append(a.kind==='album'?'Portada · ':'Fotografía · ',creditURL(a.source,origin));
   if(a.license)c.append(' · ',creditURL(a.licenseUrl,a.license));
  }else if(t)c.textContent='Imagen de la emisora';
- const manual=manualAccess(s),outside=$('outside');
- if(manual)$('detailCredits').textContent=manual.name+' · Reproductor externo de solo audio';
- outside.textContent=manual?'Abrir '+manual.name+' en otra pestaña ↗':'Abrir señal de audio';
- outside.hidden=!s.url&&!manual;
- if(manual||s.url)outside.href=manual?.player||s.url;else outside.removeAttribute('href');
+ const official=s.manualAudio,outside=$('outside');
+ if(manualAccess(s))$('detailCredits').textContent=official.name+' · Reproductor externo de solo audio';
+ outside.textContent=official?'Abrir '+official.name+' en otra pestaña ↗':'Abrir señal de audio';
+ outside.hidden=!s.url&&!official;
+ if(official||s.url)outside.href=official?.player||s.url;else outside.removeAttribute('href');
  paint($('large'),s);
 }
 function creditURL(url,title){
  if(!url||!/^https:\/\//.test(url))return document.createTextNode(title);
  const a=node('a','',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
 }
-function details(k){modalStation=k;drawDetails(stations[k]);show($('details'))}
-$('sleeve').onclick=$('detailBtn').onclick=()=>details(selected);
+function details(k){modalStation=k;drawDetails(stations[k]);show($('details'));latidos?.sync()}
+const latidos=window.WnerLatidos?.(()=>({engine,state,station:current(),scrub,priority:continuity.priority,detailMatches:modalStation===selected}),()=>details(selected));
+$('sleeve').onclick=e=>{if(!latidos?.onCover(e))details(selected)};
 const nonMusic=new RegExp(WNER.NON_MUSIC,'u'),contact=new RegExp(WNER.CONTACT,'iu'),generic=new RegExp('^(?:'+WNER.GENERIC+')$','u');
 function voteKey(s){
  if(!s.song?.artist||s.song.kind!=='music'||s.song.artist.length>100||s.song.title.length>140)return '';
@@ -418,8 +419,17 @@ function setState(next,message=''){
  $('locationName').textContent='Cuba · Canal '+s.number;
  $('listen').querySelector('span').textContent=label;$('listen').setAttribute('aria-label',label+' · '+s.full);
  icon($('listen'),!tuned?'tuner':live?'pause':loading?'close':'play');
- $('feedback').hidden=!!manual||!message;$('feedbackText').textContent=manual?'':message;
- $('alternate').hidden=next!=='error'||!s.url;if(s.url)$('alternate').href=s.url;else $('alternate').removeAttribute('href');
+ // Un catálogo vigente no garantiza que este navegador pueda leer el directo.
+ // Mantener Cancelar y la reconexión hasta que el oyente elija salir de WNER.
+ const backup=!manual&&s.manualAudio&&(next==='error'||loading&&engine?.attempt>=3&&navigator.onLine!==false);
+ const alternate=$('alternate'),href=s.manualAudio?.player||s.url;
+ $('feedback').hidden=!!manual||(!message&&!backup);
+ $('feedbackText').textContent=manual?'':message||(backup?'Recuperando la señal…':'');
+ alternate.hidden=!backup&&(next!=='error'||!s.url);
+ alternate.textContent=s.manualAudio?'Abrir '+s.manualAudio.name+' ↗':'Abrir señal';
+ if(backup)alternate.setAttribute('aria-label','Abrir '+s.manualAudio.name+', reproductor oficial de solo audio en otra pestaña');
+ else alternate.removeAttribute('aria-label');
+ if(href)alternate.href=href;else alternate.removeAttribute('href');
  $('transport').hidden=!tuned;$('signal').hidden=!tuned;
  if((manual||rankingStation&&rankingStation!==s)&&$('ranking').hasAttribute('open'))hide($('ranking'));
  if(modalStation===selected&&$('details').hasAttribute('open'))drawDetails(s);
@@ -437,6 +447,15 @@ function setState(next,message=''){
  document.title=manual?s.full+' · Canal '+s.number+' | WNER Radio Cuba':selected===landing?landingTitle:s.full+(s.url?' en vivo':' · Sin señal')+(s.partner?' · Colaboradora de WNER':' | WNER Radio Cuba');indicators();syncSong();renderInfo(s);progress();
 }
 function stop(){engine?.stop();engine=null;asked='';closeVote();setState('idle')}
+function leaveForAudio(e){
+ if(e.defaultPrevented||e.type==='auxclick'&&e.button!==1)return;
+ if(engine&&e.currentTarget.href===current().manualAudio?.player)stop();
+}
+for(const link of [$('alternate'),$('outside')]){
+ link.rel='noopener noreferrer';
+ link.addEventListener('click',leaveForAudio);
+ link.addEventListener('auxclick',leaveForAudio);
+}
 function start(k,reserve=false){
  if(k!==selected||!engine||(engine.mode==='dvr')!==reserve)asked='';
  closeVote();
@@ -549,14 +568,20 @@ function finishDrag(){
  if(swipe?.moved)suppressClickUntil=performance.now()+400;
  swipe=null;platter.style.removeProperty('transform');
 }
-window.addEventListener('pointerdown',e=>{if(swipe&&e.pointerId!==swipe.id)finishDrag()},true);
-cover.addEventListener('pointerdown',e=>{
- if(e.isPrimary&&e.button===0){
-  movement?.cancel();suppressClickUntil=0;
-  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
-  try{cover.setPointerCapture(e.pointerId)}catch{}
+window.addEventListener('pointerdown',e=>{
+ if(swipe&&e.pointerId!==swipe.id){swipe.moved=true;finishDrag()}
+ const zoom=e.target.closest?.('#ampliarPortada');
+ let inside=!!zoom||cover.contains(e.target);
+ // La portada se estrecha al girar, pero su zona táctil sigue siendo el cuadrado completo.
+ if(!inside&&e.target===platter&&cover.classList.contains('turning')){
+  const box=platter.getBoundingClientRect();
+  inside=Math.abs(e.clientX-box.left-box.width/2)<=cover.clientWidth/2;
  }
-});
+ if(!inside||!e.isPrimary||e.button!==0)return;
+ movement?.cancel();suppressClickUntil=0;
+ swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,zoom,at:performance.now(),min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
+ try{(zoom||cover).setPointerCapture(e.pointerId)}catch{}
+},true);
 cover.addEventListener('dragstart',e=>e.preventDefault());
 window.addEventListener('pointermove',e=>{
  if(!swipe||swipe.id!==e.pointerId)return;
@@ -577,21 +602,27 @@ window.addEventListener('pointermove',e=>{
  }
 },true);
 for(const event of ['pointercancel','lostpointercapture'])window.addEventListener(event,e=>{
- if(swipe?.id===e.pointerId)finishDrag();
+ if(swipe?.id===e.pointerId){swipe.moved=true;finishDrag()}
 },true);
 window.addEventListener('blur',finishDrag);
 window.addEventListener('pointerup',e=>{
  if(!swipe||swipe.id!==e.pointerId)return;
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dir=dx>0?1:-1;
  const valid=swipe.key===selected&&swipe.axis!=='y'&&Math.abs(dx)>=swipe.min&&Math.abs(dx)>Math.abs(dy)*1.6;
- swipe.moved=swipe.moved||Math.hypot(dx,dy)>=11;finishDrag();
+ swipe.moved=swipe.moved||Math.hypot(dx,dy)>=11;
+ const zoom=swipe.zoom;
+ const tapped=!swipe.moved&&swipe.key===selected&&performance.now()-swipe.at<550;
+ finishDrag();
+ // El toque se confirma al soltar, sin esperar al segundo ni depender del
+ // clic que sintetizan los navegadores. La lupa conserva su clic nativo.
+ if(!tapped||(!zoom&&latidos?.onCover(e)))suppressClickUntil=performance.now()+550;
  if(valid&&cycle(dir)){
   if(!gentle()&&platter.animate)movement=platter.animate([{transform:'translateX('+(-20*dir)+'px)',opacity:.78},{transform:'translateX(0)',opacity:1}],{duration:205,easing:'ease-out'});
   if(e.pointerType==='touch')try{navigator.vibrate?.(12)}catch{}
  }
 },true);
 platter.addEventListener('click',e=>{
- if(e.detail&&performance.now()<suppressClickUntil){e.stopImmediatePropagation();e.preventDefault()}
+ if((e.detail||e.pointerType)&&performance.now()<suppressClickUntil){e.stopImmediatePropagation();e.preventDefault()}
 },true);
 try{
  const n=WnerPrivacy.get('wner.volume');
@@ -643,6 +674,7 @@ function assistView(r,enabled){
   text=!engine?'La asistencia se conecta al escuchar.':state==='paused'?'Asistencia en pausa.':
    navigator.connection?.saveData?'Asistencia local para ahorrar datos.':
    engine.mode==='native'?'El directo nativo no permite medir las tramas. Usa la reserva para activar la asistencia.':
+   current().external||current().dynamic?(c.forecast?'Predicción de cortes en este dispositivo.':'Asistencia local.'):
    engine.pending||navigator.onLine===false?'Sin conexión con el asesor.':
    p?(p.maintenance?'Mantenimiento previsto.':p.shared?'Aviso compartido en esta emisora.':'Asistencia de WNER conectada.')+
     ' Reserva aconsejada '+time(c.goal)+'.':
@@ -662,10 +694,11 @@ navigator.connection?.addEventListener?.('change',()=>{
 });
 function progress(){
  const s=current(),r=engine?.range(),seek=$('seek');
- const assistance=!s.external&&!s.dynamic&&WnerPrivacy.allows('assistance');
+ const assistance=WnerPrivacy.allows('assistance');
  const seconds=WnerDial.reservation(s),bookable=canBook&&seconds>0;
  const halfAvailable=seconds===1800;
  continuity.update(engine,state,r,assistance);
+ latidos?.sync();
  if(manualAccess(s)){
   $('liveText').textContent='Solo audio';
   $('signalText').textContent=$('length').textContent=$('delay').textContent='';

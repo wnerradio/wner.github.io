@@ -8,7 +8,7 @@ class WnerContinuity {
  reset(){
   this.request?.abort();this.request=null;
   this.sid=null;this.sequence=0;this.next=0;this.earliest=0;this.lastRisk=0;this.plan=null;
-  this.audio=null;this.local=0;this.monitor=new WnerReception();this.forecast=null;this.predicted=false;
+  this.audio=null;this.channel=null;this.local=0;this.monitor=new WnerReception();this.forecast=null;this.predicted=false;
   this.mobile=false;this.confirmed=false;this.network='';this.previous=null;
   this.failed=false;this.usable=false;this.priority=false;
  }
@@ -17,8 +17,8 @@ class WnerContinuity {
   return !type||type==='unknown'||type==='other'?'unknown':type;
  }
  confirmMobile(value){
-  const audio=this.audio,network=this.network,jump=this.jump;
-  this.reset();this.audio=audio;this.network=network;this.jump=jump;
+  const {audio,channel,network,jump}=this;
+  this.reset();this.audio=audio;this.channel=channel;this.network=network;this.jump=jump;
   this.confirmed=value&&network==='unknown';
  }
  update(engine,state,r,enabled){
@@ -32,20 +32,23 @@ class WnerContinuity {
    if(this.audio)this.reset();
    return;
   }
-  if(this.audio!==engine.audio||this.network!==network||this.jump!==engine.jump||
+  const channel=engine.station.number;
+  if(this.audio!==engine.audio||this.channel!==channel||this.network!==network||this.jump!==engine.jump||
      (this.previous!==null&&(now-this.previous>7500||now<this.previous))||((!enabled||limited)&&this.sid)){
-   this.reset();this.audio=engine.audio;this.network=network;this.jump=engine.jump;
+   this.reset();this.audio=engine.audio;this.channel=channel;this.network=network;this.jump=engine.jump;
   }
   this.previous=now;
   const age=engine.frameAt==null?Infinity:now-engine.frameAt;
   const dvr=engine.mode==='dvr',online=navigator.onLine!==false;
-  const channel=engine.station.number;
   this.local=this.monitor.sample({now,at:r.at,right:r.right,ahead:r.ahead,dvr,
    lastFrameAge:age,waiting:state==='buffering',pending:engine.pending,online});
+  // El pronóstico usa únicamente las tramas de esta escucha. No se comparte
+  // ni se aplica a la siguiente emisora, aunque reutilice el elemento de audio.
   if(limited||!online||engine.pending||!enabled)this.forecast=null;
   else if(!this.forecast)this.forecast=new WnerBufferForecast();
   this.predicted=!!this.forecast?.sample(now,r.at,r.ahead,age,state==='buffering',dvr);
-  this.usable=!!(enabled&&!limited&&window.crypto?.getRandomValues&&window.AbortController&&[1,2].includes(channel));
+  this.usable=!!(enabled&&!limited&&window.crypto?.getRandomValues&&window.AbortController&&
+     [1,2].includes(channel)&&!engine.station.external&&!engine.station.dynamic);
   if(!this.usable||!online||engine.pending||this.plan&&now>=this.plan.until)this.plan=null;
   if((!online||engine.pending)&&this.request){this.request.abort();this.request=null}
   const p=this.plan;

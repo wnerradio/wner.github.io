@@ -111,6 +111,8 @@ class RadioStream {
  }
  fail(a,mediaFailure=false){
   if(this.closed||a!==this.audio)return;
+  // Un error al abrir un objeto local no invalida el audio ya verificado.
+  if(mediaFailure&&this.clips&&this.q?.recover())return;
   const broken=mediaFailure||a.error||a.ended||this.msFailed;
   if(this.pending&&!broken)return;
   clearTimeout(this.timer);clearTimeout(this.watchdog);
@@ -161,9 +163,11 @@ class RadioStream {
  }
  rejoin(){
   this.clear();this.pending=false;
-  this.announce('retry',navigator.onLine===false?'Sin Internet. Esperando conexión…':'Recuperando la señal…');
-  if(navigator.onLine===false)return;
-  const ms=[1200,3000,6000,12000,24000,30000][Math.min(5,this.attempt++)];
+  // Solo cuentan los fallos con red. El primer evento playing reinicia la cuenta.
+  const online=navigator.onLine!==false;
+  const ms=online?[1200,3000,6000,12000,24000,30000][Math.min(5,this.attempt++)]:0;
+  this.announce('retry',online?'Recuperando la señal…':'Sin Internet. Esperando conexión…');
+  if(!online)return;
   this.timer=setTimeout(()=>this.start(false,this.station.number!==14&&this.attempt%2===1),ms);
  }
  range(){
@@ -394,7 +398,7 @@ class WnerClips extends WnerFrames {
  get position(){return this.target??(this.offset+this.a.currentTime)}
  close(){
   this.closed=true;clearTimeout(this.batch);
-  this.a.onloadedmetadata=null;
+  this.a.onloadedmetadata=this.a.onseeked=null;
   if(this.url)URL.revokeObjectURL(this.url);
   this.packets=[];this.tail=null;
  }
@@ -405,10 +409,25 @@ class WnerClips extends WnerFrames {
    if(!this.closed&&!this.url)this.open(this.left);
   },650);
  }
+ canSeek(t){
+  // En WebKit, loadedmetadata puede llegar antes que la duración del MP3.
+  // Asignar currentTime fuera del intervalo disponible lo recorta a su extremo.
+  const r=this.a.seekable;
+  if(!r)return true;
+  for(let i=0;i<r.length;i++)if(t>=r.start(i)&&t<r.end(i))return true;
+  return false;
+ }
  seek(t){
   if(this.closed||!this.packets.length)return;
-  if(!this.changing&&this.url&&t>=this.offset&&t<this.until-.05){
-   try{this.a.currentTime=t-this.offset;return}catch{}
+  const a=this.a,delta=t-this.offset;
+  if(!this.changing&&this.url&&delta>=0&&t<this.until-.05&&this.canSeek(delta)){
+   const src=this.url;
+   a.onseeked=()=>{
+    if(this.closed||this.url!==src||a.seeking)return;
+    a.onseeked=null;
+    if(Math.abs(a.currentTime-delta)>.25)this.open(t);
+   };
+   try{a.currentTime=delta;return}catch{}
   }
   this.open(t);
  }
@@ -416,32 +435,57 @@ class WnerClips extends WnerFrames {
   if(this.closed||this.end-this.until<.3)return false;
   this.open(Math.max(this.left,this.until));return true;
  }
- open(at){
+ // El tramo comienza en la trama que contiene el punto solicitado. Así el
+ // salto funciona aunque el motor todavía no pueda buscar dentro del Blob.
+ firstFrame(packet,at){
+  const {data,start}=packet;
+  const low=this.frequency<32000,step=(low?576:1152)/this.frequency;
+  const rates=low?[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160]:[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320];
+  const count=Math.max(0,Math.min(Math.round((packet.end-start)/step)-1,Math.floor((at-start+1e-7)/step)));
+  let pos=0;
+  for(let i=0;i<count;i++){
+   const h=data[pos+2],rate=rates[h>>4];
+   pos+=Math.floor((low?72000:144000)*rate/this.frequency)+((h>>1)&1);
+  }
+  return {start:start+count*step,data:data.subarray(pos)};
+ }
+ recover(){
+  if(this.closed||this.retried||!this.changing||!this.url||this.target==null||
+     this.a!==this.owner.audio||this.a.src!==this.url)return false;
+  this.open(this.target,true);
+  return true;
+ }
+ open(at,retry=false){
   const a=this.a,owner=this.owner;
   if(this.closed||a!==owner.audio)return;
+  this.retried=retry;
   try{
-   const begin=Math.max(this.left,at-1);
-   const from=this.packets.findIndex(p=>p.end>begin);
+   at=Math.max(this.left,at);
+   // Evitar repetir la última trama por el redondeo de los segundos acumulados.
+   const from=this.packets.findIndex(p=>p.end>at+1e-7);
    if(from<0)throw Error('Tramo agotado');
    // Safari crea una copia al construir un Blob. Cada salto reutiliza la cola
    // y solo materializa los próximos cinco minutos, no una segunda hora entera.
    let to=from+1;
-   while(to<this.packets.length&&this.packets[to].start<at+300)to++;
-   const part=this.packets.slice(from,to);
-   const src=URL.createObjectURL(new Blob(part.map(p=>p.data),{type:'audio/mpeg'}));
+   const span=retry?30:300;
+   while(to<this.packets.length&&this.packets[to].start<at+span)to++;
+   const first=this.firstFrame(this.packets[from],at);
+   const part=this.packets.slice(from+1,to).map(p=>p.data);
+   part.unshift(first.data);
+   const src=URL.createObjectURL(new Blob(part,{type:'audio/mpeg'}));
    const previous=this.url;
-   this.url=src;this.offset=part[0].start;this.until=part[part.length-1].end;
+   this.url=src;this.offset=first.start;this.until=this.packets[to-1].end;
    this.target=at;this.changing=true;
+   a.onseeked=null;
    a.onloadedmetadata=()=>{
     if(this.closed||this.url!==src)return;
-    try{
-     if(at>this.offset)a.currentTime=at-this.offset;
-     this.target=null;this.changing=false;
-    }catch{owner.fail(a,true)}
+    const delta=Math.max(0,at-this.offset);
+    if(at>0&&this.canSeek(delta))try{a.currentTime=delta}catch{}
+    this.target=null;this.changing=false;
    };
    a.preload='auto';a.src=src;
    if(previous)URL.revokeObjectURL(previous);
    if(!owner.paused){owner.timeout(a,16000);owner.play(a)}
-  }catch{owner.fail(a,true)}
+  }catch{this.changing=false;owner.fail(a,true)}
  }
 }

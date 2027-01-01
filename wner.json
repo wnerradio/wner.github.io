@@ -1,13 +1,21 @@
 {
   "schema": 1,
   "protocol": "WNER1",
-  "androidCode": 104,
-  "webBuild": 10,
+  "androidCode": 108,
+  "webBuild": 14,
   "firstPartner": 18,
   "startupSeconds": 20,
   "bufferSeconds": 3600,
   "fallbackSeconds": 1800,
   "marginSeconds": 12,
-  "networks": ["wifi", "cellular"],
-  "dvr": {"1": "romance106", "2": "neonradio", "14": "canal14", "18": "caridad"}
+  "networks": [
+    "wifi",
+    "cellular"
+  ],
+  "dvr": {
+    "1": "romance106",
+    "2": "neonradio",
+    "14": "canal14",
+    "18": "caridad"
+  }
 }
