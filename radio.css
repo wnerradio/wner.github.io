@@ -527,14 +527,11 @@ body[data-affiliation=partner] #genre{font-weight:600;color:#b4dfff;font-size:cl
  min-width:48px;width:48px;height:48px;padding:0;touch-action:manipulation
 }
 #player #voteBox #love{background:#41d1ad29;color:#83f5cf}
-#player #voteBox #dislike{background:#ff587328;color:#ff9eae}
-#player #voteBox button svg{width:24px;height:24px}
+#player #voteBox button svg{width:24px;height:24px;pointer-events:none}
 #player .showcase #voteBox #dismissVote{
- display:inline-flex;align-items:center;justify-content:center;gap:3px;
- width:auto;max-width:100%;height:44px;min-height:44px;padding:0 4px;
- background:transparent;font-size:13px;line-height:1;color:#c5d3e2;border-radius:12px
+ min-width:48px;width:48px;height:48px;padding:0;
+ background:#c5d3e212;color:#c5d3e2
 }
-#player #voteBox #dismissVote svg{width:16px;height:16px;flex-shrink:0}
 #player #voteBox i{height:2px;pointer-events:none}
 #player #voteBox button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 #player .showcase #voteResult{width:min(100%,356px);min-height:44px;padding:7px 12px;font-size:14px;margin-top:6px}

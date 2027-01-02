@@ -29,13 +29,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WNER">
 <meta name="application-name" content="WNER Radio">
-<link rel="stylesheet" href="./base.css?v=20">
-<link rel="stylesheet" href="./sky.css?v=20">
-<link rel="stylesheet" href="./radio.css?v=20">
-<link rel="stylesheet" href="./palette.css?v=20">
-<link rel="stylesheet" href="./sleeve.css?v=20">
-<link rel="stylesheet" href="./latidos.css?v=20">
-<link rel="stylesheet" href="./privacy.css?v=20">
+<link rel="stylesheet" href="./base.css?v=21">
+<link rel="stylesheet" href="./sky.css?v=21">
+<link rel="stylesheet" href="./radio.css?v=21">
+<link rel="stylesheet" href="./palette.css?v=21">
+<link rel="stylesheet" href="./sleeve.css?v=21">
+<link rel="stylesheet" href="./latidos.css?v=21">
+<link rel="stylesheet" href="./privacy.css?v=21">
 </head>
 <body data-landing="neon" data-radio="neon" data-affiliation="wner">
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -65,7 +65,6 @@
 <symbol id="tuner" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="4" width="7" height="6" rx="1.5"/><rect x="3" y="14" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/></symbol>
 
 <symbol id="thumbup" viewBox="0 0 24 24"><path d="M7 10v11H3V10zM7 11c3-2 5-6 5-9 4 0 4 4 3 7h5c1.6 0 2.2 1.4 2 2.5l-1.6 7c-.3 1.5-1.2 2.5-2.7 2.5H7"/></symbol>
-<symbol id="thumbdown" viewBox="0 0 24 24"><use href="#thumbup" transform="rotate(180 12 12)"/></symbol>
 <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" stroke-width="2.3"/></symbol>
 <symbol id="next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" stroke-width="2.3"/></symbol>
 <symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></symbol>
@@ -117,7 +116,7 @@
 </section>
 <section class="hero" id="player" aria-label="Reproductor de radio">
 <div class="copy" id="panel">
-<div class="kicker"><span id="broadcast"><i></i><span id="liveText">Disponible</span></span><button type="button" id="latido" hidden disabled aria-label="Enviar un latido" title="Enviar un latido" aria-describedby="latidoAyuda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9.2 18.7 2 14.1 2 8.3A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.3C22 14.1 14.8 18.7 12 21Z"/></svg></button><span id="latidoAyuda" hidden>Toca la carátula o el logo para enviar un corazón. Sigue tocando para enviar más. Usa la lupa para ampliar la portada.</span><span id="country"><svg id="flag" viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" fill="#1559c6"/><path d="M0 5.4H30M0 12.6H30" stroke="white" stroke-width="3.6"/><path d="M0 0 15.58 9 0 18Z" fill="#ef223e"/><path d="m5.4 5.85 1 2.25 2.47.21-1.9 1.58.6 2.39-2.17-1.3-2.13 1.3.56-2.39-1.89-1.58 2.47-.21Z" fill="white"/></svg><span id="locationName">Cuba · Canal 2</span></span><button type="button" id="signal" aria-haspopup="dialog"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="signalText">Señal</span></button></div>
+<div class="kicker"><span id="broadcast"><i></i><span id="liveText">Disponible</span></span><button type="button" id="latido" hidden disabled aria-label="Enviar un latido" title="Enviar un latido" aria-describedby="latidoAyuda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C9.2 18.7 2 14.1 2 8.3A5.5 5.5 0 0 1 12 5a5.5 5.5 0 0 1 10 3.3C22 14.1 14.8 18.7 12 21Z"/></svg></button><span id="latidoAyuda" hidden>Pulsa el corazón o toca dos veces el centro del logo o de la carátula para enviar un latido. Usa la lupa para ampliar la portada.</span><span id="country"><svg id="flag" viewBox="0 0 30 18" aria-hidden="true"><rect width="30" height="18" fill="#1559c6"/><path d="M0 5.4H30M0 12.6H30" stroke="white" stroke-width="3.6"/><path d="M0 0 15.58 9 0 18Z" fill="#ef223e"/><path d="m5.4 5.85 1 2.25 2.47.21-1.9 1.58.6 2.39-2.17-1.3-2.13 1.3.56-2.39-1.89-1.58 2.47-.21Z" fill="white"/></svg><span id="locationName">Cuba · Canal 2</span></span><button type="button" id="signal" aria-haspopup="dialog"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="signalText">Señal</span></button></div>
 <h1 id="headline" aria-live="polite">NeonRadio<span> XL</span></h1>
 <p id="genre">Música variada desde Cuba</p>
 
@@ -152,10 +151,9 @@
 </div>
 
 <section id="voteBox" hidden aria-label="Votación de la canción" aria-live="polite">
+<button type="button" id="dismissVote" title="Cerrar votación" aria-label="Cerrar votación"><svg aria-hidden="true"><use href="#close"/></svg></button>
+<div><strong>¿Te gusta esta canción?</strong><span id="voteTitle"></span></div>
 <button type="button" id="love" title="Me gusta" aria-label="Me gusta"><svg aria-hidden="true"><use href="#thumbup"/></svg></button>
-<div><strong>¿Te gusta esta canción?</strong><span id="voteTitle"></span>
-<button type="button" id="dismissVote" title="Cerrar votación" aria-label="Cerrar votación"><svg aria-hidden="true"><use href="#close"/></svg>Cerrar</button></div>
-<button type="button" id="dislike" title="No me gusta" aria-label="No me gusta"><svg aria-hidden="true"><use href="#thumbdown"/></svg></button>
 <i aria-hidden="true"></i></section>
 <div id="voteResult" role="status" hidden></div></div>
 </section>
@@ -187,11 +185,11 @@
 <span class="overline">WNER Radio</span><h2 id="infoTitle">Privacidad y fuentes</h2>
 <p>Los 17 canales del dial pertenecen a WNER.</p>
 <p>Noticias, el canal 14 de WNER, permite escuchar Radio Martí cuando la señal está disponible. WNER conserva hasta una hora de emisión para escuchar en diferido. Si falta la señal, puedes abrir el reproductor de solo audio o la página oficial de Radio Martí en otra pestaña.</p>
-<p>El reproductor se conecta a la señal que eliges. Los títulos y las imágenes dependen de la información de cada emisora. Toca la carátula del reproductor para ver su procedencia. La emisión puede variar según el país.</p>
+<p>El reproductor se conecta a la señal que eliges. Los títulos y las imágenes dependen de la información de cada emisora. Toca la lupa de la carátula para ver su procedencia. La emisión puede variar según el país.</p>
 <p>Si activas el tiempo local, el navegador solicita una zona aproximada por IP a BigDataCloud o GeoJS. Con permiso, consulta el nombre del lugar en BigDataCloud usando coordenadas redondeadas a dos decimales. El pronóstico usa coordenadas redondeadas en <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Si hace falta, se consulta MET Norway con coordenadas redondeadas. WNER no guarda tus coordenadas.</p>
 <p>La franja de noticias de Cuba y el mundo consulta el servicio de WNER Radio. Si lo autorizas y faltan noticias, intenta recuperar los titulares directamente de UniVista TV y Cubanos por el Mundo. Cada enlace abre el artículo en el medio de origen.</p>
-<p>Los latidos son reacciones al programa o la canción que escuchas. Pulsa el corazón o toca la portada mientras escuchas. Los corazones aparecen al momento entre quienes escuchan la misma emisora, en vivo o en diferido, aunque estén oyendo canciones distintas. En la lupa puedes desactivar el movimiento de las nubes y los corazones. Los corazones no cambian el Top 10. En «Cookies» puedes consultar qué datos se registran. PayPal gestiona las aportaciones voluntarias a WNER.</p>
-<p>Los proveedores externos reciben la IP al conectarte. Puedes decidir qué preferencias recordar en este navegador. Al votar, WNER recibe tu elección, el canal, el artista, el título y un identificador aleatorio distinto por canción y emisora. Puedes cambiar tu voto con «Valorar» o retirarlo desde el Top 10 mientras suena el tema. Si no guardas las preferencias, el identificador solo dura mientras esté abierta esta página. Solo los votos positivos cuentan para la clasificación. El audio se conserva en memoria durante la escucha del canal. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
+<p>Los latidos son reacciones al programa o la canción que escuchas. Pulsa el corazón o toca dos veces el centro del logo o de la carátula. Cada doble toque envía un solo latido. Los corazones aparecen al momento entre quienes escuchan la misma emisora, en vivo o en diferido, aunque estén oyendo canciones distintas. En la lupa puedes desactivar el movimiento de las nubes y los corazones. Los corazones no cambian el Top 10. En «Cookies» puedes consultar qué datos se registran. PayPal gestiona las aportaciones voluntarias a WNER.</p>
+<p>Los proveedores externos reciben la IP al conectarte. Puedes decidir qué preferencias recordar en este navegador. Al votar, WNER recibe tu elección, el canal, el artista, el título y un identificador aleatorio distinto por canción y emisora. Puedes retirar tu voto desde el Top 10 mientras suena el tema. Si no guardas las preferencias, el identificador solo dura mientras esté abierta esta página. Solo los «Me gusta» cuentan para la clasificación. El audio se conserva en memoria durante la escucha del canal. Puedes desactivar el tiempo eligiendo «Solo reloj».</p>
 <button id="manage" class="primary" type="button">Hora y ubicación</button>
 <button type="button" id="privacyMore" aria-haspopup="dialog">Cookies y privacidad</button>
 <a class="external" href="mailto:Romance106@protonmail.com">Contactar con Romance106 <svg><use href="#arr"/></svg></a>
@@ -226,7 +224,7 @@
    <p>En vivo y en diferido, con el reproductor visible, WNER recibe corazones de esa emisora por WebSocket seguro o mediante consultas HTTPS. Cada ráfaga lleva un código aleatorio nuevo y una intensidad. Caduca en cinco segundos y se depura al llegar nueva actividad. Si falta conexión, tus toques solo se ven en este dispositivo. La sala también puede recibir señales de la red cercana de Android. El navegador no usa Bluetooth. Si reaccionas, WNER registra la fecha y hora, el canal, un código temporal de esa escucha, el orden del envío, el modo de escucha y el número de toques. En los canales 1 y 2 también puede incluir el título y el artista de lo que escucha quien toca, si se conoce. Recibir un corazón no añade una reacción a la canción de quien lo recibe.</p>
    <p>Si está disponible, se registra el país aproximado de conexión. Solo se muestra en las estadísticas internas a partir de cinco sesiones por canal. La tabla de latidos no guarda tu IP. WNER conserva estadísticas de 30 días y elimina los datos anteriores al recibir nueva actividad.</p>
    <p>PayPal gestiona las aportaciones voluntarias a WNER y aplica su propia política de privacidad.</p>
-   <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás cambiar o retirar el voto en esta sesión mientras suene el tema.</p>
+   <p>Al votar, WNER recibe el canal, el título, el artista, tu voto y un código aleatorio por canción y emisora. Sin preferencias guardadas, solo podrás retirar el voto en esta sesión mientras suene el tema.</p>
    <p>Al desactivar las preferencias se borran los ajustes guardados por la web, incluidos los códigos de voto. Esto no retira votos ya enviados. Puedes borrar datos de sitios y cookies de terceros en tu navegador. No usamos cookies publicitarias ni de medición de audiencia.</p>
    <p>Puedes modificar o retirar el consentimiento en «Cookies» al pie de la página. Cada dirección web conserva su propia elección. <a href="mailto:Romance106@protonmail.com">Contactar con WNER</a></p>
   </details>
@@ -238,22 +236,22 @@
   <button type="button" id="privacySave" hidden>Guardar selección</button>
  </div>
 </dialog>
-<script src="./channels.js?v=20"></script>
-<script src="./privacy.js?v=20"></script>
-<script src="./sky.js?v=20"></script>
-<script src="./weather.js?v=20"></script>
-<script src="./movement.js?v=20"></script>
-<script src="./news.js?v=20"></script>
-<script src="./catalog.js?v=20"></script>
-<script src="./icy.js?v=20"></script>
-<script src="./stream.js?v=20"></script>
-<script src="./reception.js?v=20"></script>
-<script src="./continuity.js?v=20"></script>
-<script src="./palette.js?v=20"></script>
-<script src="./sleeve.js?v=20"></script>
-<script src="./visual.js?v=20"></script>
-<script src="./dial.js?v=20"></script>
-<script src="./latidos.js?v=20"></script>
-<script src="./radio.js?v=20"></script>
-<script src="./updates.js?v=20"></script>
+<script src="./channels.js?v=21"></script>
+<script src="./privacy.js?v=21"></script>
+<script src="./sky.js?v=21"></script>
+<script src="./weather.js?v=21"></script>
+<script src="./movement.js?v=21"></script>
+<script src="./news.js?v=21"></script>
+<script src="./catalog.js?v=21"></script>
+<script src="./icy.js?v=21"></script>
+<script src="./stream.js?v=21"></script>
+<script src="./reception.js?v=21"></script>
+<script src="./continuity.js?v=21"></script>
+<script src="./palette.js?v=21"></script>
+<script src="./sleeve.js?v=21"></script>
+<script src="./visual.js?v=21"></script>
+<script src="./dial.js?v=21"></script>
+<script src="./latidos.js?v=21"></script>
+<script src="./radio.js?v=21"></script>
+<script src="./updates.js?v=21"></script>
 </body></html>

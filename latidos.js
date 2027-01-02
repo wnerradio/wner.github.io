@@ -11,6 +11,14 @@ window.WnerLatidos=function(getPlayer,showDetails){
  extra.append(button.querySelector('svg').cloneNode(true));
  extraLane.className='latidosDetalle';extraLane.setAttribute('aria-hidden','true');
  large?.parentElement.append(extra,extraLane);
+ // Capas independientes del giro de la imagen y del carril de la sala.
+ function centerLayer(parent){
+  const layer=document.createElement('span');
+  layer.className='latidosCentro';layer.setAttribute('aria-hidden','true');
+  parent?.append(layer);
+  return layer;
+ }
+ const center=centerLayer(cover.parentElement),bigCenter=centerLayer(large?.parentElement);
  // La lupa es hermana de la portada. Tiene su propio foco y no gira con el disco.
  const zoom=document.createElement('button'),coverLabel=cover.getAttribute('aria-label');
  zoom.id='ampliarPortada';zoom.type='button';zoom.hidden=true;
@@ -37,7 +45,7 @@ window.WnerLatidos=function(getPlayer,showDetails){
  function applyMotion(value){
   choice.value=value==='system'||value==='off'?value:'on';
   document.documentElement.dataset.wnMotion=choice.value;
-  if(reduced()){lane.replaceChildren();extraLane.replaceChildren()}
+  if(reduced()){lane.replaceChildren();extraLane.replaceChildren();center.replaceChildren();bigCenter.replaceChildren()}
  }
  function restoreMotion(){applyMotion(window.WnerPrivacy?.get(motionKey))}
  choice.addEventListener('change',()=>{
@@ -71,7 +79,7 @@ window.WnerLatidos=function(getPlayer,showDetails){
  function randomKey(size){
   return Array.from(crypto.getRandomValues(new Uint8Array(size)),b=>b.toString(16).padStart(2,'0')).join('');
  }
- let session=null,flashTimer;
+ let session=null,flashTimer,touchTimer,firstTap=null,lastTouch=null;
  // El toque se confirma en el propio equipo incluso cuando la red se reserva para el audio.
  function listening({engine,state,station}){
   return !!(Number.isInteger(station?.number)&&station.number>=1&&station.number<=17&&
@@ -105,13 +113,24 @@ window.WnerLatidos=function(getPlayer,showDetails){
   s.write?.abort();s.write=null;
  }
  function stop(){
+  clearTimeout(touchTimer);resetCover();lastTouch=null;
   if(!session)return;
   const s=session;session=null;
   disconnect(s);clearTimeout(flashTimer);
-  lane.replaceChildren();extraLane.replaceChildren();
+  lane.replaceChildren();extraLane.replaceChildren();center.replaceChildren();bigCenter.replaceChildren();
   button.classList.remove('encendido');extra.classList.remove('encendido');
  }
- function glow(amount){
+ function hearts(target){
+  const still=reduced();
+  target.replaceChildren();
+  for(let i=0;i<(still?1:3);i++){
+   const h=button.querySelector('svg').cloneNode(true);
+   if(still)h.classList.add('fijo');
+   target.append(h);
+   setTimeout(()=>h.remove(),still?520:1150);
+  }
+ }
+ function glow(amount,fromCover=false){
   clearTimeout(flashTimer);
   const enlarged=detail?.hasAttribute('open')&&!extra.hidden;
   const target=enlarged?extraLane:lane;
@@ -119,6 +138,7 @@ window.WnerLatidos=function(getPlayer,showDetails){
   flashTimer=setTimeout(()=>{
    button.classList.remove('encendido');extra.classList.remove('encendido');
   },reduced()?460:290);
+  if(fromCover){hearts(enlarged?bigCenter:center);return}
   if(reduced())return;
   for(let i=0;i<amount;i++){
    if(target.childElementCount>=12)target.firstElementChild.remove();
@@ -269,7 +289,7 @@ window.WnerLatidos=function(getPlayer,showDetails){
    if(active){
     cover.removeAttribute('aria-haspopup');
     cover.setAttribute('aria-describedby','latidoAyuda');
-    cover.setAttribute('aria-label','Enviar un corazón. Desliza a la izquierda para el canal anterior o a la derecha para el siguiente');
+    cover.setAttribute('aria-label','Enviar un corazón. Toca dos veces en el centro para enviar un latido. Desliza a la izquierda para el canal anterior o a la derecha para el siguiente');
    }else{
     cover.removeAttribute('aria-describedby');
     cover.setAttribute('aria-haspopup','dialog');
@@ -286,7 +306,7 @@ window.WnerLatidos=function(getPlayer,showDetails){
    s.online=online;
    button.setAttribute('aria-label',online?'Enviar un latido a '+p.station.full:'Mostrar un latido solo en este dispositivo');
    extra.setAttribute('aria-label',button.getAttribute('aria-label'));
-   if(help)help.textContent=online?originalHelp:'Toca la portada. Los latidos se muestran solo en este dispositivo para dar prioridad al audio.';
+   if(help)help.textContent=online?originalHelp:'Pulsa el corazón o toca dos veces el centro de la portada. Los latidos se muestran solo en este dispositivo para dar prioridad al audio.';
    if(!online)disconnect(s);
   }
   if(online&&!s.room)s.room=join(s);
@@ -321,11 +341,11 @@ window.WnerLatidos=function(getPlayer,showDetails){
    if(s.write===ac){s.write=null;schedule(s)}
   }
  }
- function react(){
+ function react(fromCover=false){
   sync();
   const s=session;
   if(!s)return;
-  glow(1);
+  glow(1,fromCover);
   if(!valid(s))return;
   s.room?.tap();
   if(!s.id)s.id=randomKey(16);
@@ -345,23 +365,50 @@ window.WnerLatidos=function(getPlayer,showDetails){
   data.toques=Math.min(24,data.toques+1);
   schedule(s);
  }
- button.addEventListener('click',react);
- // En el detalle ya no hay que distinguir entre ampliar la imagen y reaccionar.
- extra.addEventListener('click',react);
- large?.addEventListener('click',()=>{if(!extra.hidden)react()});
- detail?.addEventListener('close',()=>extraLane.replaceChildren());
- // Al escuchar, cada pulsación de la portada equivale al botón de latidos.
- // En pausa se mantiene su acción original de abrir los detalles.
- function onCover(){
+ // Los puntos de contacto son efímeros y nunca entran en la sala ni en las estadísticas.
+ function resetCover(){firstTap=null}
+ function touch(e){
+  clearTimeout(touchTimer);
+  touchTimer=setTimeout(()=>{resetCover();lastTouch=null},500);
+  lastTouch={x:e.clientX,y:e.clientY,time:performance.now()};
+  return lastTouch;
+ }
+ function guardVote(e){
+  return !!lastTouch&&performance.now()-lastTouch.time<=480&&
+   Math.hypot(e.clientX-lastTouch.x,e.clientY-lastTouch.y)<=40;
+ }
+ function onButton(e){
+  resetCover();
+  if(e.detail)touch(e);
+  react();
+ }
+ button.addEventListener('click',onButton);
+ extra.addEventListener('click',onButton);
+ large?.addEventListener('click',e=>{if(!extra.hidden)onCover(e,null,true)});
+ detail?.addEventListener('close',()=>{resetCover();extraLane.replaceChildren();bigCenter.replaceChildren()});
+ // El centro geométrico del contenedor no se deforma al girar el logo.
+ // En pausa se mantiene la acción original de abrir los detalles.
+ function onCover(e,start=null,enlarged=false){
   sync();
   if(!session)return false;
-  react();
+  if(!start&&!e.detail&&!e.pointerType){resetCover();react(true);return true} // Activación por teclado o lector.
+  const prev=firstTap,point=touch(e);
+  resetCover();
+  const box=(enlarged?large:cover.parentElement).getBoundingClientRect();
+  const x=box.left+box.width/2,y=box.top+box.height/2,radius=Math.max(24,.23*Math.min(box.width,box.height));
+  if(!box.width||!box.height||Math.hypot(point.x-x,point.y-y)>radius||
+   (start&&(point.time-start.time>420||Math.hypot(start.x-x,start.y-y)>radius)))return true;
+  if(prev&&prev.enlarged===enlarged&&point.time-prev.time<=400&&
+     Math.hypot(point.x-prev.x,point.y-prev.y)<=Math.min(radius,40)){
+   react(true);
+  }else firstTap={...point,enlarged};
   return true;
  }
+ window.addEventListener('blur',resetCover);
  document.addEventListener('visibilitychange',sync);
  window.addEventListener('pagehide',stop);
  window.addEventListener('pageshow',sync);
  for(const event of ['offline','online'])window.addEventListener(event,sync);
  navigator.connection?.addEventListener?.('change',sync);
- return {sync,onCover};
+ return {sync,onCover,resetCover,guardVote};
 };

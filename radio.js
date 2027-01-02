@@ -193,7 +193,7 @@ function ballotLayout(){
 function closeVote(){clearTimeout(expiry);$('voteBox').hidden=true;ballot='';ballotLayout()}
 function notice(text){clearTimeout(flash);$('voteResult').textContent=text;$('voteResult').hidden=false;ballotLayout();flash=setTimeout(()=>{$('voteResult').hidden=true;ballotLayout()},3200)}
 async function changeVote(k,dir){
- if(!k||k!==voteKey(current())||dir&&state!=='live'||voting.has(k))return;
+ if(!k||k!==voteKey(current())||dir&&(dir!=='up'||state!=='live')||voting.has(k))return;
  const s=current(),channel=s.number,{artist,title}=s.song,direction=dir||'clear';
  closeVote();
  let token;
@@ -236,8 +236,20 @@ function offerVote(manual=false){
  $('voteResult').hidden=true;
  el.hidden=false;ballotLayout();el.style.setProperty('--expiry',WNER.voteMs+'ms');
  const deadline=Date.now()+WNER.voteMs;
- const save=direction=>{if(Date.now()<deadline&&ballot===k)changeVote(k,direction);else closeVote()};
- $('love').onclick=()=>save('up');$('dislike').onclick=()=>save('down');
+ // Un gesto iniciado en la imagen u otro botón no puede acabar votando.
+ // El teclado y los lectores de pantalla conservan la activación semántica.
+ const like=$('love');
+ let start=null;
+ like.onpointerdown=e=>{
+  start=e.isPrimary&&e.button===0&&!latidos?.guardVote(e)?{x:e.clientX,y:e.clientY}:null;
+ };
+ like.onpointercancel=()=>{start=null};
+ like.onclick=e=>{
+  const began=start;start=null;
+  if(e.detail&&((window.PointerEvent&&(!began||Math.hypot(e.clientX-began.x,e.clientY-began.y)>18))||latidos?.guardVote(e)))return;
+  if(Date.now()>=deadline||ballot!==k||el.hidden)return;
+  changeVote(k,'up');
+ };
  expiry=setTimeout(closeVote,WNER.voteMs);
 }
 $('dismissVote').onclick=closeVote;
@@ -279,7 +291,7 @@ async function showStationList(recent){
  $('recent').textContent='Últimas canciones';
  $('rankMessage').textContent=recent?'Consultando las últimas canciones…':'Consultando la clasificación…';
  $('rankList').replaceChildren();
- $('myChoice').textContent=mine&&!recent?'Tu voto para «'+s.song.title+'» es «'+(mine==='up'?'Me gusta':'No me gusta')+'».':'';
+ $('myChoice').textContent=mine&&!recent?(mine==='up'?'Te gusta «'+s.song.title+'».':'Tienes un voto anterior para «'+s.song.title+'».'):'';
  $('undoVote').hidden=!mine||recent;
  $('undoVote').onclick=()=>{if(current()===s)changeVote(k,'');hide($('ranking'))};
  show($('ranking'));
@@ -556,7 +568,7 @@ const cover=$('sleeve');
 const gentle=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let movement;
 function finishDrag(){
- if(swipe?.moved)suppressClickUntil=performance.now()+400;
+ if(swipe?.moved){latidos?.resetCover();suppressClickUntil=performance.now()+400}
  swipe=null;platter.style.removeProperty('transform');
 }
 window.addEventListener('pointerdown',e=>{
@@ -566,7 +578,7 @@ window.addEventListener('pointerdown',e=>{
  const inside=!!zoom||cover.contains(e.target)||e.target===platter;
  if(!inside||!e.isPrimary||e.button!==0)return;
  movement?.cancel();suppressClickUntil=0;
- swipe={x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,zoom,slop:e.pointerType==='mouse'?11:20,min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
+ swipe={time:performance.now(),x:e.clientX,y:e.clientY,id:e.pointerId,key:selected,zoom,slop:e.pointerType==='mouse'?11:20,min:Math.max(38,Math.min(64,cover.clientWidth*.17))};
  try{(zoom||cover).setPointerCapture(e.pointerId)}catch{}
 },true);
 cover.addEventListener('dragstart',e=>e.preventDefault());
@@ -598,12 +610,13 @@ window.addEventListener('pointerup',e=>{
  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dir=dx>0?1:-1;
  const valid=swipe.key===selected&&swipe.axis!=='y'&&Math.abs(dx)>=swipe.min&&Math.abs(dx)>Math.abs(dy)*1.6;
  swipe.moved=swipe.moved||Math.hypot(dx,dy)>=swipe.slop;
- const zoom=swipe.zoom;
+ const zoom=swipe.zoom,start=swipe;
  const tapped=!swipe.moved&&swipe.key===selected;
  finishDrag();
- // El toque se confirma al soltar, sin esperar al segundo ni depender del
- // clic que sintetizan los navegadores. La lupa conserva su clic nativo.
- if(!tapped||(!zoom&&latidos?.onCover(e)))suppressClickUntil=performance.now()+550;
+ // Cada toque se procesa al soltar. Omitimos el clic de compatibilidad para
+ // no contar un solo toque como dos. La lupa conserva su clic nativo.
+ if(zoom)latidos?.resetCover();
+ if(!tapped||(!zoom&&latidos?.onCover(e,start)))suppressClickUntil=performance.now()+550;
  if(valid&&cycle(dir)){
   if(!gentle()&&platter.animate)movement=platter.animate([{transform:'translateX('+(-20*dir)+'px)',opacity:.78},{transform:'translateX(0)',opacity:1}],{duration:205,easing:'ease-out'});
   if(e.pointerType==='touch')try{navigator.vibrate?.(12)}catch{}

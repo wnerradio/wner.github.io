@@ -93,3 +93,26 @@ footer .links a.apoyar svg{width:14px;height:14px}
 
 #turntable #sleeve[aria-describedby="latidoAyuda"]{-webkit-touch-callout:none}
 #latido,#latidoDetalle{touch-action:manipulation}
+/* El doble toque da una sola reacción. El dibujo no intercepta gestos. */
+.latidosCentro{
+  position:absolute;inset:0;display:grid;grid-template:100% / 100%;place-items:center;overflow:hidden;
+  pointer-events:none;z-index:4
+}
+.latidosCentro svg{
+  grid-area:1/1;pointer-events:none;fill:#ff416d;stroke:#ffe2eb;stroke-width:.7;
+  width:clamp(22px,19%,82px);height:auto;filter:drop-shadow(0 2px 6px #14041a85)
+}
+.latidosCentro svg:not(.fijo){
+  --vuelo:0%;--giro:0deg;animation:latidoCentro .94s cubic-bezier(.16,.71,.44,1) both
+}
+.latidosCentro svg:nth-child(2){--vuelo:-95%;--giro:-16deg;animation-delay:.06s}
+.latidosCentro svg:nth-child(3){--vuelo:95%;--giro:16deg;animation-delay:.11s}
+@keyframes latidoCentro{
+  0%{opacity:0;transform:scale(.3)}
+  22%{opacity:1;transform:scale(1.06)}
+  58%{opacity:1}
+  100%{opacity:0;transform:translate(var(--vuelo),-150%) rotate(var(--giro)) scale(.58)}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-wn-motion="on"] .latidosCentro svg:not(.fijo){animation-name:latidoCentro!important;animation-duration:.94s!important;animation-fill-mode:both!important}
+}
