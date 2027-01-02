@@ -512,23 +512,35 @@ body[data-affiliation=partner] #genre{font-weight:600;color:#b4dfff;font-size:cl
 /* Una sola fila, incluso en teléfonos pequeños. Los círculos son más
    ligeros que la superficie táctil de 44 px que los contiene. */
 #player .showcase #voteBox{
- width:min(100%,356px);max-width:100%;margin:6px auto 0;min-height:50px;
- padding:2px 4px 2px 13px;gap:3px;flex-wrap:nowrap;text-align:left;
+ width:min(100%,380px);max-width:100%;margin:6px auto 0;
+ padding:6px 8px 3px;gap:6px;align-items:center;text-align:center;direction:ltr;
  border-radius:17px;background:#111729f5;border:1px solid #ffffff26;
  box-shadow:0 4px 14px #0003
 }
-#player #voteBox>div{flex:1 1 0;min-width:0}
-#player #voteBox strong{font-size:14px;line-height:1.2}
+#player .showcase #voteBox:not([hidden]){
+ display:grid;grid-template-columns:48px minmax(0,1fr) 48px
+}
+#player .showcase #voteBox>div{min-width:0;text-align:center}
+#player #voteBox strong{display:block;font-size:15px;line-height:1.22;text-wrap:balance;overflow-wrap:anywhere}
 #player #voteBox #voteTitle{display:block;font-size:13px;line-height:1.35;color:#ced5eb}
-#player #voteBox button{flex:0 0 44px;min-width:44px;width:44px;height:44px;padding:0}
-#player #voteBox #love{background:radial-gradient(circle,#41d1ad29 56%,transparent 59%)}
-#player #voteBox #dislike{background:radial-gradient(circle,#ff587328 56%,transparent 59%)}
-#player #voteBox button svg{width:21px;height:21px}
-#player #voteBox #dismissVote svg{width:17px;height:17px}
-#player #voteBox i{height:2px}
+#player .showcase #voteBox button{
+ min-width:48px;width:48px;height:48px;padding:0;touch-action:manipulation
+}
+#player #voteBox #love{background:#41d1ad29;color:#83f5cf}
+#player #voteBox #dislike{background:#ff587328;color:#ff9eae}
+#player #voteBox button svg{width:24px;height:24px}
+#player .showcase #voteBox #dismissVote{
+ display:inline-flex;align-items:center;justify-content:center;gap:3px;
+ width:auto;max-width:100%;height:44px;min-height:44px;padding:0 4px;
+ background:transparent;font-size:13px;line-height:1;color:#c5d3e2;border-radius:12px
+}
+#player #voteBox #dismissVote svg{width:16px;height:16px;flex-shrink:0}
+#player #voteBox i{height:2px;pointer-events:none}
+#player #voteBox button:focus-visible{outline:2px solid currentColor;outline-offset:1px}
 #player .showcase #voteResult{width:min(100%,356px);min-height:44px;padding:7px 12px;font-size:14px;margin-top:6px}
 @media(max-height:460px) and (orientation:landscape){
- #player .showcase #voteBox{margin-top:2px;gap:0;padding-inline:5px 0}
+ #player .showcase #voteBox{margin-top:2px;gap:3px;padding:3px 4px}
+ #player .showcase #voteBox #voteTitle{display:none}
  #player #voteBox strong{font-size:13px}
 }
 

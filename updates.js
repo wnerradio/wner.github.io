@@ -1,6 +1,6 @@
 (()=>{
  const $=id=>document.getElementById(id);
- const code=114,build=19;let busy=false;
+ const code=114,build=20;let busy=false;
  const ua=navigator.userAgent||'',platform=navigator.platform||'';
  const mac=/Macintosh/.test(ua)||/^Mac/.test(platform);
  // iPadOS en modo de escritorio puede identificarse como un Mac táctil.
